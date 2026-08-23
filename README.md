@@ -1,66 +1,139 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 🛍️ Shoppino — Modular E-Commerce Platform
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+[English](#english) | [فارسی](#فارسی)
 
-## About Laravel
+A large-scale, feature-rich e-commerce platform, built with Laravel 10. It combines a **modular architecture** (`nwidart/laravel-modules`), full-text search via **Meilisearch/Algolia**, real payment gateway integration, dynamic per-category product filtering, and a nested category system — the most extensive and production-oriented codebase in this set.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+یک پلتفرم فروشگاهی بزرگ‌مقیاس و پرقابلیت، ساخته‌شده با لاراول ۱۰. این پروژه یک **معماری ماژولار** (`nwidart/laravel-modules`)، جستجوی متنی کامل با **Meilisearch/Algolia**، اتصال واقعی به درگاه پرداخت، فیلترینگ پویای محصولات بر اساس هر دسته‌بندی، و یک سیستم دسته‌بندی تودرتو را در خود جای داده — بالغ‌ترین و پروداکشن‌محورترین کدبیس در این مجموعه.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## English
 
-## Learning Laravel
+### Overview
+This is a full-blown multi-category marketplace: products with colors, attributes, brands, reviews, Q&A, and inventory tracking; a cart, checkout, and multiple payment gateways; admin product/user management; and a modular Cart/Discount subsystem that's decoupled from the core app.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### ✨ Key Strengths
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+#### 🧩 True Modular Architecture
+- The **Cart** and **Discount** domains are built as fully self-contained Laravel modules (via `nwidart/laravel-modules`), each with its own routes, controllers, views, service provider, migrations, and even its own `composer.json`/`package.json` — genuinely pluggable units rather than folders bolted onto the main app.
+- The `Cart` module exposes its functionality through a **custom Facade** (`Modules\Cart\Facade\Cart`) backed by a `CartService`, so the rest of the app interacts with the cart through a clean static-style API (`Cart::all()`, `Cart::totalAmount()`) without knowing its internal storage mechanism.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 2000 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+#### 🔍 Real Full-Text Search with Faceted Filtering
+- Products are indexed via **Laravel Scout** with a **Meilisearch** backend (Algolia is also wired in as an available driver), searching across title, brand, and full category hierarchy (`toSearchableArray()` flattens `category->allParents()`).
+- Search results are combined with **dynamic, database-driven filtering**: brand, color, price range, availability, and — most notably — filtering by *arbitrary category-specific attributes* (`attr-*` request keys mapped to `attributeValues` relations), which is exactly how a real marketplace lets you filter laptops by RAM and shoes by size using the same underlying engine.
+- A dedicated Artisan command (`meilisearch:update-filterable`) manages which attributes Meilisearch treats as filterable, directly from the CLI.
 
-## Laravel Sponsors
+#### 🌲 Recursive Category Tree
+- `Category::allChildren()` and `Category::allParents()` recursively walk the self-referencing category tree (via `parent`), giving both "every descendant category" (for showing all products under Electronics, including Phones → Smartphones) and "the full breadcrumb path" — implemented cleanly with recursion rather than a fixed-depth join.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+#### 💳 Multi-Gateway Payment with Real Cleanup Logic
+- Integrates the **Shetabit Multipay** package to abstract over multiple Iranian payment gateways (Saman is wired up; Zarrinpal has a dedicated code path awaiting activation), plus a **cash-on-delivery** flow — all funneled through the same `PaymentController`.
+- Payment failure is handled correctly, not just happily: on a failed/invalid payment, inventory is restored, the discount usage counter is decremented, and the cart is preserved — undoing exactly the side effects that a successful payment would have committed.
+- A scheduled command (`orders:cancel-unpaid`) automatically cancels orders left unpaid for over an hour, reversing inventory and discount usage — preventing stock from being silently locked up by abandoned checkouts.
 
-### Premium Partners
+#### 🔐 Practical Auth & Middleware Touches
+- **Google OAuth** login via Socialite sits alongside standard Breeze authentication.
+- Purpose-built middleware for real e-commerce flow control: `RedirectIfAddressNotChoose` (can't reach checkout without a shipping address) and `RedirectIfEmptyCart` (can't reach checkout with nothing to buy) — encoding checkout-flow business rules as middleware instead of scattering guard clauses across controllers.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
+#### 🌐 Genuine Localization, Not Just Translated Strings
+- Custom helpers (`engToPersian`, `persianToEng`) convert digits between Latin and Persian numerals — a detail that matters for a Persian-market storefront and is easy to overlook.
+- Prices are abbreviated into Persian units (هزار / میلیون) rather than just formatted with commas, and dates run through the **Jalali (Persian) calendar** via `morilog/jalali`.
 
-## Contributing
+### 🛠️ Tech Stack
+- **Backend:** PHP 8.1, Laravel 10, `nwidart/laravel-modules`
+- **Search:** Laravel Scout, Meilisearch, Algolia
+- **Payments:** Shetabit Multipay (Saman gateway wired, Zarrinpal scaffolded), cash on delivery
+- **Auth:** Laravel Breeze, Socialite (Google)
+- **Media:** `intervention/image`, `alexusmai/laravel-file-manager`
+- **Localization:** `morilog/jalali` (Jalali calendar), custom Persian-digit helpers
+- **Frontend:** Vite, Blade, SweetAlert
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 🚀 Getting Started
+```bash
+composer install
+npm install
 
-## Code of Conduct
+cp .env.example .env
+php artisan key:generate
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+php artisan migrate --seed
+php artisan module:migrate
 
-## Security Vulnerabilities
+npm run dev
+php artisan serve
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Make sure a **Meilisearch** (or Algolia) instance is configured in `.env`, then index existing products:
+```bash
+php artisan scout:import "App\Models\Product"
+```
 
-## License
+---
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## فارسی
+
+### معرفی
+این پروژه یک بازارچه‌ی فروشگاهی چنددسته‌ای کامل است: محصولاتی با رنگ، ویژگی (Attribute)، برند، نظرات، پرسش‌وپاسخ و مدیریت موجودی؛ سبد خرید، تسویه‌حساب و چند درگاه پرداخت؛ مدیریت محصول/کاربر در پنل ادمین؛ و یک زیرسیستم ماژولار سبدخرید/تخفیف که کاملاً از هسته‌ی اصلی برنامه جدا شده.
+
+### ✨ نقاط قوت اصلی
+
+#### 🧩 معماری ماژولار واقعی
+- دامنه‌های **Cart** و **Discount** به‌صورت ماژول‌های کاملاً مستقل لاراول (با `nwidart/laravel-modules`) ساخته شده‌اند، هرکدام با روت، کنترلر، ویو، Service Provider، مایگریشن، و حتی `composer.json`/`package.json` اختصاصی خودشون — واحدهایی واقعاً قابل‌جداسازی و نه فقط پوشه‌هایی چسبیده به برنامه‌ی اصلی.
+- ماژول `Cart` قابلیت‌های خودش را از طریق یک **Facade اختصاصی** (`Modules\Cart\Facade\Cart`) که پشتش یک `CartService` قرار دارد در معرض دید می‌گذارد، بنابراین بقیه‌ی برنامه با سبد خرید از طریق یک API تمیز و استاتیک (`Cart::all()`, `Cart::totalAmount()`) تعامل می‌کند بدون اینکه از مکانیزم ذخیره‌سازی داخلی آن باخبر باشد.
+
+#### 🔍 جستجوی متنی کامل واقعی با فیلترینگ چندوجهی
+- محصولات با **Laravel Scout** و بک‌اند **Meilisearch** ایندکس می‌شوند (Algolia هم به‌عنوان یک درایور در دسترس، تعبیه شده)، و جستجو در عنوان، برند و کل سلسله‌مراتب دسته‌بندی انجام می‌شود (`toSearchableArray()` خروجی `category->allParents()` را مسطح می‌کند).
+- نتایج جستجو با **فیلترینگ پویا و مبتنی بر دیتابیس** ترکیب می‌شوند: برند، رنگ، بازه‌ی قیمت، موجودی، و مهم‌تر از همه — فیلتر بر اساس *ویژگی‌های اختصاصی هر دسته‌بندی* (کلیدهای درخواست با پیشوند `attr-` که به رابطه‌ی `attributeValues` نگاشت می‌شوند) — دقیقاً همان روشی که یک فروشگاه واقعی مثل دیجی‌کالا به شما اجازه می‌دهد لپ‌تاپ‌ها را بر اساس رم و کفش‌ها را بر اساس سایز، با یک موتور یکسان فیلتر کنید.
+- یک دستور اختصاصی Artisan (`meilisearch:update-filterable`) مدیریت می‌کند که Meilisearch کدام ویژگی‌ها را قابل‌فیلتر بداند، مستقیماً از خط فرمان.
+
+#### 🌲 درخت دسته‌بندی بازگشتی
+- `Category::allChildren()` و `Category::allParents()` به‌صورت بازگشتی درخت خودارجاع دسته‌بندی (از طریق `parent`) را پیمایش می‌کنند و هم «تمام زیردسته‌ها» را می‌دهند (برای نمایش تمام محصولات زیر «الکترونیک» شامل موبایل ← اسمارت‌فون) و هم «مسیر کامل breadcrumb» را — با پیاده‌سازی تمیز و بازگشتی، نه یک join با عمق ثابت.
+
+#### 💳 پرداخت چنددرگاهی با منطق پاک‌سازی واقعی
+- بسته‌ی **Shetabit Multipay** برای انتزاع چند درگاه پرداخت ایرانی یکپارچه شده (سامان فعال است؛ زرین‌پال یک مسیر کد اختصاصی و آماده برای فعال‌سازی دارد)، به‌علاوه یک جریان **پرداخت در محل (نقدی)** — همه از طریق یک `PaymentController` مشترک مدیریت می‌شوند.
+- شکست پرداخت به‌درستی مدیریت می‌شود، نه فقط مسیر موفق: در صورت پرداخت ناموفق/نامعتبر، موجودی بازگردانده می‌شود، شمارنده‌ی استفاده از تخفیف کاهش می‌یابد، و سبد خرید حفظ می‌شود — یعنی دقیقاً همان اثرات جانبی که یک پرداخت موفق ثبت می‌کرد، برگردانده می‌شوند.
+- یک دستور زمان‌بندی‌شده (`orders:cancel-unpaid`) سفارش‌هایی که بیش از یک ساعت پرداخت‌نشده مانده‌اند را به‌طور خودکار لغو می‌کند و موجودی و استفاده از تخفیف را برمی‌گرداند — و از قفل‌شدن خاموش موجودی به‌خاطر سفارش‌های رهاشده جلوگیری می‌کند.
+
+#### 🔐 نکات کاربردی احراز هویت و Middleware
+- ورود با **گوگل (OAuth)** از طریق Socialite در کنار احراز هویت استاندارد Breeze قرار گرفته.
+- Middlewareهای هدفمند برای کنترل جریان واقعی فروشگاهی: `RedirectIfAddressNotChoose` (بدون انتخاب آدرس نمی‌توان به تسویه‌حساب رسید) و `RedirectIfEmptyCart` (بدون هیچ‌چیزی در سبد خرید نمی‌توان به تسویه‌حساب رسید) — کدنویسی قوانین کسب‌وکار جریان تسویه‌حساب به‌شکل Middleware، به‌جای پخش‌شدن شرط‌های محافظتی در چند کنترلر.
+
+#### 🌐 بومی‌سازی واقعی، نه فقط ترجمه‌ی رشته‌ها
+- هلپرهای اختصاصی (`engToPersian`, `persianToEng`) ارقام را بین لاتین و فارسی تبدیل می‌کنند — جزئیاتی که برای یک فروشگاه در بازار ایران مهم است و به‌راحتی نادیده گرفته می‌شود.
+- قیمت‌ها به واحدهای فارسی (هزار / میلیون) خلاصه می‌شوند، نه فقط با کاما فرمت‌بندی، و تاریخ‌ها از طریق **تقویم جلالی** با `morilog/jalali` مدیریت می‌شوند.
+
+### 🛠️ تکنولوژی‌های استفاده‌شده
+- **بک‌اند:** PHP 8.1، Laravel 10، `nwidart/laravel-modules`
+- **جستجو:** Laravel Scout، Meilisearch، Algolia
+- **پرداخت:** Shetabit Multipay (درگاه سامان فعال، زرین‌پال آماده‌سازی‌شده)، پرداخت در محل
+- **احراز هویت:** Laravel Breeze، Socialite (گوگل)
+- **رسانه:** `intervention/image`، `alexusmai/laravel-file-manager`
+- **بومی‌سازی:** `morilog/jalali` (تقویم جلالی)، هلپرهای اختصاصی ارقام فارسی
+- **فرانت‌اند:** Vite، Blade، SweetAlert
+
+### 🚀 راه‌اندازی پروژه
+```bash
+composer install
+npm install
+
+cp .env.example .env
+php artisan key:generate
+
+php artisan migrate --seed
+php artisan module:migrate
+
+npm run dev
+php artisan serve
+```
+
+مطمئن شوید یک نمونه از **Meilisearch** (یا Algolia) در فایل `.env` پیکربندی شده، سپس محصولات موجود را ایندکس کنید:
+```bash
+php artisan scout:import "App\Models\Product"
+```
+
+---
+
+## 📄 License
+This project is open-sourced software.
+این پروژه به‌صورت متن‌باز منتشر شده است.
