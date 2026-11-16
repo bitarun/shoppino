@@ -1,143 +1,38 @@
-<div class="modal fade" id="create-address">
-    <div class="modal-dialog">
+<dialog id="create-address" class="m-auto max-h-[92vh] w-[min(94vw,40rem)] overflow-y-auto rounded-3xl bg-white p-0 shadow-lift backdrop:bg-ink-900/60">
+    <form action="{{ route('addresses.store') }}" method="post" class="sp p-5 sm:p-6">
+        @csrf
 
-        <form action="{{ route('addresses.store') }}" method="post">
-            @csrf
+        <h4 class="mb-5 flex items-center justify-between gap-3 text-lg font-black text-ink-900">
+            افزودن آدرس جدید
+            <button type="button" class="close-modal grid h-9 w-9 place-items-center rounded-full bg-ink-100 text-ink-600 hover:bg-ink-200" aria-label="بستن" onclick="this.closest('dialog').close();"><x-icon name="x" class="h-4 w-4"/></button>
+        </h4>
 
-            <div class="address-window">
-
-                <h4>
-                    افزودن آدرس جدید
-                    <i class="close-modal" data-dismiss="modal"></i>
-                </h4>
-
-                <div class="row">
-                    <p>
-                        نام تحویل گیرنده <b style="color:#e53935;">*</b>
-                    </p>
-                    <input type="text" id="first-name" class="@error('first_name') is-invalid @enderror" name="first_name"
-                           value="{{ old('first_name') }}">
-                    <x-input-error :messages="$errors->get('first_name')" class="error"/>
-                </div>
-
-                <div class="row">
-                    <p>
-                        نام خانوادگی تحویل گیرنده <b style="color:#e53935;">*</b>
-                    </p>
-                    <input type="text" id="last-name" class="@error('last_name') is-invalid @enderror" name="last_name"
-                           value="{{ old('last_name') }}">
-                    <x-input-error :messages="$errors->get('last_name')" class="error"/>
-                </div>
-
-                <div class="row">
-                    <p>
-                        شماره تماس ضروری (تلفن همراه) <b style="color:#e53935;">*</b>
-                    </p>
-                    <input type="text" id="mobile" class="@error('mobile') is-invalid @enderror" placeholder="۰۹..."
-                           name="mobile" value="{{ old('mobile') }}">
-                    <x-input-error :messages="$errors->get('mobile')" class="error"/>
-                </div>
-
-                <div class="row">
-                    <p>
-                        شماره تلفن ثابت تحویل گیرنده
-                    </p>
-
-                    <input type="text" id="phone" class="phone @error('phone') is-invalid @enderror" name="phone"
-                           value="{{ old('phone') }}">
-                    <input id="area-code" class="area-code @error('area_code') is-invalid @enderror"
-                           placeholder="۰۲۱" name="area_code" value="{{ old('area_code') }}">
-                    <x-input-error :messages="$errors->get('area_code')" class="error"/>
-                    <x-input-error :messages="$errors->get('phone')" class="error"/>
-                </div>
-
-                <div class="row">
-                    <p>
-                        استان/شهر تحویل گیرنده <b style="color:#e53935;">*</b>
-                    </p>
-
-                    <select id="state" class="selectpicker state" title="انتخاب کنید" name="state" onchange="loadCity(this, 'state-name', 'city');">
-                        <option></option>
-                    </select>
-
-                    <span class="city">
-                               <select id="city" class="selectpicker city" title="انتخاب کنید" name="city">
-                                  <option>  </option>
-                               </select>
-                            </span>
-
-                    <input type="hidden" value="" id="state-name" name="state_name">
-                    <input type="hidden" value="" id="city-name" name="city_name">
-
-                    <x-input-error :messages="$errors->get('state')" class="error"/>
-                    <x-input-error :messages="$errors->get('city')" class="error"/>
-                    @if(! $errors->has('state') && ! $errors->has('city'))
-                        <x-input-error :messages="array_merge($errors->get('state_name'), $errors->get('city_name'))" class="error"/>
-                    @endif
-                </div>
-
-                <div class="row">
-                    <p>
-                        آدرس پستی <b style="color:#e53935;">*</b>
-                    </p>
-
-                    <textarea name="address"
-                              placeholder="ادامه آدرس خود را وارد نمایید...">{{ old('address') }}</textarea>
-                    <x-input-error :messages="$errors->get('address')" class="error"/>
-                </div>
-
-                <div class="row">
-                    <p>
-                        کد پستی <b style="color:#e53935;">*</b>
-                    </p>
-                    <input type="text" id="zip-code" class="@error('postal_code') is-invalid @enderror" name="postal_code"
-                           value="{{ old('postal_code') }}">
-                    <x-input-error :messages="$errors->get('postal_code')" class="error"/>
-                </div>
-
-                <div class="row">
-                    <button class="blue-btn">
-                        ثبت اطلاعات و بازگشت
-                    </button>
-
-                    <button class="gray-btn" style="float: right;" data-dismiss="modal">
-                        بازگشت
-                    </button>
-                </div>
-
-            </div>
-
-        </form>
-
-    </div>
-</div>
+        @include('buystep2.address-fields', ['p' => ''])
+    </form>
+</dialog>
 
 <script>
 
-    var createAddress = $('#create-address');
-
-    /*Get address errors from Laravel and if error exists, Show the modal window again with errors*/
-    var addressErrors = {!! json_encode(session('address_errors')) !!};
-    if (addressErrors) {
-        createAddress.modal('show');
-    }
-
+    var createAddress = document.getElementById('create-address');
 
     /*Frotel State and City Choose*/
     loadOstan('state');
 
-
     /*Set City text in hidden input*/
     $('#city').change(function () {
-        var text = $(this).find('option:selected').text();
-        $('#city-name').attr('value', text);
+        $('#city-name').val($(this).find('option:selected').text());
     });
 
+    /*Open with a clean form*/
+    function openCreateAddress() {
+        $(createAddress).find('input[type=text], textarea').val('');
+        createAddress.showModal();
+    }
 
-    /*Show the Modal Window*/
-    createAddress.on('shown.bs.modal', function () {
-        $('input[type=text]').val('');
-        $('textarea').val('');
-    })
+    /*Get address errors from Laravel and if error exists, show the window again with the errors (keeps old values)*/
+    var addressErrors = {!! json_encode(session('address_errors')) !!};
+    if (addressErrors) {
+        createAddress.showModal();
+    }
 
 </script>

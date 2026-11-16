@@ -3,858 +3,162 @@
     <script src="/frotel/ostan.js"></script>
     <script src="/frotel/city.js"></script>
 
-    <script src="/bootstrap/bootstrap.min.js"></script>
-    <link href="/bootstrap/bootstrap.css" rel="stylesheet">
-    <script src="/bootstrapSelect/bootstrap-select.js"></script>
-    <link href="/bootstrapSelect/bootstrap-select.css" rel="stylesheet">
+    <div class="sp">
+        <main id="main" class="container pb-12 pt-6">
 
-    <style>
-
-        table {
-            border-collapse: unset !important;
-        }
-
-        #main {
-            width: 1200px;
-            margin: 10px auto;
-        }
-
-        .main-content {
-            box-shadow: 0 2px 3px rgba(0, 0, 0, .08);
-            margin: 10px 0;
-            float: right;
-            border-radius: 3px;
-            overflow: hidden;
-        }
-
-        #buy-step2 {
-            background-color: #fff;
-            padding: 60px 15px;
-            float: right;
-            width: 1170px;
-        }
-
-        #buy-step2 .head {
-            margin-bottom: 30px;
-            float: right;
-            width: 100%;
-        }
-
-        #buy-step2 .head > p {
-            margin: 5px 0 0 0;
-            font-size: 12pt;
-            color: #393939;
-            float: right;
-        }
-
-        #buy-step2 .head > p i {
-            width: 5px;
-            height: 8px;
-            display: inline-block;
-            background: url(/images/slices.png) -37px -652px;
-            margin-left: 12px;
-        }
-
-        .address-table {
-            width: 100%;
-            border: 1px solid #e9e9e9;
-            margin-bottom: 10px;
-            border-radius: 3px;
-            overflow: hidden;
-        }
-
-        .address-table.active {
-            border: 1px solid #a0d99b;
-        }
-
-        .address-table tr {
-            font-size: 9.5pt;
-            color: #636363;
-        }
-
-        .address-table tr:first-child {
-            font-size: 13pt;
-        }
-
-        .address-table td {
-            padding: 15px 30px 18px 0;
-            border-left: 1px solid #e9e9e9;
-            border-top: 1px solid #e9e9e9;
-        }
-
-        .address-table tr:first-child td {
-            border-top: 0;
-        }
-
-        .address-table .click-to-active {
-            padding: 0;
-            cursor: pointer;
-            width: 60px;
-            position: relative;
-        }
-
-        .address-table.active .click-to-active {
-            border-left: 1px solid #a0d99b;
-            background-color: #f7fff7;
-        }
-
-        .address-table.active .click-to-active::before {
-            content: '';
-            width: 0;
-            height: 0;
-            border-style: solid;
-            border-width: 0 38px 38px 0;
-            border-color: transparent #79cd71 transparent transparent;
-            position: absolute;
-            top: 0;
-        }
-
-        .address-table.active .click-to-active::after {
-            content: '';
-            width: 15px;
-            height: 15px;
-            display: block;
-            background: url(/images/slices.png) -813px -475px;
-            position: absolute;
-            top: 0;
-        }
-
-        .address-table tr:first-child td:last-child {
-            padding: 0;
-            border-left: 0;
-            width: 40px;
-        }
-
-        .address-table .click-to-active span {
-            width: 17px;
-            height: 17px;
-            display: block;
-            background: url(/images/slices.png) -344px -190px;
-            margin: auto;
-        }
-
-        .address-table.active .click-to-active span {
-            background-position: -344px -219px;
-        }
-
-        .address-table .icons {
-            height: 169px;
-            border: 0;
-            margin: 0;
-        }
-
-        .address-table .icons td {
-            cursor: pointer;
-            border-left: 0 !important;
-        }
-
-        .address-table .icons tr:first-child td {
-            background-color: #d5efff;
-        }
-
-        .address-table .icons tr:last-child td {
-            background-color: #ffece8;
-        }
-
-        .address-table .icons a {
-            width: 16px;
-            height: 16px;
-            display: block;
-            margin: auto;
-            background: url(/images/slices.png);
-        }
-
-        .address-table .icons tr:first-child td a {
-            background-position: -809px -446px;
-        }
-
-        .address-table .icons tr:last-child td a {
-            background-position: -811px -510px;
-        }
-
-        .address-table .icons #delete-address {
-            margin: 0;
-        }
-
-        .juridical-person {
-            width: 100%;
-            border: 1px solid #f2f2f2;
-            border-radius: 3px;
-            margin-bottom: 60px;
-        }
-
-        .juridical-person tr {
-            font-size: 10.5pt;
-            color: #636363;
-        }
-
-        .juridical-person td {
-            border-right: 1px solid #f2f2f2;
-            padding: 25px 45px 25px 0;
-        }
-
-        .juridical-person td:first-child {
-            border-right: 0;
-        }
-
-        .juridical-person td a {
-            color: #2196f3;
-            border-bottom: 1px dashed #2196f3;
-            cursor: pointer;
-        }
-
-        .way-of-send {
-            width: 100%;
-            border: 1px solid #f2f2f2;
-            border-radius: 3px;
-            margin-bottom: 12px;
-        }
-
-        .way-of-send.active {
-            border: 1px solid #a0d99b;
-        }
-
-        .way-of-send td {
-            border-right: 1px solid #f2f2f2;
-            padding: 15px 35px 15px 0;
-        }
-
-        .way-of-send td:first-child {
-            border-right: none;
-        }
-
-        .way-of-send td:last-child {
-            padding: 0 20px;
-            text-align: center;
-            font-size: 10pt;
-        }
-
-        .way-of-send.active td:last-child {
-            background-color: #f9fff9;
-        }
-
-        .way-of-send .click-to-active {
-            padding: 0;
-            cursor: pointer;
-            width: 60px;
-        }
-
-        .way-of-send.active .click-to-active {
-            border-left: 1px solid #a0d99b;
-            background-color: #f7fff7;
-        }
-
-        .way-of-send .click-to-active span {
-            width: 17px;
-            height: 17px;
-            display: block;
-            background: url(/images/slices.png) -344px -190px;
-            margin: auto;
-        }
-
-        .way-of-send.active .click-to-active span {
-            background-position: -344px -219px;
-        }
-
-        .way-of-send td i {
-            width: 65px;
-            height: 48px;
-            float: right;
-            background: url(/images/slices.png) -875px -429px;
-            margin-left: 20px;
-        }
-
-        .way-of-send td i.blue {
-            background: url(/images/slices.png) -875px -359px;
-        }
-
-        .way-of-send td:nth-child(2) p {
-            font-size: 11.5pt;
-            color: #646464;
-            margin: 0;
-            float: right;
-            width: 620px;
-        }
-
-        .way-of-send td:nth-child(2) span {
-            font-size: 9.5pt;
-            color: #909090;
-            margin: 5px 0;
-            float: right;
-        }
-
-        .way-of-send td:last-child p {
-            font-size: 10.5pt;
-            color: #6d6d6d;
-            margin: 0 0 7px 0;
-            text-align: center;
-            width: 100px;
-        }
-
-        .way-of-send td:last-child .price {
-            font-size: 11.4pt;
-            color: #1ba851;
-            font-weight: bold;
-        }
-
-        .way-of-send td:last-child .text {
-            color: #1ba851;
-        }
-
-        .send-factor {
-            margin: 20px 0 150px 0;
-            float: right;
-            width: 100%;
-        }
-
-        .send-factor > p {
-            margin: 5px 0 0 0;
-            font-size: 10pt;
-            color: #393939;
-            float: right;
-        }
-
-        .send-factor > p i {
-            width: 5px;
-            height: 8px;
-            display: inline-block;
-            background: url(/images/slices.png) -37px -652px;
-            margin-left: 12px;
-        }
-
-        .send-factor .sort {
-            float: right;
-        }
-
-        .send-factor .sort ul {
-            padding: 0;
-            margin: 10px 20px 0 0;
-            float: right;
-        }
-
-        .send-factor .sort li {
-            float: right;
-            margin-left: 12px;
-            cursor: pointer;
-        }
-
-        .send-factor .sort li:last-child {
-            margin-left: 0;
-        }
-
-        .send-factor .sort li p {
-            font-size: 9pt;
-            color: #393939;
-            margin: 0;
-            float: right;
-        }
-
-        .send-factor .sort li i {
-            width: 17px;
-            height: 16px;
-            float: right;
-            background: url(/images/slices.png) -345px -190px;
-            margin-left: 4px;
-        }
-
-        .send-factor .sort li.active i {
-            background-position: -344px -219px;
-        }
-
-        #buy-step2 .buttons {
-            width: 100%;
-            float: right;
-        }
-
-        .blue-btn.icon i {
-            margin-right: 10px;
-            width: 12px;
-            height: 12px;
-            float: left;
-        }
-
-        .next-level {
-            float: left;
-            font-size: 9.2pt;
-            color: #4b4b4b;
-            margin-top: 10px;
-        }
-
-        .address-window {
-            width: 670px;
-            background-color: #fff;
-            padding: 0 0 10px 0;
-        }
-
-        .address-window h4 {
-            background-color: #f3f3f3;
-            margin: 0 0 35px 0;
-            padding: 0 15px;
-            font-size: 10pt;
-            font-weight: normal;
-            color: #5F5F5F;
-            line-height: 45px;
-        }
-
-        .address-window h4 .close-modal {
-            width: 28px;
-            height: 28px;
-            background: url(/images/slices.png) -134px -123px;
-            float: left;
-            border: 1px solid #d5d5d5;
-            border-radius: 100%;
-            margin-top: 8px;
-            cursor: pointer;
-            opacity: 1;
-        }
-
-        .address-window .row {
-            padding: 5px 20px;
-            margin: 0;
-        }
-
-        .address-window .row p {
-            margin: 6px 0 0 0;
-            font-size: 10pt;
-            color: #535353;
-            float: right;
-            width: 220px;
-        }
-
-        .address-window .row input {
-            border: 1px solid #dcdcdc;
-            border-radius: 3px;
-            width: 200px;
-            height: 35px;
-            color: #666666;
-            padding: 0 20px;
-            font-size: 10pt;
-            outline: none;
-        }
-
-        .address-window .row input:focus {
-            border: 2px solid #208de6;
-        }
-
-        .address-window .row:nth-child(4) input {
-            text-align: left;
-            direction: ltr;
-            padding: 0 25px 0 25px;
-            width: 190px;
-            outline: none;
-        }
-
-        .address-window .row .phone {
-            width: 130px;
-            text-align: left;
-        }
-
-        .address-window .row .area-code {
-            width: 45px;
-            padding: 0 5px;
-            text-align: left;
-        }
-
-        .address-window .row span {
-            font-size: 9.5pt;
-        }
-
-        .address-window .row textarea {
-            width: 350px;
-            padding: 10px 18px;
-            border: 1px solid #dcdcdc;
-            height: 75px;
-            color: #878787;
-            font-size: 10pt;
-            border-radius: 3px;
-            max-height: 250px;
-            max-width: 300px;
-            outline: none;
-        }
-
-        .address-window .row textarea:focus {
-            border: 2px solid #208de6;
-        }
-
-        .address-window #zip-code {
-            text-align: left;
-        }
-
-        .bootstrap-select {
-            width: 180px !important;
-        }
-
-        .btn.dropdown-toggle.btn-default {
-            border-radius: 2px;
-        }
-
-        .btn-default {
-            border-color: #ebebeb !important;
-        }
-
-        .caret {
-            border: 0;
-            background: url(/images/slices.png) -31px -460px;
-            width: 20px;
-            height: 20px;
-            top: 34% !important;
-            right: 148px !important;
-        }
-
-        .bootstrap-select.open .caret {
-            background-position: -30px -750px;
-        }
-
-        .btn {
-            padding-right: 15px !important;
-            color: #828282;
-        }
-
-        .address-window .row:nth-child(6) .city .bootstrap-select.btn-group .dropdown-menu li:first-child a {
-            color: #828282;
-        }
-
-        .address-window .row:nth-child(7) .bootstrap-select.btn-group .dropdown-menu li:first-child a {
-            color: #828282;
-        }
-
-        .address-window .row:nth-child(7) .btn.dropdown-toggle.btn-default {
-            background-color: #f4f4f4 !important;
-            border: none !important;
-        }
-
-        .address-window .row:nth-child(7) .btn-group.bootstrap-select {
-            width: 250px !important;
-        }
-
-        .btn-group.open .dropdown-toggle {
-            box-shadow: none !important;
-        }
-
-        .btn-default:hover, .btn-default:focus, .btn-default.focus, .btn-default:active, .btn-default.active, .open > .dropdown-toggle.btn-default {
-            background-color: #fafafa;
-            border-color: #e1e1e1 !important;
-            color: #828282;
-        }
-
-        .dropdown-menu {
-            background-color: #fafafa;
-            width: 200px;
-            margin-top: -1px;
-            border-radius: 2px;
-        }
-
-        .dropdown-menu.open {
-            box-shadow: 2px 1px 0 #000;
-            padding: 0;
-        }
-
-        .bootstrap-select.btn-group .dropdown-menu li a {
-            color: #828282;
-        }
-
-        .dropdown-menu > .active > a, .dropdown-menu > .active > a:hover, .dropdown-menu > .active > a:focus {
-            background-color: rgb(33, 150, 243);
-            color: #fff !important;
-        }
-
-        .dropdown-header {
-            color: #d2d2d2 !important;
-            font-size: 10pt !important;
-        }
-
-        .bootstrap-select.btn-group .dropdown-menu li:first-child a {
-            color: #fff;
-        }
-
-        .dropdown-menu > li > a {
-            padding: 5px 10px;
-        }
-
-        .address-window .row:nth-child(7) .caret {
-            right: 220px !important;
-        }
-
-        .bootstrap-select.btn-group .dropdown-menu li:first-child a {
-            color: #494949;
-        }
-
-        .btn.dropdown-toggle.btn-default {
-            font-size: 8.5pt !important;
-            height: 30px !important;
-        }
-
-        .dropdown-menu {
-            font-size: 11px !important;
-        }
-
-        .dropdown-menu.open {
-            overflow: auto !important;
-            overflow-y: scroll;
-            max-height: 300px !important;
-        }
-
-        .dropdown-menu.inner {
-            overflow-y: unset !important;
-        }
-
-        html {
-            font-size: unset !important;
-        }
-
-    </style>
-
-    <div id="main">
-
-        <div class="main-content">
+            <x-buy-steps :step="2"/>
 
             @include('buystep2.create-address')
+            @include('buystep2.edit-address')
 
-            <div class="buy-steps">
+            <div id="buy-step2" class="mx-auto max-w-4xl space-y-6">
 
-                <div class="dash active">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </div>
+                <section>
+                    <div class="head mb-4 flex flex-wrap items-center justify-between gap-3">
+                        <h2 class="flex items-center gap-2 text-lg font-black text-ink-900">
+                            <span class="grid h-9 w-9 place-items-center rounded-xl bg-brand-50 text-brand-600"><x-icon name="map-pin" class="h-5 w-5"/></span>
+                            انتخاب آدرس
+                        </h2>
+                        <button type="button" class="sp-btn-ghost" onclick="openCreateAddress();">
+                            <x-icon name="plus" class="h-4 w-4"/>
+                            افزودن آدرس جدید
+                        </button>
+                    </div>
 
-                <ul>
-                    <li class="active">
-                        <span></span>
-                        <div class="active"></div>
-                        <p class="active">
-                            ورود به شاپینو
-                        </p>
-                    </li>
+                    <div class="space-y-3">
+                        @forelse($addresses as $address)
 
-                    <li class="half-active">
-                        <span></span>
-                        <div></div>
-                        <p class="active">
-                            اطلاعات ارسال سفارش
-                        </p>
-                    </li>
+                            @php
+                                $name = explode('-', $address->name);
+                            @endphp
 
-                    <li>
-                        <span></span>
-                        <div></div>
-                        <p>
-                            بازبینی سفارش
-                        </p>
-                    </li>
+                            <div data-id="{{ $address->id }}" data-select="{{ $selectedAddress }}"
+                                 class="address-table sp-card group flex gap-4 p-4 ring-2 ring-transparent transition sm:p-5 @if($selectedAddress == $address->id) active @endif">
 
-                    <li>
-                        <span></span>
-                        <p>
-                            اطلاعات پرداخت
-                        </p>
-                    </li>
-                </ul>
+                                <button type="button" class="click-to-active mt-1 grid h-6 w-6 shrink-0 place-items-center rounded-full ring-2 ring-ink-300 transition" onclick="chooseAddress(this);" aria-label="انتخاب این آدرس">
+                                    <span class="h-3 w-3 rounded-full bg-brand-600 opacity-0 transition"></span>
+                                </button>
 
-                <div class="dash">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </div>
+                                <div class="min-w-0 flex-1 cursor-pointer" onclick="chooseAddress(this);">
+                                    <p class="font-black text-ink-900">{{ ($name[0] ?? '') . ' ' . ($name[1] ?? '') }}</p>
+                                    <p class="mt-2 text-sm leading-7 text-ink-700">{{ $address->state_name }}، {{ $address->city_name }} - {{ $address->address }}</p>
+                                    <div class="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-xs text-ink-500">
+                                        <p>شماره تماس اضطراری: <span class="font-bold text-ink-700">{{ $address->mobile }}</span></p>
+                                        <p>شماره تماس ثابت:
+                                            <span class="font-bold text-ink-700">
+                                                @if($address->phone)
+                                                    {{ $address->phone }}-{{ $address->area_code }}
+                                                @else
+                                                    ثبت نشده
+                                                @endif
+                                            </span>
+                                        </p>
+                                    </div>
+                                </div>
 
-            </div>
+                                <div class="icons flex shrink-0 flex-col gap-2">
+                                    <button type="button" class="grid h-9 w-9 place-items-center rounded-lg bg-ink-50 text-ink-600 hover:bg-brand-50 hover:text-brand-700" aria-label="ویرایش آدرس"
+                                            onclick="editAddress({{ $address->id }}); setEditRoute({{ $address->id }});"><x-icon name="pencil" class="h-4 w-4"/></button>
 
-            <div id="buy-step2">
+                                    <form class="delete-address" action="{{ route('addresses.destroy', $address->id) }}" method="post">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="grid h-9 w-9 place-items-center rounded-lg bg-ink-50 text-ink-600 hover:bg-rose-50 hover:text-rose-600" aria-label="حذف آدرس"><x-icon name="trash-2" class="h-4 w-4"/></button>
+                                    </form>
+                                </div>
 
-                <div class="head">
+                            </div>
+                        @empty
+                            <div class="sp-card flex flex-col items-center gap-3 px-6 py-10 text-center">
+                                <span class="grid h-14 w-14 place-items-center rounded-full bg-ink-50 text-ink-400"><x-icon name="map-pin" class="h-7 w-7"/></span>
+                                <p class="text-sm font-bold text-ink-600">هنوز آدرسی ثبت نکرده‌اید. برای ادامه، یک آدرس جدید اضافه کنید.</p>
+                            </div>
+                        @endforelse
+                    </div>
+                </section>
 
-                    <p>
-                        <i></i>
-                        انتخاب آدرس
-                    </p>
-
-                    <button class="gray-btn" data-toggle="modal" data-target="#create-address">
-                        افزودن آدرس جدید
-                    </button>
-
-                </div>
-
-                @foreach($addresses as $address)
-
-                    @include('buystep2.edit-address')
-
-                    @php
-                        $name = explode('-', $address->name);
-                    @endphp
-
-                    <table data-id="{{ $address->id }}" data-select="{{ $selectedAddress }}"
-                           class="address-table @if($selectedAddress == $address->id) active @endif" cellspacing="0">
-
-                        <tbody>
-                        <tr>
-                            <td class="click-to-active" rowspan="3" onclick="chooseAddress(this);">
-                                <span></span>
-                            </td>
-                            <td colspan="3">{{ $name[0] . ' ' . $name[1]  }}</td>
-                            <td rowspan="3">
-
-                                <table class="icons" cellspacing="0">
-                                    <tr>
-                                        <td onclick="editAddress({{ $address->id }}); setEditRoute({{ $address->id }});">
-                                            <a></a>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td onclick="$(this).find('#delete-address').submit();">
-                                            <form id="delete-address"
-                                                  action="{{ route('addresses.destroy', $address->id) }}" method="post">
-                                                @csrf
-                                                @method('DELETE')
-                                                <a></a>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                </table>
-
-                            </td>
-                        </tr>
-
-                        <tr>
-                            <td>
-                                استان: {{ $address->state_name }}
-                            </td>
-                            <td rowspan="2">
-                                {{ $address->address }}
-                            </td>
-                            <td>
-                                شماره تماس اضطراری: {{ $address->mobile }}
-                            </td>
-                        </tr>
-
-                        <tr>
-                            <td>
-                                شهر: {{ $address->city_name }}
-                            </td>
-                            <td>
-                                شماره تماس ثابت: @if($address->phone)
-                                    {{ $address->phone }}-{{ $address->area_code }}
-                                @else
-                                    ثبت نشده
-                                @endif
-                            </td>
-                        </tr>
-                        </tbody>
-
-                    </table>
-
-                    @php
-                        // TODO make post system
-                    @endphp
-
-                    @php
-
-                        @endphp
-                @endforeach
-
-                <div class="head" style="margin-top: 70px;">
-
-                    <p>
-                        <i></i>
+                <section>
+                    <h2 class="head mb-4 flex items-center gap-2 text-lg font-black text-ink-900">
+                        <span class="grid h-9 w-9 place-items-center rounded-xl bg-brand-50 text-brand-600"><x-icon name="file-text" class="h-5 w-5"/></span>
                         شخص حقوقی هستید؟
-                    </p>
+                    </h2>
+                    <div class="juridical-person sp-card p-4 text-sm leading-7 text-ink-600 sm:p-5">
+                        در صورتی که تمایل دارید فاکتور این سفارش به نام شخص حقوقی، ثبت شود، کافی است
+                        <a class="font-bold text-brand-700">اطلاعات حقوقی خود را تکمیل/ ویرایش کنید.</a>
+                    </div>
+                </section>
 
-                </div>
+                <section class="send-factor sp-card p-4 sm:p-5">
+                    <p class="font-bold text-ink-900">آیا مایل هستید به همراه این سفارش فاکتور ارسال شود؟</p>
 
-                <table class="juridical-person" cellspacing="0">
-
-                    <tbody>
-                    <tr>
-                        <td></td>
-                        <td>
-                            در صورتی که تمایل دارید فاکتور این سفارش به نام شخص حقوقی، ثبت شود، کافی است
-                            <a>
-                                اطلاعات حقوقی خود را تکمیل/ ویرایش کنید.
-                            </a>
-                        </td>
-                    </tr>
-                    </tbody>
-
-                </table>
-
-                <div class="send-factor">
-
-                    <p>
-                        <i></i>
-                        آیا مایل هستید به همراه این سفارش فاکتور ارسال شود؟
-                    </p>
-
-                    <div class="sort">
-
-                        <ul>
+                    <div class="sort mt-3">
+                        <ul class="inline-flex gap-1 rounded-xl bg-ink-50 p-1">
                             @php
                                 $factorOptions = ['خیر', 'بله'];
                             @endphp
                             @foreach($factorOptions as $key=>$option)
-                                <li data-factor="{{ $key }}" onclick="factorSend(this);" class="@if($selectedOption == $key) active @endif">
-                                    <i></i>
-                                    <p>
-                                        {{ $option }}
-                                    </p>
+                                <li data-factor="{{ $key }}" onclick="factorSend(this);" class="factor-option cursor-pointer rounded-lg px-6 py-2 text-sm font-bold transition @if($selectedOption == $key) active @endif">
+                                    {{ $option }}
                                 </li>
                             @endforeach
                         </ul>
-
                     </div>
+                </section>
 
-                </div>
-
-                <div class="buttons">
-
-                    <a class="gray-btn" style="float: right" href="{{ route('cart') }}">
+                <div class="buttons flex flex-wrap items-center justify-between gap-3">
+                    <a class="sp-btn bg-ink-100 text-ink-700 hover:bg-ink-200" href="{{ route('cart') }}">
+                        <x-icon name="arrow-right" class="h-4 w-4"/>
                         بازگشت به سبد خرید
                     </a>
 
-                    <a class="blue-btn" onclick="return goToReview(this, event);" href="{{ route('cart-review') }}">
+                    <a class="sp-btn-primary" onclick="return goToReview(this, event);" href="{{ route('cart-review') }}">
                         ثبت اطلاعات و ادامه خرید
+                        <x-icon name="arrow-left" class="h-4 w-4"/>
                     </a>
-
                 </div>
 
-                <div class="next-level">
-                    مرحله بعد: بازبینی سفارش
-                </div>
+                <p class="next-level text-center text-xs text-ink-400">مرحله بعد: بازبینی سفارش</p>
 
             </div>
 
-        </div>
-
+        </main>
     </div>
+
+    <style>
+        .sp .address-table.active { box-shadow: 0 0 0 2px #6844f0; }
+        .sp .address-table.active .click-to-active { background: #f3f1ff; box-shadow: 0 0 0 2px #6844f0; }
+        .sp .address-table.active .click-to-active span { opacity: 1; }
+        .sp .address-table.needs-choice:not(.active) { box-shadow: 0 0 0 2px #fda4af; }
+        .sp .factor-option { color: #6c7490; }
+        .sp .factor-option.active { background: #fff; color: #5a35d6; box-shadow: 0 1px 3px rgba(21,24,38,.12); }
+    </style>
 
     <script>
 
         /*Set form action from edit address*/
         function setEditRoute(addressID) {
-            $('#edit-address').find('form').attr('action', 'addresses/' + addressID);
+            $('#edit-address').find('form').attr('action', '/addresses/' + addressID);
         }
-
-
-        /* Select Picker*/
-        $('.selectpicker').selectpicker();
 
 
         /*Load cities after choosing state & Set State text in hidden input*/
         function loadCity(tag, id, cityID) {
             var i = $(tag).find('option:selected').val();
             var text = $(tag).find('option:selected').text();
-            $('#' + id).attr('value', text);
+            $('#' + id).val(text);
             ldMenu(i, cityID);
-            $('.selectpicker').selectpicker('refresh');
         }
 
 
         /*Make the Input Numbers Persian*/
-        /*Thanks from AI for helping me on this problem*/
         var inputs = ['first-name', 'last-name', 'mobile', 'phone', 'area-code', 'zip-code', 'edit-first-name', 'edit-last-name', 'edit-mobile', 'edit-phone', 'edit-area-code', 'edit-zip-code'];
 
         for (var i = 0; i < inputs.length; i++) {
-            document.getElementById(inputs[i]).addEventListener("input", function () {
+            var inputTag = document.getElementById(inputs[i]);
+            if (!inputTag) {
+                continue;
+            }
+            inputTag.addEventListener("input", function () {
                 var number = this.value;
                 var persianNumber = "";
 
@@ -874,15 +178,42 @@
 
         /*Address choose*/
         function chooseAddress(tag) {
-            $('.address-table').removeClass('active');
-            $(tag).parents('.address-table').addClass('active');
+            $('.address-table').removeClass('active needs-choice');
+            $(tag).closest('.address-table').addClass('active');
         }
 
 
         function factorSend(tag) {
             $('.sort li').removeClass('active');
-            $(tag).toggleClass('active');
+            $(tag).addClass('active');
         }
+
+
+        /*Ask before deleting an address*/
+        $('.delete-address').on('submit', function (e) {
+            var form = this;
+            e.preventDefault();
+            Swal.fire({
+                icon: 'warning',
+                title: 'حذف آدرس',
+                text: 'این آدرس حذف شود؟',
+                showCancelButton: true,
+                confirmButtonText: 'بله، حذف شود',
+                cancelButtonText: 'انصراف',
+            }).then(function (result) {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+
+
+        /*Close a dialog when clicking on its backdrop*/
+        $('dialog').on('click', function (e) {
+            if (e.target === this) {
+                this.close();
+            }
+        });
 
 
         /*Validate the selection, save it, and only then go to the next step*/

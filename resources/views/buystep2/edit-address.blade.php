@@ -1,164 +1,61 @@
-<div class="modal fade" id="edit-address">
-    <div class="modal-dialog">
+<dialog id="edit-address" class="m-auto max-h-[92vh] w-[min(94vw,40rem)] overflow-y-auto rounded-3xl bg-white p-0 shadow-lift backdrop:bg-ink-900/60">
+    <form action="" method="post" class="sp p-5 sm:p-6">
+        @csrf
+        @method('PATCH')
 
-        <form action="" method="post">
-            @csrf
-            @method('PATCH')
+        <h4 class="mb-5 flex items-center justify-between gap-3 text-lg font-black text-ink-900">
+            ویرایش آدرس
+            <button type="button" class="close-modal grid h-9 w-9 place-items-center rounded-full bg-ink-100 text-ink-600 hover:bg-ink-200" aria-label="بستن" onclick="this.closest('dialog').close();"><x-icon name="x" class="h-4 w-4"/></button>
+        </h4>
 
-            <div class="address-window">
-
-                <h4>
-                    ویرایش آدرس
-                    <i class="close-modal" data-dismiss="modal"></i>
-                </h4>
-
-                <div class="row">
-                    <p>
-                        نام تحویل گیرنده <b style="color:#e53935;">*</b>
-                    </p>
-                    <input type="text" id="edit-first-name" class="@error('first_name') is-invalid @enderror" name="first_name"
-                           value="{{ old('first_name') }}">
-                    <x-input-error :messages="$errors->get('first_name')" class="error"/>
-                </div>
-
-                <div class="row">
-                    <p>
-                        نام خانوادگی تحویل گیرنده <b style="color:#e53935;">*</b>
-                    </p>
-                    <input type="text" id="edit-last-name" class="@error('last_name') is-invalid @enderror" name="last_name"
-                           value="{{ old('last_name') }}">
-                    <x-input-error :messages="$errors->get('last_name')" class="error"/>
-                </div>
-
-                <div class="row">
-                    <p>
-                        شماره تماس ضروری (تلفن همراه) <b style="color:#e53935;">*</b>
-                    </p>
-                    <input type="text" id="edit-mobile" class="@error('mobile') is-invalid @enderror" placeholder="۰۹..."
-                           name="mobile" value="{{ old('mobile') }}">
-                    <x-input-error :messages="$errors->get('mobile')" class="error"/>
-                </div>
-
-                <div class="row">
-                    <p>
-                        شماره تلفن ثابت تحویل گیرنده
-                    </p>
-
-                    <input type="text" id="edit-phone" class="phone @error('phone') is-invalid @enderror" name="phone"
-                           value="{{ old('phone') }}">
-                    <input id="edit-area-code" class="area-code @error('area_code') is-invalid @enderror"
-                           placeholder="۰۲۱" name="area_code" value="{{ old('area_code') }}">
-                    <x-input-error :messages="$errors->get('area_code')" class="error"/>
-                    <x-input-error :messages="$errors->get('phone')" class="error"/>
-                </div>
-
-                <div class="row">
-                    <p>
-                        استان/شهر تحویل گیرنده <b style="color:#e53935;">*</b>
-                    </p>
-
-                    <select id="edit-state" class="selectpicker state" title="انتخاب کنید" name="state" onchange="loadCity(this, 'edit-state-name', 'edit-city')">
-                        <option></option>
-                    </select>
-
-                    <span class="city">
-                                <select id="edit-city" class="selectpicker city" title="انتخاب کنید" name="city">
-                                   <option>  </option>
-                                </select>
-                             </span>
-
-                    <input type="hidden" value="" id="edit-state-name" name="state_name">
-                    <input type="hidden" value="" id="edit-city-name" name="city_name">
-
-                    <x-input-error :messages="$errors->get('state')" class="error"/>
-                    <x-input-error :messages="$errors->get('city')" class="error"/>
-                    @if(! $errors->has('state') && ! $errors->has('city'))
-                        <x-input-error :messages="array_merge($errors->get('state_name'), $errors->get('city_name'))" class="error"/>
-                    @endif
-                </div>
-
-                <div class="row">
-                    <p>
-                        آدرس پستی <b style="color:#e53935;">*</b>
-                    </p>
-
-                    <textarea name="address"
-                              placeholder="ادامه آدرس خود را وارد نمایید...">{{ old('address') }}</textarea>
-                    <x-input-error :messages="$errors->get('address')" class="error"/>
-                </div>
-
-                <div class="row">
-                    <p>
-                        کد پستی <b style="color:#e53935;">*</b>
-                    </p>
-                    <input type="text" id="edit-zip-code" class="@error('postal_code') is-invalid @enderror" name="postal_code"
-                           value="{{ old('postal_code') }}">
-                    <x-input-error :messages="$errors->get('postal_code')" class="error"/>
-                </div>
-
-                <div class="row">
-                    <button class="blue-btn">
-                        ثبت اطلاعات و بازگشت
-                    </button>
-
-                    <button class="gray-btn" style="float: right;" data-dismiss="modal">
-                        بازگشت
-                    </button>
-                </div>
-
-            </div>
-
-        </form>
-
-    </div>
-</div>
+        @include('buystep2.address-fields', ['p' => 'edit-'])
+    </form>
+</dialog>
 
 <script>
 
-    var editAddressWindow = $('#edit-address');
+    var editAddressWindow = document.getElementById('edit-address');
 
-    /*Get address errors from Laravel and if error exists, Show the modal window again with errors*/
+    /*Get address errors from Laravel and if error exists, show the window again with the errors*/
     var editAddressErrors = {!! json_encode(session('edit_address_errors')) !!};
     if (editAddressErrors) {
-        editAddressWindow.modal('show');
-        editAddressWindow.find('form').attr('action', 'addresses/' + '{!! json_encode(session('address_id')) !!}');
+        $(editAddressWindow).find('form').attr('action', '/addresses/{{ (int) session('address_id') }}');
+        editAddressWindow.showModal();
     }
 
     function editAddress(addressID) {
 
-        var url = 'addresses/' + addressID + '/edit';
-        var data = {};
+        var url = '/addresses/' + addressID + '/edit';
 
-        $.get(url, data, function (msg) {
+        $.get(url, {}, function (msg) {
 
             var name = msg['name'].split('-');
-            var editModal = $('#edit-address');
+            var editModal = $(editAddressWindow);
 
             editModal.find('input[name = first_name]').val(replaceDigits(name[0]));
             editModal.find('input[name = last_name]').val(replaceDigits(name[1]));
             editModal.find('input[name = mobile]').val(replaceDigits(msg['mobile']));
             if (msg['phone'] !== null) {
                 editModal.find('input[name = area_code]').val(replaceDigits(msg['area_code']));
-                $('input[name = phone]').val(replaceDigits(msg['phone']));
+                editModal.find('input[name = phone]').val(replaceDigits(msg['phone']));
             }
-            $('textarea[name = address]').val(replaceDigits(msg['address']));
+            editModal.find('textarea[name = address]').val(replaceDigits(msg['address']));
+            editModal.find('input[name = postal_code]').val(replaceDigits(msg['postal_code']));
 
-            $('input[name = postal_code]').val(replaceDigits(msg['postal_code']));
+            editAddressWindow.showModal();
 
-            editAddressWindow.modal('show');
-
-        }, 'json');
+        }, 'json').fail(function () {
+            Swal.fire({icon: 'error', title: 'خطا', text: 'اطلاعات آدرس دریافت نشد. لطفاً دوباره تلاش کنید.', confirmButtonText: 'باشه'});
+        });
     }
 
 
     /*Frotel State and City Choose*/
     loadOstan('edit-state');
 
-
     /*Set City text in hidden input*/
     $('#edit-city').change(function () {
-        var text = $(this).find('option:selected').text();
-        $('#edit-city-name').attr('value', text);
+        $('#edit-city-name').val($(this).find('option:selected').text());
     });
 
 </script>

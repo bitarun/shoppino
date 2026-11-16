@@ -50,6 +50,11 @@
     .sp-card { @apply bg-white rounded-2xl shadow-soft; }
     .sp-btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition; }
     .sp-btn-primary { @apply sp-btn bg-brand-600 text-white hover:bg-brand-700 active:scale-[.98]; }
+    .sp-input { @apply w-full rounded-xl bg-white px-4 py-2.5 text-sm text-ink-900 ring-1 ring-ink-200 transition placeholder:text-ink-400 focus:ring-2 focus:ring-brand-400; }
+    .sp-input.sp-invalid { @apply ring-rose-400; }
+    .sp-label { @apply mb-1.5 block text-sm font-bold text-ink-700; }
+    .sp-req { @apply ms-0.5 text-rose-600; }
+    .sp-error { @apply mt-1 text-xs font-bold text-rose-600; }
     .sp-btn-ghost { @apply sp-btn bg-brand-50 text-brand-700 hover:bg-brand-100; }
 
     .sp-select {

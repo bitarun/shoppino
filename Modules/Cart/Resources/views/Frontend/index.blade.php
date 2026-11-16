@@ -1,495 +1,163 @@
 @component('layouts.content')
 
-    <style>
-
-        #main {
-            width: 1200px;
-            margin: 10px auto;
-        }
-
-        #main::after {
-            content: '';
-            display: block;
-            clear: both;
-        }
-
-        #shopping-cart, #empty-cart {
-            padding: 30px 15px;
-            background-color: #fff;
-            box-shadow: 0 2px 2px rgba(0, 0, 0, .04);
-            margin-top: 12px;
-            border-radius: 4px;
-            float: right;
-            width: 1170px;
-        }
-
-        #shopping-cart .head > p {
-            margin: 15px 0 25px 0;
-            font-size: 12pt;
-            color: #393939;
-            float: right;
-        }
-
-        #shopping-cart .head > p i {
-            width: 5px;
-            height: 8px;
-            display: inline-block;
-            background: url(/images/slices.png) -37px -652px;
-            margin-left: 12px;
-        }
-
-        .green-btn img {
-            width: 10px;
-            height: 10px;
-            display: inline-block;
-            margin: 0 2px -2px 0;
-        }
-
-        #product {
-            width: 100%;
-        }
-
-        #product thead tr {
-            font-size: 11pt;
-            color: #6C6C6C;
-            background-color: #f7f9fa;
-        }
-
-        #product thead td {
-            text-align: center;
-            padding: 10px;
-            border-top: 1px solid #f2f2f2;
-            border-bottom: 1px solid #f2f2f2;
-            border-left: 1px solid #f2f2f2;
-        }
-
-        #product thead td:first-child {
-            border-right: 1px solid #f2f2f2;
-        }
-
-        #product thead td:nth-child(4) {
-            border-left: 0;
-        }
-
-        #product tbody tr {
-            font-size: 11pt;
-            color: #575757;
-            background-color: #fff;
-        }
-
-        #product tbody td {
-            text-align: center;
-            padding: 20px;
-            border-bottom: 1px solid #f2f2f2;
-            border-left: 1px solid #f2f2f2;
-        }
-
-        #product tbody td:first-child {
-            border-right: 1px solid #f2f2f2;
-        }
-
-        #product tbody td:nth-child(4) {
-            border-left: none;
-        }
-
-        #product tbody td:last-child {
-            padding: 0;
-        }
-
-        #product tbody .image {
-            float: right;
-            margin-left: 30px;
-        }
-
-        #product tbody .image img {
-            width: 120px;
-        }
-
-        #product tbody .description {
-            float: right;
-            max-width: 400px;
-        }
-
-        #product tbody .persian {
-            margin: 0 0 15px 0;
-            color: #444444;
-            font-size: 10pt;
-        }
-
-        #product tbody .english {
-            margin: 0 0 15px 0;
-            color: #5F5F5F;
-            font-size: 10pt;
-            text-align: left;
-        }
-
-        #product tbody .color p {
-            margin: 0;
-            font-size: 10pt;
-            color: #505050;
-            float: right;
-        }
-
-        #product tbody .color .line-circle {
-            width: 18px;
-            height: 18px;
-            border-radius: 100%;
-            float: right;
-            margin: 0 12px 0 10px;
-            border: 1px solid #ddd;
-            text-align: center;
-        }
-
-        #product tbody .color .circle {
-            width: 16px;
-            height: 16px;
-            border-radius: 100%;
-            float: right;
-            margin: 1px;
-        }
-
-        #product tbody .color .name {
-            font-size: 9.5pt;
-            color: #6f6f6f;
-        }
-
-        #product tbody .number {
-            width: 80px;
-            height: 36px;
-            border: 1px solid #dadada;
-            background-color: #fff;
-            border-radius: 3px;
-            margin: auto;
-            position: relative;
-        }
-
-        #product tbody .number i {
-            width: 14px;
-            height: 10px;
-            display: block;
-            background: url(/images/slices.png) -942px -663px;
-            margin: 12px 8% 0 0;
-            cursor: pointer;
-            float: right;
-        }
-
-        #product tbody .number .add {
-            margin: 12px 10% 0 0;
-            background: url(/images/slices.png) -912px -663px;
-        }
-
-        #product tbody .number p {
-            font-size: 10pt;
-            color: #7A7A7A;
-            margin: 0 15px 0 5px;
-            float: right;
-            line-height: 35px;
-            font-family: yekan-exbold;
-        }
-
-        #product tbody .price {
-            font-size: 12pt;
-            color: #858585;
-            font-family: yekan-exbold;
-            margin-left: 5px;
-        }
-
-        #product tbody .toman {
-            font-size: 8.6pt;
-            color: #888888;
-        }
-
-        #product tbody .remove {
-            width: 40px;
-            height: 100%;
-            background-color: #fff2ef;
-            cursor: pointer;
-        }
-
-        #product tbody .remove i {
-            width: 10px;
-            height: 10px;
-            background: url(/images/slices.png) -814px -510px;
-            display: block;
-            margin: auto;
-        }
-
-        #final-price {
-            width: 520px;
-            float: left;
-            border: 1px solid #31be41;
-            margin: 25px 0 30px 0;
-            height: 110px;
-        }
-
-        #final-price .total {
-            height: 49%;
-            border-bottom: 1px solid #31be41;
-            padding: 0 40px;
-        }
-
-        #final-price .payment {
-            height: 50%;
-            padding: 0 40px;
-            background-color: #f2ffef;
-        }
-
-        #final-price p {
-            font-size: 10pt;
-            float: right;
-            margin: 15px 0 0 0;
-        }
-
-        #final-price .price {
-            float: left;
-            margin-top: 15px;
-        }
-
-        #final-price .toman {
-            font-size: 9pt;
-            float: left;
-            margin: 15px 15px 0 0;
-        }
-
-        #final-price .total p {
-            color: #767676;
-        }
-
-        #final-price .total .price {
-            font-size: 12.5pt;
-            color: #767676;
-        }
-
-        #final-price .total .toman {
-            color: #767676;
-        }
-
-        #final-price .payment p {
-            color: #0d9a1d;
-        }
-
-        #final-price .payment .price {
-            font-size: 15.5pt;
-            color: #0d9a1d;
-        }
-
-        #final-price .payment .toman {
-            color: #0d9a1d;
-        }
-
-        #shopping-cart .buttons {
-            float: right;
-            margin-bottom: 10px;
-            width: 100%;
-        }
-
-        #shopping-cart .buttons .gray-btn {
-            float: right;
-        }
-
-        #shopping-cart .buttons p {
-            margin: 0 0 0 50px;
-            float: left;
-            width: 310px;
-            color: #555555;
-            font-size: 10pt;
-        }
-
-        #shopping-cart .arrow {
-            top: 3px;
-            position: relative;
-        }
-
-        #empty-cart div {
-            width: 70%;
-            border: 1px solid #fd1e41;
-            border-radius: 20px;
-            margin: auto;
-            text-align: center;
-        }
-
-        #empty-cart p {
-            color: #fd1e41;
-            text-align: center;
-        }
-
-    </style>
-
-    <div id="main">
-
-        @if(\Modules\Cart\Facade\Cart::count())
-            <div id="shopping-cart">
-
-                <div class="head">
-
-                    <p>
-                        <i></i>
-                        سبد خرید شما در شاپینو
-                    </p>
-
-                    <a class="blue-btn" href="{{ route('cart-login') }}">
-                        انتخاب شیوه ارسال کالاها
-                        <img class="arrow" src="/images/back.png">
-                    </a>
-
-                </div>
-
-                <table id="product" cellspacing="0">
-
-                    <thead>
-                    <tr>
-                        <td>شرح محصول</td>
-                        <td>تعداد</td>
-                        <td>قیمت واحد</td>
-                        <td>قیمت کل (با تخفیف)</td>
-                        <td></td>
-                    </tr>
-                    </thead>
-
-                    <tbody>
-
-                    @foreach(\Cart::all() as $cart)
-
-                        @php
-                            $product = \App\Models\Product::query()->where('id', $cart['product_id'])->first();
-                            $color = \App\Models\Color::query()->where('id', $cart['color_id'])->first();
-                            $price = $product->price;
-                            $discount = $product->discount;
-                            $discountPrice = $product->final_price;
-                            $inventory = $product->inventory;
-                        @endphp
-
-                        <tr>
-                            <td>
-                                <div class="image">
-                                    <a href="{{ route('product', $product->id) }}">
-                                        <img
-                                            src="/images/products/{{ $product->id }}/product-{{ $product->id }}_220.jpg">
-                                    </a>
-                                </div>
-                                <div class="description">
-
-                                    <p class="persian">{{ $product->title }}</p>
-
-                                    <p class="english">{{ $product->en_title }}</p>
-
-                                    @if($inventory < 1)
-                                        <p style="color:#e53935; font-size:9pt; margin-top:6px;">این کالا ناموجود شده است؛ لطفاً آن را از سبد حذف کنید.</p>
-                                    @elseif($cart['number'] > $inventory)
-                                        <p style="color:#e53935; font-size:9pt; margin-top:6px;">فقط {{ engToPersian($inventory) }} عدد از این کالا موجود است؛ لطفاً تعداد را کاهش دهید.</p>
-                                    @endif
-
-                                    @if($color)
-                                        <div class="color">
-
-                                            <p>
-                                                رنگ:
-                                            </p>
-
-                                            <span class="line-circle">
-                                            <span class="circle" style="background-color: #{{ $color->hex }}"></span>
-                                        </span>
-                                            <span class="name">{{ $color->name }}</span>
-
+    <div class="sp">
+        <main id="main" class="container pb-12 pt-6">
+
+            @php $cartCount = \Modules\Cart\Facade\Cart::count(); @endphp
+
+            <div id="shopping-cart" class="{{ $cartCount ? '' : 'hidden' }}">
+
+                <h1 class="mb-5 flex items-center gap-2 text-xl font-black text-ink-900">
+                    <span class="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-600"><x-icon name="shopping-cart" class="h-5 w-5"/></span>
+                    سبد خرید شما در شاپینو
+                </h1>
+
+                <div class="grid items-start gap-6 lg:grid-cols-12">
+
+                    <section class="lg:col-span-8">
+                        <ul id="product" class="space-y-3">
+
+                            @if($cartCount)
+                                @foreach(\Cart::all() as $cart)
+
+                                    @php
+                                        $product = \App\Models\Product::query()->where('id', $cart['product_id'])->first();
+                                        $color = \App\Models\Color::query()->where('id', $cart['color_id'])->first();
+                                        $discountPrice = $product->final_price;
+                                        $inventory = $product->inventory;
+                                    @endphp
+
+                                    <li class="cart-row sp-card p-4 sm:p-5">
+                                        <div class="flex gap-4">
+
+                                            <a href="{{ route('product', $product->id) }}" class="image grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-ink-50 sm:h-28 sm:w-28">
+                                                <img src="/images/products/{{ $product->id }}/product-{{ $product->id }}_220.jpg" alt="{{ $product->title }}"
+                                                     class="h-full w-full object-contain p-1" onerror="this.style.opacity=0">
+                                            </a>
+
+                                            <div class="description min-w-0 flex-1">
+                                                <a href="{{ route('product', $product->id) }}" class="persian line-clamp-2 font-bold leading-7 text-ink-900 hover:text-brand-700">{{ $product->title }}</a>
+                                                <p class="english dir-ltr mt-0.5 truncate text-xs text-ink-400">{{ $product->en_title }}</p>
+
+                                                @if($color)
+                                                    <div class="color mt-2 inline-flex items-center gap-2 rounded-lg bg-ink-50 px-2.5 py-1 text-xs font-bold text-ink-600">
+                                                        <span class="h-4 w-4 rounded-full ring-1 ring-ink-300" style="background-color: #{{ ltrim($color->hex, '#') }}"></span>
+                                                        {{ $color->name }}
+                                                    </div>
+                                                @endif
+
+                                                @if($inventory < 1)
+                                                    <p class="mt-2 flex items-start gap-1.5 text-xs font-bold text-rose-600"><x-icon name="triangle-alert" class="mt-0.5 h-4 w-4"/>این کالا ناموجود شده است؛ لطفاً آن را از سبد حذف کنید.</p>
+                                                @elseif($cart['number'] > $inventory)
+                                                    <p class="mt-2 flex items-start gap-1.5 text-xs font-bold text-rose-600"><x-icon name="triangle-alert" class="mt-0.5 h-4 w-4"/>فقط {{ engToPersian($inventory) }} عدد از این کالا موجود است؛ لطفاً تعداد را کاهش دهید.</p>
+                                                @endif
+                                            </div>
                                         </div>
-                                    @endif
 
-                                </div>
-                            </td>
+                                        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-ink-100 pt-4">
 
-                            <td>
+                                            <div class="number inline-flex items-center rounded-xl ring-1 ring-ink-200">
+                                                <button type="button" class="add grid h-10 w-10 place-items-center text-brand-600 hover:bg-brand-50" aria-label="افزایش تعداد"
+                                                        onclick="updateNumber(this, {{ $inventory }}, {{ $cart['product_id'] }}, {{ $cart['color_id'] ?: 0 }})"><x-icon name="plus" class="h-4 w-4"/></button>
+                                                <p class="w-10 text-center font-black text-ink-900">{{ engToPersian($cart['number']) }}</p>
+                                                <button type="button" class="reduce grid h-10 w-10 place-items-center text-brand-600 hover:bg-brand-50" aria-label="کاهش تعداد"
+                                                        onclick="updateNumber(this, {{ $inventory }}, {{ $cart['product_id'] }}, {{ $cart['color_id'] ?: 0 }})"><x-icon name="minus" class="h-4 w-4"/></button>
+                                            </div>
 
-                                <div class="number">
-                                    <i class="add"
-                                       onclick="updateNumber(this, {{ $inventory }}, {{ $cart['product_id'] }}, {{ $cart['color_id'] }})"></i>
-                                    <p>{{ engToPersian($cart['number']) }}</p>
-                                    <i class="reduce"
-                                       onclick="updateNumber(this, {{ $inventory }}, {{ $cart['product_id'] }}, {{ $cart['color_id'] }})"></i>
-                                </div>
+                                            <div class="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
+                                                <p class="text-ink-500">قیمت واحد: <span class="price font-bold text-ink-700">{{ engToPersian(number_format($product->price)) }}</span> <span class="toman text-xs">تومان</span></p>
+                                                <p class="text-ink-500">جمع (با تخفیف): <span class="price text-base font-black text-ink-900">{{ engToPersian(number_format($discountPrice * $cart['number'])) }}</span> <span class="toman text-xs">تومان</span></p>
+                                            </div>
 
-                            </td>
+                                            <button type="button" class="remove inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-50" onclick="deleteProduct('{{ $cart['id'] }}');">
+                                                <x-icon name="trash-2" class="h-4 w-4"/>حذف
+                                            </button>
+                                        </div>
+                                    </li>
+                                @endforeach
+                            @endif
 
-                            <td>
-                            <span
-                                class="price">{{ number_format($product->price) }}</span>
-                                <span class="toman">تومان</span>
-                            </td>
+                        </ul>
+                    </section>
 
-                            <td>
-                            <span
-                                class="price">{{ number_format($discountPrice * $cart['number']) }}</span>
-                                <span class="toman">تومان</span>
-                            </td>
+                    <aside class="lg:sticky lg:top-40 lg:col-span-4">
+                        <div id="final-price" class="sp-card p-5">
 
-                            <td class="remove" onclick="deleteProduct('{{ $cart['id'] }}');">
-                                <i></i>
-                            </td>
-                        </tr>
+                            @php
+                                $allTotal = $cartCount ? \Cart::all()->sum(function ($item) {
+                                    return $item['product']['price'] * $item['number'];
+                                }) : 0;
+                                $allPayable = $cartCount ? \Cart::all()->sum(function ($item) {
+                                    return ($item['product']['price'] - ($item['product']['price'] * $item['product']['discount'] / 100)) * $item['number'];
+                                }) : 0;
+                            @endphp
 
-                    @endforeach
+                            <div class="total flex items-center justify-between gap-3 text-sm text-ink-600">
+                                <p>جمع کل خرید شما:</p>
+                                <p><span class="price font-bold">{{ engToPersian(number_format($allTotal)) }}</span> <span class="toman text-xs">تومان</span></p>
+                            </div>
 
-                    </tbody>
+                            <div class="mt-3 flex items-center justify-between gap-3 text-sm text-emerald-700">
+                                <p>سود شما از این خرید:</p>
+                                <p><span class="saving font-bold">{{ engToPersian(number_format(max(0, $allTotal - $allPayable))) }}</span> <span class="text-xs">تومان</span></p>
+                            </div>
 
-                </table>
+                            <div class="payment mt-4 flex items-center justify-between gap-3 rounded-xl bg-brand-50 px-4 py-3 text-brand-800">
+                                <p class="text-sm font-bold">مبلغ قابل پرداخت:</p>
+                                <p><span class="price text-xl font-black">{{ engToPersian(number_format($allPayable)) }}</span> <span class="toman text-xs">تومان</span></p>
+                            </div>
 
-                <div id="final-price">
+                            <a class="sp-btn-primary mt-5 w-full" href="{{ route('cart-login') }}">
+                                انتخاب شیوه ارسال کالاها
+                                <x-icon name="arrow-left" class="h-4 w-4"/>
+                            </a>
 
-                    <div class="total">
+                            <p class="mt-3 text-xs leading-6 text-ink-500">
+                                بر اساس مکان تحویل سفارش، امکان افزوده شدن هزینه ارسال به این مبلغ وجود دارد.
+                            </p>
+                        </div>
+                    </aside>
 
-                        <p>
-                            جمع کل خرید شما:
-                        </p>
-
-                        <span class="toman">تومان</span>
-
-                        <span class="price">{{ number_format(\Cart::all()->sum(function ($item) {
-    return $item['product']['price'] * $item['number'];
-})) }}</span>
-
-                    </div>
-
-                    <div class="payment">
-
-                        <p>
-                            مبلغ قابل پرداخت:
-                        </p>
-
-                        <span class="toman">تومان</span>
-
-                        <span class="price">{{ number_format(\Cart::all()->sum(function ($item) {
-   return ($item['product']['price'] - ($item['product']['price'] * $item['product']['discount'] / 100))  * $item['number'];
-})) }}</span>
-
-                    </div>
-
-                </div>
-
-                <div class="buttons">
-
-                    <a class="blue-btn" href="{{ route('cart-login') }}">
-                        انتخاب شیوه ارسال کالاها
-                        <img class="arrow" src="/images/back.png">
-                    </a>
-
-                    <p>
-                        بر اساس مکان تحویل سفارش، امکان افزوده شدن هزینه ارسال به این مبلغ وجود دارد.
-                    </p>
-
-                </div>
-
-            </div>
-        @else
-            <div id="empty-cart">
-                <div>
-                    <img src="/images/empty-cart.png">
-                    <p>سبد خرید شما خالیست!</p>
                 </div>
             </div>
-        @endif
 
+            <div id="empty-cart" class="{{ $cartCount ? 'hidden' : '' }}">
+                <div class="sp-card mx-auto flex max-w-xl flex-col items-center gap-4 px-6 py-14 text-center">
+                    <span class="grid h-20 w-20 place-items-center rounded-full bg-brand-50 text-brand-500"><x-icon name="shopping-cart" class="h-10 w-10"/></span>
+                    <p class="text-lg font-black text-ink-900">سبد خرید شما خالیست!</p>
+                    <p class="text-sm text-ink-500">می‌توانید از میان هزاران کالای شاپینو، محصول مورد نظرتان را پیدا کنید.</p>
+                    <a href="{{ route('index') }}" class="sp-btn-primary">بازگشت به فروشگاه</a>
+                </div>
+            </div>
+
+        </main>
     </div>
 
     <script>
+
+        function faDigits(value) {
+            return String(value).replace(/\d/g, function (d) {
+                return '۰۱۲۳۴۵۶۷۸۹'[d];
+            });
+        }
+
+        function enDigits(value) {
+            return String(value).replace(/[۰-۹]/g, function (d) {
+                return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d);
+            });
+        }
+
+        function escapeHtml(text) {
+            return $('<div>').text(text == null ? '' : text).html();
+        }
+
+        function money(value) {
+            return faDigits(itpro(Math.round(value)));
+        }
+
+        function icon(name, cls) {
+            return '<svg class="' + cls + '"><use href="/images/icons.svg#i-' + name + '"></use></svg>';
+        }
 
         /*Update Number of Product*/
         function updateNumber(tag, inventory, productID, colorID) {
@@ -498,22 +166,23 @@
                 colorID = 0;
             }
 
-            var numContainer = $(tag).parents('.number').find('p');
-            var number = parseInt(persianJs(numContainer.text()).persianNumber());
+            var button = $(tag);
+            var numContainer = button.closest('.number').find('p');
+            var number = parseInt(enDigits(numContainer.text()), 10) || 1;
             var newNumber = number;
 
-            if ($(tag).attr('class') === 'add') {
+            if (button.hasClass('add')) {
                 if (number >= inventory) {
                     Swal.fire({
                         icon: 'warning',
                         title: 'موجودی کافی نیست',
-                        text: 'حداکثر موجودی این کالا ' + persianJs(String(inventory)).englishNumber() + ' عدد است.',
+                        text: 'حداکثر موجودی این کالا ' + faDigits(inventory) + ' عدد است.',
                         confirmButtonText: 'باشه',
                     });
                     return;
                 }
                 newNumber = number + 1;
-            } else if ($(tag).attr('class') === 'reduce') {
+            } else {
                 if (number < 2) {
                     return;
                 }
@@ -537,8 +206,7 @@
         /*Delete Product from Basket*/
         function deleteProduct(productID) {
             var url = '/cart/deleteProduct/' + productID;
-            var data = {};
-            $.post(url, data, function (msg) {
+            $.post(url, {}, function (msg) {
 
                 if (msg[0].length !== 0) {
                     createBasketList(msg[0], msg[1], msg[2]);
@@ -546,64 +214,71 @@
                     emptyCart();
                 }
 
-            }, 'json');
+            }, 'json').fail(function () {
+                Swal.fire({icon: 'error', title: 'خطا', text: 'حذف کالا انجام نشد. لطفاً دوباره تلاش کنید.', confirmButtonText: 'باشه'});
+            });
         }
 
 
-        /*Show icon of empty cart*/
+        /*Show the empty cart state*/
         function emptyCart() {
-            var emptyCartTag = '<div id="empty-cart"><div><img src="/images/empty-cart.png"><p>سبد خرید شما خالیست!</p></div></div>';
-
-            $('#shopping-cart').fadeOut(0);
-            $('#main').append(emptyCartTag);
+            $('#shopping-cart').addClass('hidden');
+            $('#empty-cart').removeClass('hidden');
         }
 
 
         /*Basket List After Use Ajax*/
         function createBasketList(products, allProductsPrice, allProductsDiscount) {
 
-            $('table tbody tr').remove();
+            var list = $('#product');
+            list.html('');
 
             $.each(products, function (index, value) {
 
                 var product = value['product'];
-                var colorID = value['color_id'];
-                var colorHex = '';
-                var colorName = '';
-                if (colorID != 0) {
-                    var color = value['color'];
-                    colorHex = color['hex'];
-                    colorName = color['name'];
-                }
-
+                var colorID = value['color_id'] || 0;
                 var id = value['product_id'];
-                var title = product['title'];
-                var engTitle = product['en_title'];
                 var number = value['number'];
                 var price = product['price'];
-                var totalPrice = (price * number) - ((price * product['discount'] / 100) * number);
-                var basketID = value['id'];
+                var unitFinal = price - (price * product['discount'] / 100);
                 var inventory = product['inventory'];
+                var basketID = value['id'];
+                var warn = '';
 
-                if (colorID != 0) {
-                    var colorBox = '<div class="color"><p>رنگ: </p><span class="line-circle"><span class="circle" style="background-color: ' + colorHex + ' "></span></span><span class="name">' + colorName + '</span></div>';
-                } else {
-                    colorBox = '';
+                if (inventory < 1) {
+                    warn = 'این کالا ناموجود شده است؛ لطفاً آن را از سبد حذف کنید.';
+                } else if (number > inventory) {
+                    warn = 'فقط ' + faDigits(inventory) + ' عدد از این کالا موجود است؛ لطفاً تعداد را کاهش دهید.';
                 }
 
-                if (engTitle != null) {
-                    var enTitle = engTitle;
-                } else {
-                    enTitle = '';
+                var colorBox = '';
+                if (colorID != 0 && value['color']) {
+                    var hex = String(value['color']['hex']).replace('#', '');
+                    colorBox = '<div class="color mt-2 inline-flex items-center gap-2 rounded-lg bg-ink-50 px-2.5 py-1 text-xs font-bold text-ink-600"><span class="h-4 w-4 rounded-full ring-1 ring-ink-300" style="background-color: #' + escapeHtml(hex) + '"></span>' + escapeHtml(value['color']['name']) + '</div>';
                 }
 
-                var productInBasket = '<tr><td><div class="image"><img src="/images/products/' + id + '/product-' + id + '_220.jpg"></div><div class="description"><p class="persian">' + title + '</p><p class="english">' + enTitle + '</p>' + colorBox + '</div></td><td><div class="number"><i class="add" onclick="updateNumber(this, ' + inventory + ', ' + id + ', ' + colorID + ')"></i><p>' + number + '</p><i class="reduce" onclick="updateNumber(this, ' + inventory + ', ' + id + ', ' + colorID + ')"></i></div></td><td><span class="price">' + itpro(price) + '</span><span class="toman">تومان</span></td><td><span class="price">' + itpro(totalPrice) + '</span><span class="toman">تومان</span></td><td class="remove" onclick="deleteProduct(\'' + basketID.toString() + '\');"><i></i></td></tr>';
+                var warnBox = warn ? '<p class="mt-2 flex items-start gap-1.5 text-xs font-bold text-rose-600">' + icon('triangle-alert', 'mt-0.5 h-4 w-4') + warn + '</p>' : '';
+                var args = inventory + ', ' + id + ', ' + colorID;
 
-                $('table tbody').append(productInBasket);
+                list.append(
+                    '<li class="cart-row sp-card p-4 sm:p-5"><div class="flex gap-4">' +
+                    '<a href="/product/' + id + '" class="image grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-ink-50 sm:h-28 sm:w-28"><img src="/images/products/' + id + '/product-' + id + '_220.jpg" alt="" class="h-full w-full object-contain p-1" onerror="this.style.opacity=0"></a>' +
+                    '<div class="description min-w-0 flex-1"><a href="/product/' + id + '" class="persian line-clamp-2 font-bold leading-7 text-ink-900 hover:text-brand-700">' + escapeHtml(product['title']) + '</a>' +
+                    '<p class="english dir-ltr mt-0.5 truncate text-xs text-ink-400">' + escapeHtml(product['en_title']) + '</p>' + colorBox + warnBox + '</div></div>' +
+                    '<div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-ink-100 pt-4">' +
+                    '<div class="number inline-flex items-center rounded-xl ring-1 ring-ink-200">' +
+                    '<button type="button" class="add grid h-10 w-10 place-items-center text-brand-600 hover:bg-brand-50" aria-label="افزایش تعداد" onclick="updateNumber(this, ' + args + ')">' + icon('plus', 'h-4 w-4') + '</button>' +
+                    '<p class="w-10 text-center font-black text-ink-900">' + faDigits(number) + '</p>' +
+                    '<button type="button" class="reduce grid h-10 w-10 place-items-center text-brand-600 hover:bg-brand-50" aria-label="کاهش تعداد" onclick="updateNumber(this, ' + args + ')">' + icon('minus', 'h-4 w-4') + '</button></div>' +
+                    '<div class="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm"><p class="text-ink-500">قیمت واحد: <span class="price font-bold text-ink-700">' + money(price) + '</span> <span class="toman text-xs">تومان</span></p>' +
+                    '<p class="text-ink-500">جمع (با تخفیف): <span class="price text-base font-black text-ink-900">' + money(unitFinal * number) + '</span> <span class="toman text-xs">تومان</span></p></div>' +
+                    '<button type="button" class="remove inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-50" onclick="deleteProduct(\'' + String(basketID).replace(/[^\w-]/g, '') + '\');">' + icon('trash-2', 'h-4 w-4') + 'حذف</button></div></li>'
+                );
             });
 
-            $('.total .price').text(itpro(allProductsPrice));
-            $('.payment .price').text(itpro(allProductsDiscount));
+            $('#final-price .total .price').text(money(allProductsPrice));
+            $('#final-price .payment .price').text(money(allProductsDiscount));
+            $('#final-price .saving').text(money(Math.max(0, allProductsPrice - allProductsDiscount)));
         }
 
     </script>

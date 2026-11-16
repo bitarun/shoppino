@@ -1,181 +1,32 @@
 @component('layouts.content')
 
-    <style>
+    <div class="sp">
+        <main id="main" class="container pb-12 pt-6">
 
-        #main {
-            width: 1200px;
-            background-color: #fff;
-            margin: 10px auto;
-            box-shadow: 0 2px 3px rgba(0, 0, 0, .08);
-            border-radius: 3px;
-            overflow: hidden;
-        }
+            <x-buy-steps :step="1"/>
 
-        #main::after {
-            content: "";
-            display: block;
-            clear: both;
-        }
+            <div class="sp-card mx-auto grid max-w-4xl overflow-hidden md:grid-cols-2">
 
-        #login {
-            width: 270px;
-            float: right;
-            margin: 80px 140px 0 0;
-        }
+                <section id="login" class="flex flex-col items-center gap-3 px-6 py-10 text-center sm:px-10">
+                    <span class="grid h-16 w-16 place-items-center rounded-2xl bg-brand-50 text-brand-600"><x-icon name="log-in" class="h-8 w-8"/></span>
+                    <h2 class="text-lg font-black text-ink-900">عضو شاپینو هستید؟</h2>
+                    <p class="text-sm leading-7 text-ink-500">برای تکمیل فرایند خرید خود وارد شوید</p>
+                    <a class="sp-btn-primary mt-2 w-full max-w-xs" href="{{ route('login') }}">ورود به شاپینو</a>
+                </section>
 
-        #login , #register {
-            text-align: center;
-        }
+                <section id="register" class="flex flex-col items-center gap-3 border-t border-ink-100 bg-gradient-to-b from-brand-50/60 to-white px-6 py-10 text-center sm:px-10 md:border-s md:border-t-0">
+                    <span class="grid h-16 w-16 place-items-center rounded-2xl bg-white text-brand-600 shadow-soft"><x-icon name="user-round" class="h-8 w-8"/></span>
+                    <h2 class="text-lg font-black text-ink-900">تازه وارد هستید؟</h2>
+                    <p class="text-sm leading-7 text-ink-500">برای تکمیل فرایند خرید خود ثبت نام کنید</p>
+                    <a class="sp-btn-ghost mt-2 w-full max-w-xs" href="{{ route('register') }}">ثبت نام در شاپینو</a>
+                    <p class="description mt-2 text-xs leading-6 text-ink-500">
+                        با عضویت در شاپینو تجربه متفاوتی از خرید اینترنتی داشته باشید. وضعیت سفارش خود را پیگیری نموده و سوابق خریدتان را مشاهده کنید.
+                    </p>
+                </section>
 
-        #login i, #register i {
-            width: 53px;
-            height: 53px;
-            display: block;
-            margin: auto;
-            background: url(/images/slices.png) -795px -21px;
-        }
-
-        #login b, #register b {
-            font-size: 12pt;
-            font-weight: normal;
-            font-family: yekan-exbold;
-            color: #838383;
-            margin: 20px 0 6px 0;
-            text-align: center;
-            float: right;
-            width: 100%;
-        }
-
-        #login p, #register p {
-            color: #939393;
-            text-align: center;
-            float: right;
-            margin: 0;
-            width: 100%;
-            font-size: 10.8pt;
-        }
-
-        #login .blue-btn , #register .blue-btn {
-            float: none;
-            display: inline-block;
-            margin: 15px 0;
-        }
-
-        #register {
-            width: 500px;
-            float: left;
-            padding: 0 85px 50px 85px;
-            margin: 65px 0;
-            border-right: 1px solid #ededed;
-        }
-
-        #register i {
-            background-position: -795px -90px;
-        }
-
-        #register .green-btn {
-            margin: 22px 0 30px 144px;
-        }
-
-        #register .description {
-            font-size: 11pt;
-        }
-
-    </style>
-
-    <div id="main">
-
-        <div class="buy-steps">
-
-            <div class="dash active">
-                <span></span>
-                <span></span>
-                <span></span>
-                <span></span>
             </div>
 
-            <ul>
-                <li class="half-active">
-                    <span></span>
-                    <div></div>
-                    <p class="active">
-                        ورود به شاپینو
-                    </p>
-                </li>
-
-                <li>
-                    <span></span>
-                    <div></div>
-                    <p>
-                        اطلاعات ارسال سفارش
-                    </p>
-                </li>
-
-                <li>
-                    <span></span>
-                    <div></div>
-                    <p>
-                        بازبینی سفارش
-                    </p>
-                </li>
-
-                <li>
-                    <span></span>
-                    <p>
-                        اطلاعات پرداخت
-                    </p>
-                </li>
-            </ul>
-
-            <div class="dash">
-                <span></span>
-                <span></span>
-                <span></span>
-                <span></span>
-            </div>
-
-        </div>
-
-        <div id="login">
-
-            <i></i>
-
-            <b>
-                عضو شاپینو هستید؟
-            </b>
-
-            <p>
-                برای تکمیل فرایند خرید خود وارد شوید
-            </p>
-
-            <a class="blue-btn" href="{{ route('login') }}">
-                ورود به شاپینو
-            </a>
-
-        </div>
-        <div id="register">
-
-            <i></i>
-
-            <b>
-                تازه وارد هستید؟
-            </b>
-
-            <p>
-                برای تکمیل فرایند خرید خود ثبت نام کنید
-            </p>
-
-            <a class="blue-btn" href="{{ route('register') }}">
-                ثبت نام در شاپینو
-            </a>
-
-            <p class="description">
-                با عضویت در شاپینو تجربه متفاوتی از خرید اینترنتی داشته باشید. وضعیت سفارش خود را پیگیری نموده و سوابق
-                خریدتان را مشاهده کنید.
-            </p>
-
-        </div>
-
+        </main>
     </div>
 
 @endcomponent

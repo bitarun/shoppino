@@ -1,5 +1,5 @@
 /**
- * Tailwind config for the Shopino storefront.
+ * Tailwind config for the Shoppino storefront.
  * Build (no Vite needed):
  *   npx tailwindcss -c tailwind.shopino.config.js -i resources/css/shopino.css -o public/css/shopino.css --minify
  */
@@ -14,7 +14,7 @@ module.exports = {
     // New pages are wrapped in `.sp` which receives a scoped reset (see resources/css/shopino.css).
     corePlugins: {preflight: false},
     theme: {
-        container: {center: true, padding: {DEFAULT: '1rem', lg: '1.5rem'}},
+        container: {center: true, padding: {DEFAULT: '1rem', lg: '1.5rem'}, screens: {sm: '640px', md: '768px', lg: '1024px', xl: '1200px', '2xl': '1320px'}},
         extend: {
             fontFamily: {sans: ['Vazirmatn', ...defaultTheme.fontFamily.sans]},
             colors: {
