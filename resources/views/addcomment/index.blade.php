@@ -161,7 +161,7 @@
                 <li>
                     <span class="four"></span>
                     <a href="index/index">
-                        فروشگاه اینترنتی دیجی کالا
+                        فروشگاه اینترنتی شاپینو
                     </a>
                     <span></span>
                 </li>

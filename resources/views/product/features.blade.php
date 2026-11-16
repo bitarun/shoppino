@@ -496,14 +496,29 @@
 
         <div id="buttons">
 
-            <span class="add-to-cart">
-                <i></i>
-                <span onclick="addToCart({{ $product->id }});">
-                    <a>
-                        افزودن به سبد خرید
-                    </a>
+            @if($product->inventory > 0)
+                <span class="add-to-cart">
+                    <i></i>
+                    <span onclick="addToCart({{ $product->id }});">
+                        <a>
+                            افزودن به سبد خرید
+                        </a>
+                    </span>
                 </span>
-            </span>
+
+                @if($product->inventory <= 5)
+                    <p style="color:#e53935; font-size:9pt; margin-top:10px; float:right; width:100%;">
+                        تنها {{ engToPersian($product->inventory) }} عدد در انبار باقی مانده است
+                    </p>
+                @endif
+            @else
+                <div style="background:#f1f1f1; color:#8a8a8a; border:1px solid #ddd; border-radius:6px; text-align:center; padding:14px 10px; font-size:11pt; width:100%; float:right;">
+                    ناموجود
+                </div>
+                <p style="color:#8a8a8a; font-size:9pt; margin-top:10px; float:right; width:100%;">
+                    این کالا در حال حاضر موجود نیست.
+                </p>
+            @endif
         </div>
 
     </div>
@@ -542,7 +557,7 @@
             <div class="horizental-line"></div>
 
             <span>
-                            سرویس ویژه دیجی کالا: 7 روز تضمین تعویض کالا
+                            سرویس ویژه شاپینو: 7 روز تضمین تعویض کالا
             </span>
 
         </div>
@@ -624,9 +639,8 @@
         var url = '/cart/put';
         var data = {'product_id': productID, 'color_id': colorID};
 
-        $.post(url, data, function () {
-            var cartCount = {{ \Modules\Cart\Facade\Cart::count() }};
-            $('.shopping-basket').find('.circle').text(cartCount + 1);
+        $.post(url, data, function (response) {
+            $('.shopping-basket').find('.circle').text(persianJs(String(response.count)).englishNumber().toString());
 
             Swal.fire({
                 position: 'top-start',
@@ -635,7 +649,16 @@
                 showConfirmButton: false,
                 timer: 3000,
             })
-        })
+        }, 'json').fail(function (xhr) {
+            var message = (xhr.responseJSON && xhr.responseJSON.message) || 'افزودن کالا به سبد خرید انجام نشد. لطفاً دوباره تلاش کنید.';
+
+            Swal.fire({
+                icon: 'error',
+                title: 'امکان افزودن نیست',
+                text: message,
+                confirmButtonText: 'باشه',
+            });
+        });
     }
 
     function showMoreAttributes() {

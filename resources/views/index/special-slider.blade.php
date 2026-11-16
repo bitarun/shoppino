@@ -208,7 +208,7 @@ $specialProducts = \App\Models\Product::specialProducts();
     #special-slider .flip-clock {
         width: 620px;
         position: absolute;
-        left: 0;
+        left: -30px;
         top: 180px;
         transform: scale(.32);
         z-index: 2;
@@ -301,7 +301,7 @@ $specialProducts = \App\Models\Product::specialProducts();
 
                                 var clocks = [];
                                 clocks.push($('.clock-' + {{ $product->id }}).FlipClock(remainingTime, {
-                                    clockFace: 'HourlyCounter',
+                                    clockFace: remainingTime >= 86400 ? 'DailyCounter' : 'HourlyCounter',
                                     countdown: true,
                                     autoStart: true,
                                     callbacks: {

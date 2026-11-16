@@ -9,10 +9,18 @@ use Modules\Cart\Facade\Cart;
 class OrderController extends Controller
 {
 
-    public function setAddressSession(Request $request): void
+    public function setAddressSession(Request $request)
     {
-        session()->put('order.addressID', $request->addressID);
+        $address = auth()->user()->addresses()->whereKey($request->addressID)->first();
+
+        if (!$address) {
+            return response()->json(['message' => 'لطفاً یک آدرس برای ارسال سفارش انتخاب کنید.'], 422);
+        }
+
+        session()->put('order.addressID', $address->id);
         session()->put('order.factor', $request->factor);
+
+        return response()->json(['ok' => true]);
     }
 
     public function cartReview(): View
@@ -32,7 +40,7 @@ class OrderController extends Controller
         return view('buystep3.index', compact(['amount', 'discounts', 'totalAmount', 'address']));
     }
 
-    public function digikalaCall(Request $request): void
+    public function shoppinoCall(Request $request): void
     {
         session()->put('order.call', $request->call);
     }

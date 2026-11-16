@@ -324,7 +324,7 @@
 
                     <p>
                         <i></i>
-                        سبد خرید شما در دیجی کالا
+                        سبد خرید شما در شاپینو
                     </p>
 
                     <a class="blue-btn" href="{{ route('cart-login') }}">
@@ -372,6 +372,12 @@
                                     <p class="persian">{{ $product->title }}</p>
 
                                     <p class="english">{{ $product->en_title }}</p>
+
+                                    @if($inventory < 1)
+                                        <p style="color:#e53935; font-size:9pt; margin-top:6px;">این کالا ناموجود شده است؛ لطفاً آن را از سبد حذف کنید.</p>
+                                    @elseif($cart['number'] > $inventory)
+                                        <p style="color:#e53935; font-size:9pt; margin-top:6px;">فقط {{ engToPersian($inventory) }} عدد از این کالا موجود است؛ لطفاً تعداد را کاهش دهید.</p>
+                                    @endif
 
                                     @if($color)
                                         <div class="color">
@@ -475,7 +481,7 @@
         @else
             <div id="empty-cart">
                 <div>
-                    <img src="images/empty-cart.png">
+                    <img src="/images/empty-cart.png">
                     <p>سبد خرید شما خالیست!</p>
                 </div>
             </div>
@@ -488,37 +494,49 @@
         /*Update Number of Product*/
         function updateNumber(tag, inventory, productID, colorID) {
 
-            if (typeof (colorID) === "undefined") {
+            if (typeof (colorID) === "undefined" || colorID === null) {
                 colorID = 0;
             }
 
             var numContainer = $(tag).parents('.number').find('p');
-            var number = persianJs(numContainer.text()).persianNumber();
+            var number = parseInt(persianJs(numContainer.text()).persianNumber());
+            var newNumber = number;
 
             if ($(tag).attr('class') === 'add') {
-                if (number <= inventory - 1) {
-                    numContainer.text(persianJs(parseInt(number) + 1).englishNumber());
+                if (number >= inventory) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'موجودی کافی نیست',
+                        text: 'حداکثر موجودی این کالا ' + persianJs(String(inventory)).englishNumber() + ' عدد است.',
+                        confirmButtonText: 'باشه',
+                    });
+                    return;
                 }
+                newNumber = number + 1;
             } else if ($(tag).attr('class') === 'reduce') {
-                if (number >= 2) {
-                    numContainer.text(persianJs(parseInt(number) - 1).englishNumber());
+                if (number < 2) {
+                    return;
                 }
+                newNumber = number - 1;
             }
 
-            var newNumber = persianJs(numContainer.text()).persianNumber();
-            var url = 'cart/updateNumber/' + productID + '/' + colorID + '/' + newNumber;
-            var data = {};
-            $.post(url, data, function (msg) {
+            var url = '/cart/updateNumber/' + productID + '/' + colorID + '/' + newNumber;
+            $.post(url, {}, function (msg) {
 
                 createBasketList(msg[0], msg[1], msg[2]);
 
-            }, 'json');
+            }, 'json').fail(function (xhr) {
+                var message = (xhr.responseJSON && xhr.responseJSON.message) || 'تغییر تعداد انجام نشد. لطفاً دوباره تلاش کنید.';
+                Swal.fire({icon: 'error', title: 'خطا', text: message, confirmButtonText: 'باشه'}).then(function () {
+                    window.location.reload();
+                });
+            });
         }
 
 
         /*Delete Product from Basket*/
         function deleteProduct(productID) {
-            var url = 'cart/deleteProduct/' + productID;
+            var url = '/cart/deleteProduct/' + productID;
             var data = {};
             $.post(url, data, function (msg) {
 
@@ -534,7 +552,7 @@
 
         /*Show icon of empty cart*/
         function emptyCart() {
-            var emptyCartTag = '<div id="empty-cart"><div><img src="images/empty-cart.png"><p>سبد خرید شما خالیست!</p></div></div>';
+            var emptyCartTag = '<div id="empty-cart"><div><img src="/images/empty-cart.png"><p>سبد خرید شما خالیست!</p></div></div>';
 
             $('#shopping-cart').fadeOut(0);
             $('#main').append(emptyCartTag);
@@ -549,11 +567,13 @@
             $.each(products, function (index, value) {
 
                 var product = value['product'];
-                if (value['color_id'] != 0) {
+                var colorID = value['color_id'];
+                var colorHex = '';
+                var colorName = '';
+                if (colorID != 0) {
                     var color = value['color'];
-                    var colorHex = color['hex'];
-                    var colorName = color['name'];
-                    var colorID = value['color_id'];
+                    colorHex = color['hex'];
+                    colorName = color['name'];
                 }
 
                 var id = value['product_id'];
@@ -565,7 +585,7 @@
                 var basketID = value['id'];
                 var inventory = product['inventory'];
 
-                if (colorID != null) {
+                if (colorID != 0) {
                     var colorBox = '<div class="color"><p>رنگ: </p><span class="line-circle"><span class="circle" style="background-color: ' + colorHex + ' "></span></span><span class="name">' + colorName + '</span></div>';
                 } else {
                     colorBox = '';
@@ -577,7 +597,7 @@
                     enTitle = '';
                 }
 
-                var productInBasket = '<tr><td><div class="image"><img src="images/products/' + id + '/product-' + id + '_220.jpg"></div><div class="description"><p class="persian">' + title + '</p><p class="english">' + enTitle + '</p>' + colorBox + '</div></td><td><div class="number"><i class="add" onclick="updateNumber(this, ' + inventory + ', ' + id + ', ' + colorID + ')"></i><p>' + number + '</p><i class="reduce" onclick="updateNumber(this, ' + inventory + ', ' + id + ', ' + colorID + ')"></i></div></td><td><span class="price">' + itpro(price) + '</span><span class="toman">تومان</span></td><td><span class="price">' + itpro(totalPrice) + '</span><span class="toman">تومان</span></td><td class="remove" onclick="deleteProduct(\'' + basketID.toString() + '\');"><i></i></td></tr>';
+                var productInBasket = '<tr><td><div class="image"><img src="/images/products/' + id + '/product-' + id + '_220.jpg"></div><div class="description"><p class="persian">' + title + '</p><p class="english">' + enTitle + '</p>' + colorBox + '</div></td><td><div class="number"><i class="add" onclick="updateNumber(this, ' + inventory + ', ' + id + ', ' + colorID + ')"></i><p>' + number + '</p><i class="reduce" onclick="updateNumber(this, ' + inventory + ', ' + id + ', ' + colorID + ')"></i></div></td><td><span class="price">' + itpro(price) + '</span><span class="toman">تومان</span></td><td><span class="price">' + itpro(totalPrice) + '</span><span class="toman">تومان</span></td><td class="remove" onclick="deleteProduct(\'' + basketID.toString() + '\');"><i></i></td></tr>';
 
                 $('table tbody').append(productInBasket);
             });

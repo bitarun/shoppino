@@ -624,7 +624,7 @@
                         <span></span>
                         <div class="active"></div>
                         <p class="active">
-                            ورود به دیجی کالا
+                            ورود به شاپینو
                         </p>
                     </li>
 
@@ -811,7 +811,7 @@
                         بازگشت به سبد خرید
                     </a>
 
-                    <a class="blue-btn" onclick="setAddressSession();" href="{{ route('cart-review') }}">
+                    <a class="blue-btn" onclick="return goToReview(this, event);" href="{{ route('cart-review') }}">
                         ثبت اطلاعات و ادامه خرید
                     </a>
 
@@ -885,19 +885,35 @@
         }
 
 
-        function setAddressSession() {
+        /*Validate the selection, save it, and only then go to the next step*/
+        function goToReview(link, event) {
+            event.preventDefault();
 
             var addressID = $('.address-table.active').data('id');
             var factor = $('.send-factor').find('li.active').data('factor');
 
-            var url = 'orders/set-address';
-            var data = {addressID, factor};
+            if (!addressID) {
+                var message = $('.address-table').length
+                    ? 'لطفاً یکی از آدرس‌های خود را برای ارسال سفارش انتخاب کنید.'
+                    : 'هنوز آدرسی ثبت نکرده‌اید. ابتدا یک آدرس جدید اضافه کنید.';
+
+                Swal.fire({icon: 'error', title: 'آدرس انتخاب نشده', text: message, confirmButtonText: 'باشه'});
+                $('.address-table').addClass('needs-choice');
+                return false;
+            }
 
             $.ajax({
                 type: 'POST',
-                url: url,
-                data: data,
+                url: '/orders/set-address',
+                data: {addressID: addressID, factor: factor},
+            }).done(function () {
+                window.location.href = link.href;
+            }).fail(function (xhr) {
+                var text = (xhr.responseJSON && xhr.responseJSON.message) || 'مشکلی پیش آمد. لطفاً دوباره تلاش کنید.';
+                Swal.fire({icon: 'error', title: 'خطا', text: text, confirmButtonText: 'باشه'});
             });
+
+            return false;
         }
 
     </script>

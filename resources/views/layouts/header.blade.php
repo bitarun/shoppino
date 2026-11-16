@@ -6,7 +6,7 @@
     <meta name="viewport"
           content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>فروشگاه اینترنتی دیجی کالا</title>
+    <title>فروشگاه اینترنتی شاپینو</title>
     <link href="/css/style.css" rel="stylesheet">
     <script src="/js/methods.js"></script>
     <script src="/js/jquery-3.6.4.min.js"></script>
@@ -552,7 +552,7 @@
                 @if(! auth()->user())
                     <span class="login-icon"></span>
                     <span class="text">
-                    فروشگاه اینترنتی دیجی کالا ،
+                    فروشگاه اینترنتی شاپینو ،
                 </span>
 
                     <a class="login" href="{{ route('login') }}">
@@ -683,7 +683,9 @@
 
                                         <img src="{{ \App\Models\MenuImage::where('category_id' , $subCategory->id)->pluck('image')->first() }}" width="250">--}}
 
-                                        <img src="{{ $subCategory->image()->pluck('image')->first() }}" width="250">
+                                        @if($subCategory->image && $subCategory->image->image)
+                                            <img src="{{ $subCategory->image->image }}" width="250">
+                                        @endif
                                     </div>
                                 @endif
                             </li>

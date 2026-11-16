@@ -83,10 +83,14 @@ class CartService
     public function all(): Collection
     {
         $this->cart = collect($this->cart)->map(function ($item) {
-            $item['product'] = $this->productInfo($item['product_id']);
+            $product = $this->productInfo($item['product_id']);
+            if ($product === null) {
+                return null; // product was deleted after being added to the cart
+            }
+            $item['product'] = $product;
             $item['color'] = $this->colorInfo($item['color_id']);
             return $item;
-        });
+        })->filter();
         return $this->cart;
     }
 
@@ -141,9 +145,12 @@ class CartService
      * @param int $id
      * @return array
      */
-    protected function productInfo(int $id): array
+    protected function productInfo(int $id): ?array
     {
         $product = Product::query()->firstWhere('id', $id);
+        if (!$product) {
+            return null;
+        }
         return ['price' => $product->price, 'discount' => $product->discount, 'final_price' => $product->final_price, 'discount_amount' => $product->discount_amount, 'title' => $product->title, 'en_title' => $product->en_title, 'image' => $product->image, 'inventory' => $product->inventory];
     }
 

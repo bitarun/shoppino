@@ -14,7 +14,7 @@
 
                 <div class="row">
                     <p>
-                        نام تحویل گیرنده
+                        نام تحویل گیرنده <b style="color:#e53935;">*</b>
                     </p>
                     <input type="text" id="edit-first-name" class="@error('first_name') is-invalid @enderror" name="first_name"
                            value="{{ old('first_name') }}">
@@ -23,7 +23,7 @@
 
                 <div class="row">
                     <p>
-                        نام خانوادگی تحویل گیرنده
+                        نام خانوادگی تحویل گیرنده <b style="color:#e53935;">*</b>
                     </p>
                     <input type="text" id="edit-last-name" class="@error('last_name') is-invalid @enderror" name="last_name"
                            value="{{ old('last_name') }}">
@@ -32,7 +32,7 @@
 
                 <div class="row">
                     <p>
-                        شماره تماس ضروری (تلفن همراه)
+                        شماره تماس ضروری (تلفن همراه) <b style="color:#e53935;">*</b>
                     </p>
                     <input type="text" id="edit-mobile" class="@error('mobile') is-invalid @enderror" placeholder="۰۹..."
                            name="mobile" value="{{ old('mobile') }}">
@@ -54,7 +54,7 @@
 
                 <div class="row">
                     <p>
-                        استان/شهر تحویل گیرنده
+                        استان/شهر تحویل گیرنده <b style="color:#e53935;">*</b>
                     </p>
 
                     <select id="edit-state" class="selectpicker state" title="انتخاب کنید" name="state" onchange="loadCity(this, 'edit-state-name', 'edit-city')">
@@ -72,11 +72,14 @@
 
                     <x-input-error :messages="$errors->get('state')" class="error"/>
                     <x-input-error :messages="$errors->get('city')" class="error"/>
+                    @if(! $errors->has('state') && ! $errors->has('city'))
+                        <x-input-error :messages="array_merge($errors->get('state_name'), $errors->get('city_name'))" class="error"/>
+                    @endif
                 </div>
 
                 <div class="row">
                     <p>
-                        آدرس پستی
+                        آدرس پستی <b style="color:#e53935;">*</b>
                     </p>
 
                     <textarea name="address"
@@ -86,7 +89,7 @@
 
                 <div class="row">
                     <p>
-                        کد پستی
+                        کد پستی <b style="color:#e53935;">*</b>
                     </p>
                     <input type="text" id="edit-zip-code" class="@error('postal_code') is-invalid @enderror" name="postal_code"
                            value="{{ old('postal_code') }}">

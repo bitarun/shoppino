@@ -179,12 +179,12 @@
 
             <ul>
                 <li>
-                    <a href="{{ route('index') }}">فروشگاه اینترنتی دیجی کالا</a>
+                    <a href="{{ route('index') }}">فروشگاه اینترنتی شاپینو</a>
                     <span></span>
                 </li>
 
                 <li>
-                    <a>ثبت نام در دیجی کالا</a>
+                    <a>ثبت نام در شاپینو</a>
                 </li>
             </ul>
         </div>
@@ -195,7 +195,7 @@
                 <i></i>
 
                 <h2>
-                    به دیجی کالا بپیوندید
+                    به شاپینو بپیوندید
                 </h2>
             </div>
 
@@ -274,7 +274,7 @@
                                 <a>
                                     شرایط و قوانین
                                 </a>
-                                استفاده از سرویس های سایت دیجی کالا را مطالعه نموده و با کلیه مواردآن موافقم.
+                                استفاده از سرویس های سایت شاپینو را مطالعه نموده و با کلیه مواردآن موافقم.
                             </p>
                         </div>
                         <x-input-error :messages="$errors->get('terms')" class="error"/>
@@ -285,13 +285,13 @@
                                 <span class="checked check-box"></span>
                                 <input type="checkbox" name="newsletter" onclick="checkBox(this , 'check2');" checked>
                                 <x-input-error :messages="$errors->get('newsletter')" class="error"/>
-                                خبرنامه دیجی کالا را برای من ارسال کنید.
+                                خبرنامه شاپینو را برای من ارسال کنید.
                             </p>
 
                         </div>
 
                         <button class="blue-btn" style="float: none;">
-                            ثبت نام در دیجی کالا
+                            ثبت نام در شاپینو
                         </button>
 
                         <a href="{{ route('auth.google') }}">
@@ -349,8 +349,8 @@
 
         <div id="login" class="bxshad04">
             <p>
-                قبلا در دیجی کالا ثبت نام کرده اید؟
-                <a href="{{ route('login') }}">ورود به دیجی کالا</a>
+                قبلا در شاپینو ثبت نام کرده اید؟
+                <a href="{{ route('login') }}">ورود به شاپینو</a>
             </p>
         </div>
 

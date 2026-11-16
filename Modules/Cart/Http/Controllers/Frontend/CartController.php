@@ -20,23 +20,41 @@ class CartController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
-     *
-     *
-     *
+     * Update the number of a cart item (validated against the inventory).
      */
     public function update($productID, $colorID, $number)
     {
-        $product = Cart::get($productID, $colorID);
-        if ($product) {
-            if ($product['product']['inventory'] >= $number) {
-                Cart::update($productID, $colorID, ['number' => $number]);
+        $number = (int) $number;
 
-                $products = $this->getProducts();
-
-                return json_encode($products);
-            }
+        if (!Cart::has((int) $productID, (int) $colorID)) {
+            return response()->json(['message' => 'این کالا در سبد خرید شما وجود ندارد.'], 404);
         }
+
+        $item = Cart::get((int) $productID, (int) $colorID);
+        $inventory = (int) $item['product']['inventory'];
+
+        if ($inventory < 1) {
+            return response()->json([
+                'message' => 'موجودی این کالا تمام شده است. لطفاً آن را از سبد خرید حذف کنید.',
+                'code' => 'out_of_stock',
+            ], 422);
+        }
+
+        if ($number < 1) {
+            return response()->json(['message' => 'تعداد کالا نمی‌تواند کمتر از ۱ باشد.'], 422);
+        }
+
+        if ($number > $inventory) {
+            return response()->json([
+                'message' => 'حداکثر موجودی این کالا ' . engToPersian($inventory) . ' عدد است.',
+                'code' => 'max_inventory',
+                'inventory' => $inventory,
+            ], 422);
+        }
+
+        Cart::update((int) $productID, (int) $colorID, ['number' => $number]);
+
+        return json_encode($this->getProducts());
     }
 
     /**
@@ -49,27 +67,62 @@ class CartController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Add a product to the cart (validated against the inventory).
      * @param Request $request
-     * @return void
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function put(Request $request): void
+    public function put(Request $request)
     {
-        if ($request->color_id) {
-            $colorID = $request->color_id;
+        $product = Product::query()->find($request->product_id);
+
+        if (!$product) {
+            return response()->json(['message' => 'این کالا پیدا نشد.'], 404);
+        }
+
+        if ($product->inventory < 1) {
+            return response()->json([
+                'message' => 'متأسفانه موجودی این کالا تمام شده است.',
+                'code' => 'out_of_stock',
+            ], 422);
+        }
+
+        $colorID = (int) $request->color_id;
+
+        if ($product->colors()->exists()) {
+            if (!$colorID) {
+                return response()->json(['message' => 'لطفاً رنگ کالا را انتخاب کنید.', 'code' => 'color_required'], 422);
+            }
+            if (!$product->colors()->whereKey($colorID)->exists()) {
+                return response()->json(['message' => 'رنگ انتخاب‌شده برای این کالا معتبر نیست.'], 422);
+            }
         } else {
             $colorID = 0;
         }
-        if (Cart::has($request->product_id, $colorID)) {
-            Cart::update($request->product_id, $colorID, 1);
+
+        $inCart = Cart::has($product->id, $colorID) ? (int) Cart::get($product->id, $colorID)['number'] : 0;
+
+        if ($inCart + 1 > $product->inventory) {
+            return response()->json([
+                'message' => 'شما تمام موجودی این کالا (' . engToPersian($product->inventory) . ' عدد) را در سبد خرید دارید.',
+                'code' => 'max_inventory',
+            ], 422);
+        }
+
+        if ($inCart) {
+            Cart::update($product->id, $colorID, 1);
         } else {
             Cart::put([
                 'id' => uniqid('', true),
-                'product_id' => $request->product_id,
+                'product_id' => $product->id,
                 'color_id' => $colorID,
                 'number' => 1,
             ]);
         }
+
+        return response()->json([
+            'message' => 'کالا به سبد خرید اضافه شد.',
+            'count' => Cart::count(),
+        ]);
     }
 
     /**

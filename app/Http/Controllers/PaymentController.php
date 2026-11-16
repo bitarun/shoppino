@@ -15,6 +15,33 @@ class PaymentController extends Controller
 {
     public function index()
     {
+        $gateway = session('order.pay-gateway');
+
+        if (!in_array($gateway, ['saman', 'zarrinpal', 'cash'], true)) {
+            alert()->error('روش پرداخت انتخاب نشده', 'لطفاً یکی از روش‌های پرداخت را انتخاب کنید.');
+            return redirect()->route('payment-info');
+        }
+
+        if ($gateway == 'zarrinpal') {
+            alert()->info('درگاه زرین‌پال', $this->zarrinpalPayment());
+            return redirect()->route('payment-info');
+        }
+
+        $cart = Cart::all();
+
+        if ($cart->isEmpty()) {
+            return redirect('/cart');
+        }
+
+        // Re-check the inventory right before creating the order.
+        foreach ($cart as $item) {
+            $inventory = (int) Product::query()->whereKey($item['product_id'])->value('inventory');
+            if ($inventory < $item['number']) {
+                alert()->error('موجودی کافی نیست', 'موجودی «' . $item['product']['title'] . '» تغییر کرده است. لطفاً سبد خرید خود را بررسی کنید.');
+                return redirect('/cart');
+            }
+        }
+
         try {
             $call = session()->has('order.call') ? session('order.call') : 0;
 
@@ -25,12 +52,10 @@ class PaymentController extends Controller
                 'post_amount' => session('order.post-price'),
                 'discount_id' => session('order.discount-id'),
                 'payable' => session('order.amount'),
-                'pay_gateway' => session('order.pay-gateway'),
+                'pay_gateway' => $gateway,
                 'factor' => session('order.factor'),
                 'call' => $call,
             ]);
-
-            $cart = Cart::all();
 
             $orderItems = $cart->mapWithKeys(function ($item) {
                 return [
@@ -40,20 +65,16 @@ class PaymentController extends Controller
 
             $order->products()->attach($orderItems);
 
-
-            if ($order->pay_gateway == 'saman') {
+            if ($gateway == 'saman') {
                 return $this->samanPayment($order);
-
-            } else if ($order->pay_gateway == 'zarrinpal') {
-                return $this->zarrinpalPayment();
-
-            } else if ($order->pay_gateway == 'cash') {
-                return $this->cashPayment($order);
             }
 
+            return $this->cashPayment($order);
+
         } catch (\Exception $e) {
-            /*alert()->error('خطا!', $e->getMessage());
-            return back();*/
+            report($e);
+            alert()->error('خطا!', 'ثبت سفارش با مشکل روبه‌رو شد. لطفاً دوباره تلاش کنید.');
+            return redirect()->route('payment-info');
         }
     }
 
@@ -65,7 +86,8 @@ class PaymentController extends Controller
                 return $this->samanPayment($order, true);
 
             } else if ($order->pay_gateway == 'zarrinpal') {
-                return $this->zarrinpalPayment();
+                alert()->info('درگاه زرین‌پال', $this->zarrinpalPayment());
+                return back();
             }
 
         } catch (\Exception $e) {
@@ -108,6 +130,8 @@ class PaymentController extends Controller
             }
 
             alert()->error('خطا!', 'عملیات پرداخت ناموفق بود!');
+
+            return redirect(route('index'));
         }
 
         if (!$request['profile']) {
@@ -142,7 +166,7 @@ class PaymentController extends Controller
 
     protected function zarrinpalPayment()
     {
-        return 'درگاه پرداخت زرین پال به زودی فعال میشود.';
+        return 'درگاه پرداخت زرین‌پال به‌زودی فعال می‌شود. لطفاً روش دیگری را انتخاب کنید.';
     }
 
     protected function cashPayment($order)
@@ -171,7 +195,7 @@ class PaymentController extends Controller
             $number = $product->pivot->number;
 
             $product = Product::query()->findOrFail($productID);
-            $product->inventory -= $number;
+            $product->inventory = max(0, $product->inventory - $number);
             $product->sold += $number;
             $product->save();
         }

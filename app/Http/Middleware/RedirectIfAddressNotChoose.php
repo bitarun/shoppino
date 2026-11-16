@@ -16,6 +16,7 @@ class RedirectIfAddressNotChoose
     public function handle(Request $request, Closure $next): Response
     {
         if (! session()->has('order.addressID')) {
+            alert()->warning('آدرس انتخاب نشده', 'برای ادامه خرید ابتدا یک آدرس ارسال انتخاب کنید.');
             return redirect('/addresses');
         }
         return $next($request);

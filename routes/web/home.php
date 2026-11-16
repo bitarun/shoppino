@@ -44,7 +44,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/orders/set-address', [OrderController::class, 'setAddressSession']);
             Route::middleware('empty.address')->group(function () {
                 Route::get('/cart-review', [OrderController::class, 'cartReview'])->name('cart-review');
-                Route::post('/digikala-call', [OrderController::class, 'digikalaCall']);
+                Route::post('/shoppino-call', [OrderController::class, 'shoppinoCall']);
                 Route::get('/payment-info', [OrderController::class, 'paymentInfo'])->name('payment-info');
                 Route::post('/orders/check-code', [OrderController::class, 'codeStatus']);
                 Route::post('/orders/order-amount', [OrderController::class, 'setAmountSession']);

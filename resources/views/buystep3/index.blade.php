@@ -428,7 +428,7 @@
                         <span></span>
                         <div class="active"></div>
                         <p class="active">
-                            ورود به دیجی کالا
+                            ورود به شاپینو
                         </p>
                     </li>
 
@@ -694,7 +694,7 @@
                         بازگشت
                     </a>
 
-                    <a class="blue-btn icon" onclick="digikalaCall();" href="{{ route('payment-info') }}">
+                    <a class="blue-btn icon" onclick="shoppinoCall();" href="{{ route('payment-info') }}">
                         ثبت اطلاعات و ادامه خرید
                         <i></i>
                     </a>
@@ -704,7 +704,7 @@
                         <i></i>
 
                         <p>
-                            آماده پاسخگویی به تماس دیجی کالا در خارج از ساعات اداری از 21:00 تا 23:59 هستم.
+                            آماده پاسخگویی به تماس شاپینو در خارج از ساعات اداری از 21:00 تا 23:59 هستم.
                         </p>
 
                     </div>
@@ -730,9 +730,9 @@
             $(this).toggleClass('active');
         });
 
-        function digikalaCall() {
+        function shoppinoCall() {
             var checkbox = $('.agree i');
-            var url = '/digikala-call';
+            var url = '/shoppino-call';
             if (checkbox.hasClass('active')) {
                 var data = {'call': 1};
             } else {
