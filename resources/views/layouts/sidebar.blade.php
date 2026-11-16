@@ -1,288 +1,55 @@
 @php
     $articles = \App\Models\Article::articles(2);
     $videos = \App\Models\Article::videos(2);
-    $posters = getPosters('sidebar');
     $news = \App\Models\Article::news(4);
+    $magazine = $articles->concat($videos);
 @endphp
 
-<style>
+@if(count($magazine) || count($news))
+<section class="grid gap-6 lg:grid-cols-3">
 
-    #sidebar {
-        width: 23%;
-        float: right;
-        margin-top: 10px;
-    }
+    <div class="sp-card p-5 sm:p-6 lg:col-span-2">
+        <h2 class="mb-4 flex items-center gap-2 text-lg font-black text-ink-900 sm:text-xl">
+            <span class="grid h-9 w-9 place-items-center rounded-xl bg-brand-50 text-brand-600"><x-icon name="book-open" class="h-5 w-5"/></span>
+            مجله شاپینو
+        </h2>
 
-    #readable {
-        padding: 0;
-        margin: 0;
-    }
-
-    #readable li {
-        margin-bottom: 10px;
-        border: 1px solid #e8e8e8;
-        border-radius: 10px;
-        overflow: hidden;
-        cursor: pointer;
-    }
-
-    #readable li a.video .background::before {
-        content: "";
-        background-color: rgba(0, 0, 0, .3);
-        width: 100%;
-        height: 160px;
-        display: block;
-        position: absolute;
-    }
-
-    #readable li .background {
-        height: 160px;
-        display: block;
-        position: relative;
-    }
-
-    #readable li img {
-        width: 100%;
-        height: 160px;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
-    }
-
-    #readable li .circle {
-        width: 65px;
-        height: 65px;
-        display: block;
-        border-radius: 100%;
-        background-color: rgba(255, 255, 255, .3);
-        position: absolute;
-        top: 45px;
-        left: 0;
-        right: 0;
-        margin: auto;
-        transition: background-color 300ms linear;
-    }
-
-    #readable li:hover .circle {
-        background-color: rgba(255, 255, 255, .5) !important;
-    }
-
-    #readable li .circle span {
-        background: url(/images/slices.png) -910px -689px;
-        width: 21px;
-        height: 21px;
-        display: block;
-        position: relative;
-        top: 22px;
-        right: 20px;
-    }
-
-    #readable li .tv-time {
-        width: 48px;
-        height: 20px;
-        display: block;
-        background-color: rgba(255, 255, 255, .3);
-        position: absolute;
-        bottom: 12px;
-        right: 10px;
-        color: #fff;
-        font-size: 9.2pt;
-        text-align: center;
-        line-height: 24px;
-        border-radius: 4px;
-    }
-
-    #readable li .title {
-        height: 50px;
-        padding: 10px 20px;
-        background-color: #fff;
-        color: #3f3f3f;
-        font-size: 9pt;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-    }
-
-    #poster {
-        margin-top: 20px;
-    }
-
-    #poster li {
-        width: 100%;
-        margin-bottom: 10px;
-        border-radius: 4px;
-        overflow: hidden;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, .2);
-        cursor: pointer;
-    }
-
-    #poster a {
-        display: block;
-    }
-
-    #poster li img {
-        width: 100%;
-    }
-
-    #last-news {
-        width: 100%;
-        background-color: #fff;
-        border-radius: 4px;
-        overflow: hidden;
-        box-shadow: 0 2px 5px #e3e7e3;
-        position: relative;
-        margin-bottom: 20px;
-    }
-
-    #last-news > .title {
-        background-color: #f7f9fa;
-        height: 40px;
-        color: #737373;
-        padding-right: 15px;
-        line-height: 40px;
-        font-size: 10pt;
-        font-family: yekan-exbold;
-    }
-
-    #last-news ul li {
-        float: right;
-        margin-bottom: 10px;
-    }
-
-    #last-news ul li a {
-        padding: 10px;
-        display: block;
-        float: right;
-        cursor: pointer;
-    }
-
-    #last-news .news-img {
-        float: right;
-    }
-
-    #last-news .news-img img {
-        border-radius: 100%;
-    }
-
-    #last-news .news-txt {
-        float: right;
-        margin-right: 25px;
-        width: 170px;
-    }
-
-    #last-news .news-txt p {
-        margin: 0;
-    }
-
-    #last-news .news-txt .title {
-        color: #6a6b6a;
-        font-size: 9pt;
-        margin-bottom: 5px;
-    }
-
-    #last-news .news-txt .date {
-        font-size: 8pt;
-        color: #a4a6a4;
-    }
-
-    #last-news .more-news {
-        float: left;
-        margin: 0 0 15px 15px;
-        color: #0085e4;
-        cursor: pointer;
-        font-size: 9pt;
-    }
-
-</style>
-
-<div id="sidebar">
-
-    <ul id="readable">
-
-        @foreach($articles as $article)
-
-            <li>
-                <a href="{{ route('article', $article->id) }}">
-                    <div class="background">
-                        <img src="{{ $article->resize_image }}">
+        <div class="grid gap-4 sm:grid-cols-2">
+            @foreach($magazine as $item)
+                <a href="{{ route('article', $item->id) }}" class="group block overflow-hidden rounded-2xl ring-1 ring-ink-100 transition hover:-translate-y-1 hover:shadow-lift">
+                    <div class="relative aspect-[16/9] overflow-hidden bg-ink-100">
+                        <img src="{{ $item->resize_image }}" alt="{{ $item->title }}" loading="lazy" class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
+                        @if($item->is_video)
+                            <span class="absolute inset-0 grid place-items-center bg-ink-900/25">
+                                <span class="grid h-12 w-12 place-items-center rounded-full bg-white/90 text-brand-700"><x-icon name="play" class="h-5 w-5"/></span>
+                            </span>
+                        @endif
                     </div>
-                    <div class="title">
-                     <span>
-                         {{ $article->title }}
-                     </span>
-                    </div>
+                    <p class="line-clamp-2 p-3 text-sm font-bold leading-7 text-ink-800 group-hover:text-brand-700">{{ $item->title }}</p>
                 </a>
-            </li>
-
-        @endforeach
-
-        @foreach($videos as $video)
-
-            <li>
-                <a class="video" href="{{ route('article', $video->id) }}">
-                    <div class="background">
-                        <img src="{{ $video->resize_image }}">
-
-                        <span class="circle">
-                <span></span>
-            </span>
-
-                        {{-- <span class="tv-time"><?= $readable['videotime']; ?></span>--}}
-
-                    </div>
-                    <div class="title">{{ $video->title }}</div>
-                </a>
-            </li>
-
-        @endforeach
-
-    </ul>
-
-    <ul id="poster">
-
-        @foreach($posters as $poster)
-
-            <li>
-                <a>
-                    <img alt="{{ $poster->alt }}" src="{{ $poster->image }}">
-                </a>
-            </li>
-
-        @endforeach
-
-    </ul>
-
-    <div id="last-news">
-
-        <div class="title">
-            تازه ترین خبرها
+            @endforeach
         </div>
+    </div>
 
-        <ul>
+    <div class="sp-card p-5 sm:p-6">
+        <h2 class="mb-4 flex items-center gap-2 text-lg font-black text-ink-900 sm:text-xl">
+            <span class="grid h-9 w-9 place-items-center rounded-xl bg-sun-400/20 text-sun-600"><x-icon name="newspaper" class="h-5 w-5"/></span>
+            تازه‌ترین خبرها
+        </h2>
 
+        <ul class="divide-y divide-ink-100">
             @foreach($news as $new)
-
                 <li>
-                    <a href="{{ route('article', $new->id) }}">
-                        <div class="news-img">
-                            <img src="{{ $new->resize_image }}" width="60" height="60">
-                        </div>
-
-                        <div class="news-txt">
-                            <p class="title">{{ $new->title }}</p>
-                            <p class="date">{{ engToPersian(jdate($new->created_at)->format('%Y/%m/%d')) }}</p>
+                    <a href="{{ route('article', $new->id) }}" class="group flex items-center gap-3 py-3">
+                        <img src="{{ $new->resize_image }}" alt="" loading="lazy" width="64" height="64" class="h-16 w-16 shrink-0 rounded-xl bg-ink-100 object-cover">
+                        <div class="min-w-0">
+                            <p class="line-clamp-2 text-sm font-bold leading-6 text-ink-800 group-hover:text-brand-700">{{ $new->title }}</p>
+                            <p class="mt-1 text-xs text-ink-400">{{ engToPersian(jdate($new->created_at)->format('%Y/%m/%d')) }}</p>
                         </div>
                     </a>
                 </li>
-
             @endforeach
-
         </ul>
-
-        <div class="more-news">
-            <a>
-                مشاهده خبرهای بیشتر
-            </a>
-        </div>
-
     </div>
-
-</div>
+</section>
+@endif

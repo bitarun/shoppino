@@ -1,34 +1,9 @@
-<style>
-
-    .direct-access {
-        width: 293px;
-        height: 220px;
-        margin-left: 10px;
-        box-shadow: 0 2px 5px #e3e7e3;
-        border-radius: 4px;
-        overflow: hidden;
-        margin-top: 10px;
-        float: right;
-        background-color: #fff;
-        cursor: pointer;
-    }
-
-    .direct-access img {
-        width: 293px;
-    }
-
-    .direct-access:nth-child(3) {
-        margin-left: 0;
-    }
-
-</style>
-
-<div>
-
-    @foreach($posters as $poster)
-        <a class="direct-access" href="">
-            <img src="{{ $poster->image }}">
-        </a>
-    @endforeach
-
-</div>
+@if(count($posters))
+    <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        @foreach($posters as $poster)
+            <a href="" class="block overflow-hidden rounded-2xl bg-white shadow-soft ring-1 ring-ink-100 transition hover:-translate-y-1 hover:shadow-lift">
+                <img src="{{ $poster->image }}" alt="{{ $poster->alt ?? '' }}" loading="lazy" class="w-full">
+            </a>
+        @endforeach
+    </section>
+@endif

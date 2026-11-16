@@ -1,0 +1,55 @@
+@tailwind base;
+@tailwind components;
+
+@font-face {
+    font-family: 'Vazirmatn';
+    src: url('/fonts/vazirmatn/Vazirmatn-var.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+/*
+ * Scoped reset: everything inside `.sp` (the new header, footer and redesigned pages)
+ * gets a modern reset, while old pages keep the legacy styles untouched.
+ */
+@layer base {
+    .sp, .sp *, .sp *::before, .sp *::after {
+        box-sizing: border-box;
+        border: 0 solid currentColor;
+    }
+
+    .sp, .sp * {
+        font-family: 'Vazirmatn', system-ui, sans-serif;
+        text-align: start;
+    }
+
+    .sp {
+        color: #232838;
+        line-height: 1.7;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    .sp a { color: inherit; text-decoration: none; }
+    .sp img, .sp svg { display: block; max-width: 100%; }
+    .sp ul, .sp ol { list-style: none; margin: 0; padding: 0; }
+    .sp li { list-style: none; }
+    .sp p, .sp h1, .sp h2, .sp h3, .sp h4, .sp figure { margin: 0; }
+    .sp h1, .sp h2, .sp h3, .sp h4 { font-size: inherit; font-weight: inherit; }
+    .sp button, .sp input, .sp select, .sp textarea { font: inherit; color: inherit; background: transparent; margin: 0; outline: none; }
+    .sp button { cursor: pointer; }
+    .sp details > summary { list-style: none; }
+    .sp details > summary::-webkit-details-marker { display: none; }
+    .sp .dir-ltr { direction: ltr; text-align: left; }
+    .sp :focus-visible { outline: 2px solid #7a62fb; outline-offset: 2px; }
+}
+
+@tailwind utilities;
+
+@layer components {
+    .sp-card { @apply bg-white rounded-2xl shadow-soft; }
+    .sp-btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition; }
+    .sp-btn-primary { @apply sp-btn bg-brand-600 text-white hover:bg-brand-700 active:scale-[.98]; }
+    .sp-btn-ghost { @apply sp-btn bg-brand-50 text-brand-700 hover:bg-brand-100; }
+    .sp-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+    .sp-scroll::-webkit-scrollbar { display: none; }
+}
