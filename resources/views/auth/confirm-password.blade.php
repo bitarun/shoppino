@@ -1,34 +1,22 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600 dark:text-gray-400">
-        {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
-    </div>
 
-    <form method="POST" action="{{ route('password.confirm') }}">
+    <h1 class="mb-1 text-xl font-black text-ink-900">تأیید کلمه عبور</h1>
+    <p class="mb-6 text-sm leading-7 text-ink-500">این بخش امن است. لطفاً پیش از ادامه، کلمه عبور خود را تأیید کنید.</p>
+
+    <form method="POST" action="{{ route('password.confirm') }}" class="space-y-4">
         @csrf
 
         <!-- Password -->
         <div>
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+            <label class="sp-label" for="password">کلمه عبور</label>
+            <input id="password" class="sp-input dir-ltr @error('password') sp-invalid @enderror" type="password" name="password" required autocomplete="current-password">
+            <x-input-error :messages="$errors->get('password')" class="sp-error"/>
         </div>
 
-        <div class="flex justify-between mt-4">
-            @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none dark:focus:ring-offset-gray-800"
-                   href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </a>
-            @endif
+        <button type="submit" class="sp-btn-primary w-full">تأیید</button>
 
-            <x-primary-button>
-                {{ __('Confirm') }}
-            </x-primary-button>
-        </div>
+        @if (Route::has('password.request'))
+            <a class="block text-center text-sm font-bold text-brand-700" href="{{ route('password.request') }}">رمز عبور خود را فراموش کرده‌اید؟</a>
+        @endif
     </form>
 </x-guest-layout>

@@ -1,30 +1,27 @@
 <x-guest-layout>
-    <style>
-        input:focus {
-            border-width: 0;
-        }
-    </style>
-    <div class="mb-4 text-sm text-gray-600 dark:text-gray-400">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
-    </div>
+
+    <h1 class="mb-1 text-xl font-black text-ink-900">فراموشی کلمه عبور</h1>
+    <p class="mb-6 text-sm leading-7 text-ink-500">
+        پست الکترونیک خود را وارد کنید تا لینک تعیین کلمه عبور جدید برایتان ارسال شود.
+    </p>
 
     <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    @if (session('status'))
+        <div class="mb-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-700">{{ session('status') }}</div>
+    @endif
 
-    <form method="POST" action="{{ route('password.email') }}">
+    <form method="POST" action="{{ route('password.email') }}" class="space-y-4">
         @csrf
 
         <!-- Email Address -->
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            <label class="sp-label" for="email">پست الکترونیک</label>
+            <input id="email" class="sp-input dir-ltr @error('email') sp-invalid @enderror" type="email" name="email" value="{{ old('email') }}" required autofocus>
+            <x-input-error :messages="$errors->get('email')" class="sp-error"/>
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
-        </div>
+        <button type="submit" class="sp-btn-primary w-full">ارسال لینک بازیابی</button>
+
+        <a class="block text-center text-sm font-bold text-brand-700" href="{{ route('login') }}">بازگشت به صفحه ورود</a>
     </form>
 </x-guest-layout>

@@ -1,359 +1,130 @@
 @component('layouts.content')
-    <style>
 
-        #main {
-            width: 1200px;
-            margin: 10px auto;
-        }
+    <div class="sp">
+        <main id="main" class="container pb-12 pt-6">
 
-        #register {
-            background-color: #fff;
-            border-radius: 4px;
-            margin: 10px 0;
-            padding: 35px 120px;
-        }
+            <nav class="mb-4 flex flex-wrap items-center gap-1.5 text-sm text-ink-500" aria-label="مسیر">
+                <a href="{{ route('index') }}" class="inline-flex items-center gap-1 hover:text-brand-700"><x-icon name="home" class="h-4 w-4"/>فروشگاه اینترنتی شاپینو</a>
+                <x-icon name="chevron-left" class="h-4 w-4 text-ink-300"/>
+                <span class="font-bold text-ink-800">ثبت نام در شاپینو</span>
+            </nav>
 
-        #register .header {
-            height: 125px;
-            background-color: #fafcfc;
-        }
+            <div id="register" class="sp-card mx-auto grid max-w-5xl overflow-hidden lg:grid-cols-5">
 
-        #register .header i {
-            width: 65px;
-            height: 53px;
-            display: block;
-            background: url(/images/slices.png) -870px -90px;
-            margin: auto;
-        }
+                <div class="p-6 sm:p-8 lg:col-span-3">
 
-        #register .header h2 {
-            font-family: yekan-bold;
-            font-size: 14pt;
-            color: #5E6464;
-            text-align: center;
-            font-weight: normal;
-            margin: 10px 0;
-        }
+                    <h2 class="mb-1 text-xl font-black text-ink-900">به شاپینو بپیوندید</h2>
+                    <p class="mb-6 text-sm text-ink-500">ساخت حساب کاربری فقط چند لحظه زمان می‌برد.</p>
 
-        #register .content::after {
-            content: "";
-            display: block;
-            clear: both;
-        }
+                    <form id="register-form" method="post" class="space-y-4">
+                        @csrf
 
-        .content-right {
-            width: 410px;
-            float: right;
-        }
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div class="name">
+                                <label class="sp-label" for="reg-name">نام</label>
+                                <input id="reg-name" class="sp-input @error('name') sp-invalid @enderror" type="text" name="name" value="{{ old('name') }}" required autocomplete="given-name">
+                                <x-input-error :messages="$errors->get('name')" class="sp-error"/>
+                            </div>
 
-        .content-right .password {
-            position: relative;
-        }
-
-        .content-right .password i {
-            position: absolute;
-            right: 130px;
-            top: 38px;
-            font-size: 10pt;
-            color: #b5b5b5;
-            cursor: pointer;
-        }
-
-        .content-right .password .fa-eye-slash {
-            display: none;
-        }
-
-        .content-right label {
-            color: #555A5A;
-            width: 120px;
-            display: inline-block;
-            font-size: 9pt;
-        }
-
-        .content-right .email input, .content-right .password input, .content-right .name input, .content-right .last-name input {
-            width: 255px;
-            height: 32px;
-            border: 1px solid #e5eeee;
-            text-align: left;
-            padding-left: 20px;
-            color: #818A8A;
-            border-radius: 3px;
-            outline: none;
-            margin-top: 30px;
-        }
-
-        #register input[type=text]:focus {
-            border: 2px solid #208de6;
-        }
-
-        #register input[type=password]:focus {
-            border: 2px solid #208de6;
-        }
-
-        .terms {
-            margin-top: 30px;
-            position: relative;
-            line-height: 30px;
-        }
-
-        .terms input {
-            z-index: 2;
-            position: relative;
-            opacity: 0;
-            margin-left: 8px;
-            top: 5px;
-            right: -1px;
-            cursor: pointer;
-            width: 16px;
-            height: 16px;
-            float: right;
-        }
-
-        .terms p {
-            margin: 0;
-            color: #555A5A;
-            font-size: 9pt;
-        }
-
-        .terms a {
-            color: #2196f3;
-            border-bottom: 1px dashed #2196f3;
-            cursor: pointer;
-            font-size: 9pt;
-        }
-
-        .content-left {
-            width: 500px;
-            float: left;
-            margin-top: 100px;
-            border-right: 1px solid #eeedec;
-        }
-
-        .content-left ul {
-            padding: 0 50px;
-        }
-
-        .content-left li {
-            margin-top: 10px;
-            color: #7E8383;
-            cursor: default;
-            font-size: 9pt;
-        }
-
-        .content-left i {
-            width: 28px;
-            height: 28px;
-            display: inline-block;
-            background: url(/images/slices.png);
-            position: relative;
-            top: 8px;
-            margin-left: 25px;
-        }
-
-        #login {
-            background-color: rgb(241, 255, 244);
-            border-radius: 4px;
-            padding: 18px 0;
-        }
-
-        #login p {
-            margin: 0;
-            color: #49571F;
-            text-align: center;
-            font-size: 10.5pt;
-        }
-
-        #login a {
-            color: #1E8024;
-            margin-right: 10px;
-            border-bottom: 1px dotted #1E8024;
-            cursor: pointer;
-        }
-
-    </style>
-
-    <div id="main">
-
-        <div id="navigation-bar" class="bxshad04">
-            <span></span>
-
-            <ul>
-                <li>
-                    <a href="{{ route('index') }}">فروشگاه اینترنتی شاپینو</a>
-                    <span></span>
-                </li>
-
-                <li>
-                    <a>ثبت نام در شاپینو</a>
-                </li>
-            </ul>
-        </div>
-
-        <div id="register" class="bxshad04">
-
-            <div class="header">
-                <i></i>
-
-                <h2>
-                    به شاپینو بپیوندید
-                </h2>
-            </div>
-
-            <div class="content">
-                <form id="register-form" method="post">
-                    @csrf
-
-                    <div class="content-right">
-
-                        <div class="name">
-                            <label>
-                                نام
-                            </label>
-
-                            <input class="@error('name') is-invalid @enderror" type="text" placeholder="Name"
-                                   name="name" value="{{ old('name') }}">
-                            <x-input-error :messages="$errors->get('name')" class="error"/>
-                        </div>
-
-                        <div class="last-name">
-                            <label>
-                                نام خانوادگی (اختیاری)
-                            </label>
-
-                            <input class="@error('last_name') is-invalid @enderror" type="text" placeholder="Last Name"
-                                   name="last_name" value="{{ old('last_name') }}">
-                            <x-input-error :messages="$errors->get('last_name')" class="error"/>
+                            <div class="last-name">
+                                <label class="sp-label" for="reg-last-name">نام خانوادگی (اختیاری)</label>
+                                <input id="reg-last-name" class="sp-input @error('last_name') sp-invalid @enderror" type="text" name="last_name" value="{{ old('last_name') }}" autocomplete="family-name">
+                                <x-input-error :messages="$errors->get('last_name')" class="sp-error"/>
+                            </div>
                         </div>
 
                         <div class="email">
-                            <label>
-                                پست الکترونیک
-                            </label>
-
-                            <input class="@error('email') is-invalid @enderror" type="text" placeholder="Email"
-                                   name="email" value="{{ old('email') }}">
-                            <x-input-error :messages="$errors->get('email')" class="error"/>
+                            <label class="sp-label" for="reg-email">پست الکترونیک</label>
+                            <input id="reg-email" class="sp-input dir-ltr @error('email') sp-invalid @enderror" type="email" name="email" value="{{ old('email') }}" required autocomplete="email">
+                            <x-input-error :messages="$errors->get('email')" class="sp-error"/>
                         </div>
 
-                        <div class="password">
-                            <label>
-                                کلمه عبور
-                            </label>
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div class="password">
+                                <label class="sp-label" for="password">کلمه عبور</label>
+                                <div class="relative">
+                                    <input id="password" class="sp-input dir-ltr pe-11 @error('password') sp-invalid @enderror" type="password" name="password" required autocomplete="new-password">
+                                    <button type="button" class="absolute end-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-ink-400 hover:text-brand-700" onclick="showPassword(this);" aria-label="نمایش کلمه عبور"><x-icon name="eye" class="h-5 w-5"/></button>
+                                </div>
+                                <x-input-error :messages="$errors->get('password')" class="sp-error"/>
+                            </div>
 
-                            <input class="@error('password') is-invalid @enderror" id="password" type="password"
-                                   placeholder="Password" name="password">
-                            <x-input-error :messages="$errors->get('password')" class="error"/>
-                            <i class="fa-solid fa-eye" onclick="showPassword(this);"></i>
-                            <i class="fa-solid fa-eye-slash" onclick="showPassword(this);"></i>
-                        </div>
-
-                        <div class="password">
-                            <label>
-                                تکرار کلمه عبور
-                            </label>
-
-                            <input class="@error('password_confirmation') is-invalid @enderror" id="password"
-                                   type="password" placeholder="Password" name="password_confirmation">
-                            <x-input-error :messages="$errors->get('password_confirmation')" class="error"/>
-                            <i class="fa-solid fa-eye" onclick="showPassword(this);"></i>
-                            <i class="fa-solid fa-eye-slash" onclick="showPassword(this);"></i>
+                            <div class="password">
+                                <label class="sp-label" for="password_confirmation">تکرار کلمه عبور</label>
+                                <div class="relative">
+                                    <input id="password_confirmation" class="sp-input dir-ltr pe-11 @error('password_confirmation') sp-invalid @enderror" type="password" name="password_confirmation" required autocomplete="new-password">
+                                    <button type="button" class="absolute end-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-ink-400 hover:text-brand-700" onclick="showPassword(this);" aria-label="نمایش کلمه عبور"><x-icon name="eye" class="h-5 w-5"/></button>
+                                </div>
+                                <x-input-error :messages="$errors->get('password_confirmation')" class="sp-error"/>
+                            </div>
                         </div>
 
                         <!-- Google Recaptcha -->
                         @recaptcha
-                        <x-input-error :messages="$errors->get('g-recaptcha-response')" class="error"/>
+                        <x-input-error :messages="$errors->get('g-recaptcha-response')" class="sp-error"/>
 
                         <div class="terms check1">
-                            <span class="check-box checked"></span>
-                            <input type="checkbox" checked name="terms" onclick="checkBox(this , 'check1');">
-                            <p>
-                                <a>
-                                    حریم خصوصی
-                                </a>
-                                و
-                                <a>
-                                    شرایط و قوانین
-                                </a>
-                                استفاده از سرویس های سایت شاپینو را مطالعه نموده و با کلیه مواردآن موافقم.
-                            </p>
+                            <label class="flex cursor-pointer items-start gap-2 text-sm leading-7 text-ink-600">
+                                <input type="checkbox" checked name="terms" class="mt-2 h-4 w-4 shrink-0 accent-brand-600">
+                                <span>
+                                    <a class="font-bold text-brand-700">حریم خصوصی</a>
+                                    و
+                                    <a class="font-bold text-brand-700">شرایط و قوانین</a>
+                                    استفاده از سرویس های سایت شاپینو را مطالعه نموده و با کلیه مواردآن موافقم.
+                                </span>
+                            </label>
+                            <x-input-error :messages="$errors->get('terms')" class="sp-error"/>
                         </div>
-                        <x-input-error :messages="$errors->get('terms')" class="error"/>
 
-                        <div class="terms check2" style="margin-bottom: 20px;">
-
-                            <p>
-                                <span class="checked check-box"></span>
-                                <input type="checkbox" name="newsletter" onclick="checkBox(this , 'check2');" checked>
-                                <x-input-error :messages="$errors->get('newsletter')" class="error"/>
+                        <div class="terms check2">
+                            <label class="flex cursor-pointer items-center gap-2 text-sm text-ink-600">
+                                <input type="checkbox" name="newsletter" checked class="h-4 w-4 shrink-0 accent-brand-600">
                                 خبرنامه شاپینو را برای من ارسال کنید.
-                            </p>
-
+                            </label>
+                            <x-input-error :messages="$errors->get('newsletter')" class="sp-error"/>
                         </div>
 
-                        <button class="blue-btn" style="float: none;">
-                            ثبت نام در شاپینو
-                        </button>
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                            <button type="submit" class="sp-btn-primary">ثبت نام در شاپینو</button>
 
-                        <a href="{{ route('auth.google') }}">
-                            <img style="width: 200px; float: left; cursor:pointer;" src="/images/google-signin.png">
-                        </a>
+                            <a href="{{ route('auth.google') }}">
+                                <img class="w-44" src="/images/google-signin.png" alt="ورود با گوگل">
+                            </a>
+                        </div>
 
-                    </div>
+                    </form>
 
-                </form>
-
-                <div class="content-left">
-
-                    <ul>
-                        <li>
-
-                            <i style="background-position: -980px -330px;"></i>
-                            سریع تر و ساده تر خرید کنید
-
-                        </li>
-
-                        <li>
-
-                            <i style="background-position: -980px -285px;"></i>
-                            به سادگی سوابق خرید و فعالیت های خود را مدیریت کنید
-
-                        </li>
-
-                        <li>
-
-                            <i style="background-position: -980px -243px;"></i>
-                            لیست علاقه مندی های خود را بسازید و تغییرات آنها را دنبال کنید
-
-                        </li>
-
-                        <li>
-
-                            <i style="background-position: -980px -200px;"></i>
-                            نقد، بررسی و نظرات خود را با دیگران به اشتراک گذارید
-
-                        </li>
-
-                        <li>
-
-                            <i style="background-position: -980px -162px;"></i>
-                            در جریان فروش های ویژه و قیمت روز محصولات قرار بگیرید
-
-                        </li>
-
-                    </ul>
-
+                    <p class="mt-6 text-sm text-ink-500">قبلا در شاپینو ثبت نام کرده اید؟ <a href="{{ route('login') }}" class="font-bold text-brand-700">ورود به شاپینو</a></p>
                 </div>
+
+                <div class="content-left bg-gradient-to-br from-brand-600 to-brand-800 p-6 text-white sm:p-8 lg:col-span-2">
+                    <p class="mb-5 text-lg font-black">مزایای عضویت در شاپینو</p>
+                    <ul class="space-y-4 text-sm leading-7">
+                        @foreach([
+                            ['zap', 'سریع تر و ساده تر خرید کنید'],
+                            ['receipt', 'به سادگی سوابق خرید و فعالیت های خود را مدیریت کنید'],
+                            ['heart', 'لیست علاقه مندی های خود را بسازید و تغییرات آنها را دنبال کنید'],
+                            ['message-circle', 'نقد، بررسی و نظرات خود را با دیگران به اشتراک گذارید'],
+                            ['badge-percent', 'در جریان فروش های ویژه و قیمت روز محصولات قرار بگیرید'],
+                        ] as $benefit)
+                            <li class="flex items-start gap-3">
+                                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/15"><x-icon :name="$benefit[0]" class="h-5 w-5"/></span>
+                                <span class="pt-1">{{ $benefit[1] }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+
             </div>
 
-        </div>
-
-        <div id="login" class="bxshad04">
-            <p>
-                قبلا در شاپینو ثبت نام کرده اید؟
-                <a href="{{ route('login') }}">ورود به شاپینو</a>
-            </p>
-        </div>
-
+        </main>
     </div>
+
+    <script>
+        function showPassword(button) {
+            var input = button.parentElement.querySelector('input');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+    </script>
 
 @endcomponent

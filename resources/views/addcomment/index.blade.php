@@ -1,326 +1,147 @@
 @component('layouts.content')
-    <style>
 
-        #main {
-            width: 1200px;
-            margin: 10px auto;
-        }
+    @php
+        $allProperties = $properties->get();
+        $editing = isset($comment);
+    @endphp
 
-        #add-score, #add-comment {
-            background: #fff;
-            margin-top: 10px;
-            box-shadow: 0 2px 2px rgba(0, 0, 0, .04);
-            border-radius: 4px;
-            float: right;
-            padding: 20px;
-        }
+    <div class="sp">
+        <main id="main" class="container pb-12 pt-6">
 
-        #add-score .image {
-            float: right;
-            margin-left: 20px;
-            width: 350px;
-        }
+            <nav class="mb-4 flex flex-wrap items-center gap-1.5 text-sm text-ink-500" aria-label="مسیر">
+                <a href="{{ route('index') }}" class="inline-flex items-center gap-1 hover:text-brand-700"><x-icon name="home" class="h-4 w-4"/>فروشگاه اینترنتی شاپینو</a>
+                <x-icon name="chevron-left" class="h-4 w-4 text-ink-300"/>
+                <a href="{{ route('product', $product->id) }}" class="line-clamp-1 hover:text-brand-700">{{ $product->title }}</a>
+                <x-icon name="chevron-left" class="h-4 w-4 text-ink-300"/>
+                <span class="font-bold text-ink-800">نظرات کاربران</span>
+            </nav>
 
-        #add-score .image img {
-            margin-bottom: 20px;
-            width: 350px;
-        }
+            <form
+                action="@if($editing) {{ route('comment.update', $comment->id) }} @else {{ route('comment.store', $product->id) }} @endif"
+                method="post" id="comment-form">
+                @csrf
+                @if($editing)
+                    @method('PATCH')
+                @endif
 
-        #add-score .image p {
-            text-align: center;
-            color: #4a4a4a;
-            font-size: 9.5pt;
-            margin: 2px 0 20px 0;
-        }
+                <div id="add-score" class="grid items-start gap-6 lg:grid-cols-12">
 
-        #add-score .image .en-title {
-            font-family: yekan-exbold;
-        }
-
-        #add-score .score {
-            float: right;
-            width: 65%;
-        }
-
-        .title {
-            font-size: 12pt;
-            color: #4b4b4b;
-            margin: 0 0 35px 0;
-        }
-
-        #add-score .score .score-three {
-            width: 50%;
-            float: left;
-            margin: 10px 0;
-        }
-
-        #add-score .score .score-one {
-            float: left;
-            margin-left: 10px;
-        }
-
-        #add-score .score-one p {
-            margin: 60px 0 -20px 0;
-            color: #848484;
-            font-size: 9.3pt;
-        }
-
-        #add-comment .title {
-            margin: 20px 0 70px 0;
-        }
-
-        #add-comment .row1, .row2, .row3 {
-            width: 100%;
-            float: right;
-            margin-bottom: 30px;
-        }
-
-        #add-comment .row1 span {
-            font-size: 10pt;
-            color: #4b4b4b;
-        }
-
-        #add-comment .row1 input {
-            width: 800px;
-            height: 32px;
-            border: 1px solid #e2e2e2;
-            display: block;
-            border-radius: 2px;
-            margin-top: 5px;
-        }
-
-        #add-comment .row2 .positive, .negative {
-            float: right;
-            width: 48%;
-        }
-
-        #add-comment .row2 .add-more {
-            width: 24px;
-            height: 24px;
-            display: inline-block;
-            background: url("/images/plus-green.png");
-            position: relative;
-            top: 8px;
-            cursor: pointer;
-        }
-
-        #add-comment .row2 .negative .add-more {
-            background: url("/images/plus-red.png");
-        }
-
-        #add-comment .row2 .positive p {
-            color: #41BA29;
-            font-size: 10pt;
-        }
-
-        #add-comment .row2 .negative p {
-            color: #af2b2b;
-            font-size: 10pt;
-        }
-
-        #add-comment .row2 input {
-            width: 400px;
-            height: 32px;
-            border: 1px solid #e2e2e2;
-            display: inline-block;
-            border-radius: 2px;
-            margin-top: 5px;
-        }
-
-        #add-comment .row3 span {
-            color: #4b4b4b;
-            font-size: 10pt;
-        }
-
-        #add-comment .row3 textarea {
-            width: 100%;
-            height: 200px;
-            border: 1px solid #d3d3d3;
-            border-radius: 3px;
-            margin: 5px 0 30px 0;
-            font-size: 9.3pt;
-        }
-
-        .irs.irs--square {
-            width: 20rem;
-        }
-
-        .irs-from, .irs-to, .irs-single {
-            top: 48px !important;
-        }
-
-    </style>
-
-
-
-    <div id="main">
-
-        <div id="navigation-bar">
-
-            <ul>
-                <li>
-                    <span class="four"></span>
-                    <a href="index/index">
-                        فروشگاه اینترنتی شاپینو
-                    </a>
-                    <span></span>
-                </li>
-
-                <li>
-                    <a href="{{ route('product', $product->id) }}">
-                        {{ $product->title }}
-                    </a>
-                    <span></span>
-                </li>
-
-                <li>
-                    نظرات کاربران
-                </li>
-            </ul>
-
-        </div>
-
-        <form
-            action="@if(isset($comment)) {{ route('comment.update', $comment->id) }} @else {{ route('comment.store', $product->id) }} @endif"
-            method="post" id="comment-form">
-            @csrf
-            @if(isset($comment))
-                @method('PATCH')
-            @endif
-
-            <div id="add-score">
-
-                <div class="image">
-                    <img src="/images/products/{{ $product->id }}/product-{{ $product->id }}.jpg">
-                    <p class="en-title">{{ $product->en_title }}</p>
-                    <p class="fa-title">{{ $product->title }}</p>
-                </div>
-
-                <div class="score">
-
-                    <p class="title">
-                        امتیاز شما به این محصول
-                    </p>
-
-                    @php
-                        $arrayLength = $properties->count();
-                        $arrayHalf = ceil($arrayLength / 2);
-                        $remainHalf = $arrayLength - $arrayHalf;
-                        $leftProperties = $properties->get()->slice(0, $arrayHalf);
-                        $rightProperties = $properties->get()->slice($arrayHalf, $remainHalf);
-                    @endphp
-
-                    <div class="score-three">
-                        @foreach($leftProperties as $property)
-                            <div class="score-one">
-                                <p>{{ $property->title }}</p>
-                                <input type="text" id="property-{{ $property->id }}" name="property-{{ $property->id }}"
-                                       value=""/>
+                    {{-- Product + scores --}}
+                    <aside class="sp-card p-5 lg:sticky lg:top-40 lg:col-span-4">
+                        <div class="image text-center">
+                            <div class="mx-auto grid h-40 w-40 place-items-center overflow-hidden rounded-2xl bg-ink-50">
+                                <img src="/images/products/{{ $product->id }}/product-{{ $product->id }}.jpg" alt="{{ $product->title }}" class="h-full w-full object-contain p-2" onerror="this.style.opacity=0">
                             </div>
-                            @if(isset($comment))
-                                <script>
-                                    propertySlider('property-{{ $property->id }}', {{ DB::table('product_scores')->where('property_id', $property->id)->where('comment_id', $comment->id)->first()->score }}, true);
-                                </script>
-                            @else
-                                <script>
-                                    propertySlider('property-{{ $property->id }}', 3, false);
-                                </script>
-                            @endif
-                        @endforeach
-                    </div>
+                            <p class="fa-title mt-3 text-sm font-bold leading-7 text-ink-900">{{ $product->title }}</p>
+                            <p class="en-title dir-ltr mt-0.5 text-xs text-ink-400">{{ $product->en_title }}</p>
+                        </div>
 
-                    <div class="score-three">
-                        @foreach($rightProperties as $property)
-                            <div class="score-one">
-                                <p>{{ $property->title }}</p>
-                                <input type="text" id="property-{{ $property->id }}" name="property-{{ $property->id }}"
-                                       value=""/>
+                        <div class="score mt-5 border-t border-ink-100 pt-4">
+                            <p class="title mb-3 font-black text-ink-900">امتیاز شما به این محصول</p>
+
+                            <div class="space-y-4">
+                                @foreach($allProperties as $property)
+                                    @php
+                                        $savedScore = $editing
+                                            ? (optional(DB::table('product_scores')->where('property_id', $property->id)->where('comment_id', $comment->id)->first())->score ?? 3)
+                                            : 3;
+                                    @endphp
+                                    <div class="score-one">
+                                        <div class="mb-1 flex items-center justify-between text-sm">
+                                            <p class="text-ink-700">{{ $property->title }}</p>
+                                            <span class="score-value rounded-md bg-brand-50 px-2 py-0.5 text-xs font-black text-brand-700" id="value-{{ $property->id }}">{{ engToPersian($savedScore) }}</span>
+                                        </div>
+
+                                        @if($editing)
+                                            {{-- Scores of an existing comment can not be changed --}}
+                                            <input type="hidden" id="property-{{ $property->id }}" name="property-{{ $property->id }}" value="{{ $savedScore }}">
+                                            <div class="flex gap-1" dir="ltr">
+                                                @for($i = 1; $i <= 5; $i++)
+                                                    <span class="h-2 flex-1 rounded-full {{ $i <= $savedScore ? 'bg-emerald-500' : 'bg-ink-200' }}"></span>
+                                                @endfor
+                                            </div>
+                                        @else
+                                            <input type="range" min="1" max="5" step="1" value="{{ $savedScore }}" id="property-{{ $property->id }}" name="property-{{ $property->id }}"
+                                                   class="h-2 w-full cursor-pointer accent-brand-600" oninput="document.getElementById('value-{{ $property->id }}').textContent = faDigits(this.value);">
+                                            <div class="mt-1 flex justify-between text-[11px] text-ink-400"><span>خیلی بد</span><span>عالی</span></div>
+                                        @endif
+                                    </div>
+                                @endforeach
                             </div>
-                            @if(isset($comment))
-                                <script>
-                                    propertySlider('property-{{ $property->id }}', {{ DB::table('product_scores')->where('property_id', $property->id)->where('comment_id', $comment->id)->first()->score }}, true);
-                                </script>
-                            @else
-                                <script>
-                                    propertySlider('property-{{ $property->id }}', 3, false);
-                                </script>
-                            @endif
-                        @endforeach
-                    </div>
-                </div>
-
-                <div id="add-comment">
-
-                    @include('layouts.errors')
-
-                    <p class="title">
-                        دیگران را با نوشتن نقد، بررسی و نظرات خود، برای انتخاب این محصول راهنمایی کنید.
-                    </p>
-
-                    <div class="row1">
-                        <span>عنوان نقد و بررسی شما (اجباری)</span>
-                        <input type="text" name="title"
-                               value="@if(isset($comment)) {{ old('title', $comment->title) }} @else {{ old('title') }} @endif">
-                    </div>
-
-                    <div class="row2">
-                        <div class="positive">
-                            <p>
-                                نقاط قوت
-                            </p>
-
-                            @if(isset($comment) && $comment->positive != null)
-                                @foreach(json_decode($comment->positive) as $positive)
-                                    <input name="positive[]" value="{{ $positive }}">
-                                @endforeach
-                            @else
-                                <input name="positive[]" value="">
-                            @endif
-
-                            <span class="add-more" onclick="addInputBox(this, 'positive');"></span>
                         </div>
-                        <div class="negative">
-                            <p>
-                                نقاط ضعف
-                            </p>
-                            @if(isset($comment) && $comment->negative != null)
-                                @foreach(json_decode($comment->negative) as $negative)
-                                <input name="negative[]" value="{{ $negative }}">
-                                @endforeach
-                            @else
-                                <input name="negative[]">
-                            @endif
-                            <span class="add-more" onclick="addInputBox(this, 'negative');"></span>
+                    </aside>
+
+                    {{-- Comment form --}}
+                    <section id="add-comment" class="sp-card p-5 sm:p-6 lg:col-span-8">
+
+                        @include('layouts.errors')
+
+                        <p class="title mb-5 font-black leading-8 text-ink-900">دیگران را با نوشتن نقد، بررسی و نظرات خود، برای انتخاب این محصول راهنمایی کنید.</p>
+
+                        <div class="row1">
+                            <label class="sp-label" for="comment-title">عنوان نقد و بررسی شما <b class="sp-req">* (اجباری)</b></label>
+                            <input id="comment-title" class="sp-input" type="text" name="title" value="{{ $editing ? old('title', $comment->title) : old('title') }}">
                         </div>
-                    </div>
 
-                    <div class="row3">
-                         <span>
-                                 متن نقد و بررسی شما (اجباری)
-                         </span>
+                        <div class="row2 mt-5 grid gap-5 sm:grid-cols-2">
+                            <div class="positive">
+                                <p class="mb-2 flex items-center gap-1.5 text-sm font-black text-emerald-700"><x-icon name="plus" class="h-4 w-4"/>نقاط قوت</p>
+                                <div class="space-y-2" data-list="positive">
+                                    @if($editing && $comment->positive != null)
+                                        @foreach(json_decode($comment->positive) as $positive)
+                                            <input class="sp-input" name="positive[]" value="{{ $positive }}">
+                                        @endforeach
+                                    @else
+                                        <input class="sp-input" name="positive[]" value="">
+                                    @endif
+                                </div>
+                                <button type="button" class="add-more mt-2 inline-flex items-center gap-1 text-xs font-bold text-brand-700" onclick="addInputBox(this, 'positive');"><x-icon name="plus" class="h-4 w-4"/>افزودن مورد</button>
+                            </div>
 
-                        <textarea name="comment">@if(isset($comment)) {{ old('comment', $comment->comment) }} @else {{ old('comment') }} @endif</textarea>
-                    </div>
+                            <div class="negative">
+                                <p class="mb-2 flex items-center gap-1.5 text-sm font-black text-rose-700"><x-icon name="minus" class="h-4 w-4"/>نقاط ضعف</p>
+                                <div class="space-y-2" data-list="negative">
+                                    @if($editing && $comment->negative != null)
+                                        @foreach(json_decode($comment->negative) as $negative)
+                                            <input class="sp-input" name="negative[]" value="{{ $negative }}">
+                                        @endforeach
+                                    @else
+                                        <input class="sp-input" name="negative[]" value="">
+                                    @endif
+                                </div>
+                                <button type="button" class="add-more mt-2 inline-flex items-center gap-1 text-xs font-bold text-brand-700" onclick="addInputBox(this, 'negative');"><x-icon name="plus" class="h-4 w-4"/>افزودن مورد</button>
+                            </div>
+                        </div>
 
-                    <a class="blue-btn" onclick="submitForm('comment-form');">
-                        ثبت نقد و بررسی
-                    </a>
+                        <div class="row3 mt-5">
+                            <label class="sp-label" for="comment-text">متن نقد و بررسی شما <b class="sp-req">* (اجباری)</b></label>
+                            <textarea id="comment-text" name="comment" rows="6" class="sp-input resize-y">{{ $editing ? old('comment', $comment->comment) : old('comment') }}</textarea>
+                        </div>
 
+                        <div class="mt-6 flex justify-end gap-2">
+                            <a href="{{ route('product', $product->id) }}" class="sp-btn bg-ink-100 text-ink-700 hover:bg-ink-200">انصراف</a>
+                            <button type="submit" class="sp-btn-primary">ثبت نقد و بررسی</button>
+                        </div>
+
+                    </section>
 
                 </div>
 
-            </div>
+            </form>
 
-        </form>
-
+        </main>
     </div>
 
     <script>
+        function faDigits(value) {
+            return String(value).replace(/\d/g, function (d) {
+                return '۰۱۲۳۴۵۶۷۸۹'[d];
+            });
+        }
+
         function addInputBox(tag, name) {
-            var icon = $(tag);
-            var parent = icon.parent('div');
-            var inputTag = '<input name="' + name + '[]" value="">';
-            parent.append(inputTag);
+            var list = $(tag).parent().find('[data-list="' + name + '"]');
+            list.append($('<input class="sp-input">').attr('name', name + '[]').val(''));
         }
     </script>
 

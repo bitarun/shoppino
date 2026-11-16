@@ -99,12 +99,12 @@
     </div>
 
     {{-- Desktop category bar with mega menu --}}
-    <nav class="relative hidden border-t border-ink-100 lg:block" aria-label="دسته‌بندی‌ها">
-        <ul class="container flex items-center gap-1">
+    <nav id="category-bar" class="relative hidden border-t border-ink-100 lg:block" aria-label="دسته‌بندی‌ها">
+        <ul class="container flex items-center gap-0.5 whitespace-nowrap">
             @foreach($menuCategories as $category)
-                <li class="group static">
+                <li class="cat-item group static shrink-0">
                     <a href="{{ route('category.search', $category->slug) }}"
-                       class="flex items-center gap-1 px-3 py-3 text-sm font-bold text-ink-700 transition hover:text-brand-700 group-hover:text-brand-700">
+                       class="flex items-center gap-1 px-2.5 py-3 text-sm font-bold text-ink-700 transition hover:text-brand-700 group-hover:text-brand-700">
                         {{ $category->title }}
                         @if(count($category->children) > 0)
                             <x-icon name="chevron-down" class="h-4 w-4 text-ink-400 transition group-hover:rotate-180 group-hover:text-brand-600"/>
@@ -140,6 +140,20 @@
                     @endif
                 </li>
             @endforeach
+            {{-- Categories that do not fit in one line are moved here by JS --}}
+            <li id="cat-more" class="group relative hidden shrink-0">
+                <button type="button" class="flex items-center gap-1 px-2.5 py-3 text-sm font-bold text-ink-700 transition group-hover:text-brand-700 group-focus-within:text-brand-700">
+                    بیشتر
+                    <x-icon name="chevron-down" class="h-4 w-4 text-ink-400 transition group-hover:rotate-180"/>
+                </button>
+                <div class="invisible absolute end-0 top-full z-40 w-60 pt-0 opacity-0 transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                    <div class="rounded-b-2xl bg-white p-2 shadow-lift ring-1 ring-ink-100">
+                        @foreach($menuCategories as $category)
+                            <a data-more-for="{{ $loop->index }}" href="{{ route('category.search', $category->slug) }}" class="hidden rounded-xl px-3 py-2 text-sm font-bold text-ink-700 hover:bg-brand-50 hover:text-brand-700">{{ $category->title }}</a>
+                        @endforeach
+                    </div>
+                </div>
+            </li>
         </ul>
     </nav>
 
@@ -179,6 +193,51 @@
 </div>
 
 <script>
+    /* Keep the category bar on one line: whatever does not fit goes into the "بیشتر" menu */
+    (function () {
+        var nav = document.getElementById('category-bar');
+        if (!nav) return;
+        var list = nav.querySelector('ul');
+        var items = Array.prototype.slice.call(list.querySelectorAll('.cat-item'));
+        var more = document.getElementById('cat-more');
+        var links = more.querySelectorAll('[data-more-for]');
+
+        function fit() {
+            if (!nav.offsetWidth) return;
+            items.forEach(function (li) { li.style.display = ''; });
+            more.style.display = 'none';
+            more.classList.remove('hidden');
+            more.style.display = '';
+            var style = getComputedStyle(list);
+            var available = list.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+            var moreWidth = more.offsetWidth + 4;
+            more.style.display = 'none';
+
+            var total = 0, firstHidden = items.length;
+            items.forEach(function (li) { total += li.offsetWidth + 2; });
+
+            if (total > available) {
+                var used = 0;
+                firstHidden = 0;
+                for (var i = 0; i < items.length; i++) {
+                    var w = items[i].offsetWidth + 2;
+                    if (used + w + moreWidth > available) break;
+                    used += w;
+                    firstHidden = i + 1;
+                }
+            }
+
+            items.forEach(function (li, i) { li.style.display = i >= firstHidden ? 'none' : ''; });
+            links.forEach(function (a) { a.classList.toggle('hidden', parseInt(a.getAttribute('data-more-for'), 10) < firstHidden); });
+            more.style.display = firstHidden < items.length ? '' : 'none';
+        }
+
+        fit();
+        window.addEventListener('resize', fit);
+        window.addEventListener('load', fit);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    })();
+
     $.ajaxSetup({
         headers: {
             'X-CSRF-TOKEN': document.head.querySelector('meta[name="csrf-token"]').content,

@@ -1,75 +1,62 @@
 <x-guest-layout>
 
-    <style>
-        input:focus {
-            border-width: 0;
-        }
-
-        input[type=checkbox]:checked {
-            background-color: rgb(238, 69, 69);
-        }
-
-        input[type=checkbox] {
-            color: rgb(238, 69, 69);
-        }
-
-    </style>
+    <h1 class="mb-1 text-xl font-black text-ink-900">ورود به شاپینو</h1>
+    <p class="mb-6 text-sm text-ink-500">برای ادامه، وارد حساب کاربری خود شوید.</p>
 
     <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')"/>
+    @if (session('status'))
+        <div class="mb-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-700">{{ session('status') }}</div>
+    @endif
 
-    <form method="POST" action="{{ route('login') }}">
+    <form method="POST" action="{{ route('login') }}" class="space-y-4">
         @csrf
 
         <!-- Email Address -->
         <div>
-            <x-input-label for="email" :value="__('Email')"/>
-            <x-text-input id="email" style="text-align: left;" class="block mt-1 w-full" type="email" name="email"
-                          :value="old('email')" required autofocus autocomplete="username"/>
-            <x-input-error :messages="$errors->get('email')" class="mt-2"/>
+            <label class="sp-label" for="email">پست الکترونیک</label>
+            <input id="email" class="sp-input dir-ltr @error('email') sp-invalid @enderror" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username">
+            <x-input-error :messages="$errors->get('email')" class="sp-error"/>
         </div>
 
         <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')"/>
-
-            <x-text-input id="password" style="text-align: left; outline: none !important;" class="block mt-1 w-full"
-                          type="password"
-                          name="password"
-                          required autocomplete="current-password"/>
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2"/>
+        <div>
+            <label class="sp-label" for="password">کلمه عبور</label>
+            <div class="relative">
+                <input id="password" class="sp-input dir-ltr pe-11 @error('password') sp-invalid @enderror" type="password" name="password" required autocomplete="current-password">
+                <button type="button" class="absolute end-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-ink-400 hover:text-brand-700" onclick="togglePassword(this)" aria-label="نمایش کلمه عبور"><x-icon name="eye" class="h-5 w-5"/></button>
+            </div>
+            <x-input-error :messages="$errors->get('password')" class="sp-error"/>
         </div>
 
         <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox"
-                       class="rounded dark:bg-gray-900 border-gray-300 dark:border-gray-700 text-indigo-600 shadow-sm focus:ring-red-500 dark:focus:ring-offset-gray-800"
-                       name="remember">
-                <span class="ml-2 text-sm text-gray-600 dark:text-gray-400">{{ __('Remember me') }}</span>
-            </label>
-        </div>
+        <label for="remember_me" class="flex cursor-pointer items-center gap-2 text-sm text-ink-600">
+            <input id="remember_me" type="checkbox" class="h-4 w-4 accent-brand-600" name="remember">
+            مرا به خاطر بسپار
+        </label>
 
         <!-- Google Recaptcha -->
         @recaptcha
-        <x-input-error :messages="$errors->get('g-recaptcha-response')" class="mt-2"/>
+        <x-input-error :messages="$errors->get('g-recaptcha-response')" class="sp-error"/>
 
-        <div class="flex items-center justify-between mt-4">
-            @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none dark:focus:ring-offset-gray-800"
-                   href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </a>
-            @endif
+        <button type="submit" class="sp-btn-primary w-full">ورود</button>
 
-            <x-danger-button class="ml-3">
-                {{ __('Log in') }}
-            </x-danger-button>
-        </div>
+        @if (Route::has('password.request'))
+            <a class="block text-center text-sm font-bold text-brand-700 hover:text-brand-800" href="{{ route('password.request') }}">رمز عبور خود را فراموش کرده‌اید؟</a>
+        @endif
 
-        <a href="{{ route('auth.google') }}">
-            <img class="google-button" src="/images/google-signin.png">
+        <div class="flex items-center gap-3 text-xs text-ink-400"><span class="h-px flex-1 bg-ink-200"></span>یا<span class="h-px flex-1 bg-ink-200"></span></div>
+
+        <a href="{{ route('auth.google') }}" class="block">
+            <img class="google-button mx-auto w-48" src="/images/google-signin.png" alt="ورود با گوگل">
         </a>
+
+        <p class="text-center text-sm text-ink-500">حساب کاربری ندارید؟ <a href="{{ route('register') }}" class="font-bold text-brand-700">ثبت نام در شاپینو</a></p>
     </form>
+
+    <script>
+        function togglePassword(button) {
+            var input = button.parentElement.querySelector('input');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+    </script>
 </x-guest-layout>

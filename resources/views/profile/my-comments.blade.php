@@ -1,117 +1,32 @@
-<style>
+<section id="my-comments" class="hidden">
 
-    #my-comments > table {
-        width: 100%;
-        margin-bottom: 15px;
-    }
+    @if(count($comments))
+        <ul class="space-y-3">
+            @foreach($comments as $comment)
+                <li class="value flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4 ring-1 ring-ink-100">
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs text-ink-400">نظر برای</p>
+                        <p class="truncate font-bold text-ink-900">{{ $comment->commentable->title }}</p>
+                        <div class="mt-1 flex flex-wrap items-center gap-3 text-xs text-ink-500">
+                            <span class="inline-flex items-center gap-1"><x-icon name="thumbs-up" class="h-4 w-4"/>{{ engToPersian($comment->likes) }} می پسندم</span>
+                            <span class="rounded-md px-2 py-0.5 font-bold {{ $comment->approved ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">{{ $comment->approved ? 'منتشر شده' : 'منتشر نشده' }}</span>
+                        </div>
+                    </div>
 
-    #my-comments table .head {
-        font-size: 11pt;
-        color: #fff;
-        background-color: #3c3c3c;
-    }
-
-    #my-comments table td {
-        text-align: center;
-    }
-
-    #my-comments .head td:first-child {
-        text-align: right;
-    }
-
-    #my-comments table .head td {
-        padding: 8px 15px 14px 10px;
-    }
-
-    #my-comments table .value {
-        background-color: #fff;
-        font-size: 8.5pt;
-        color: #393939;
-    }
-
-    #my-comments table .value td {
-        border-bottom: 1px solid #ddd;
-        padding: 25px 18px;
-    }
-
-    #my-comments .value td:first-child {
-        color: #6B6B6B;
-        font-size: 8pt;
-        font-family: yekan-exbold;
-        width: 58%;
-        text-align: right;
-    }
-
-    #my-comments .value i {
-        cursor: pointer;
-        width: 18px;
-        height: 18px;
-        display: block;
-    }
-
-    #my-comments .value td:nth-child(4) i {
-        background: url(/images/view.gif);
-    }
-
-    #my-comments .value td:nth-child(5) i {
-        background: url(/images/edit.gif);
-    }
-
-    #my-comments .value td:nth-child(6) i {
-        width: 15px;
-        height: 15px;
-        background: url(/images/delete.gif);
-    }
-
-</style>
-
-<section id="my-comments">
-
-    <table cellspacing="0">
-
-        <tbody>
-        <tr class="head">
-            <td>نظر برای</td>
-            <td>می پسندم</td>
-            <td>وضعیت</td>
-            <td></td>
-            <td></td>
-            <td></td>
-        </tr>
-
-        @foreach($comments as $comment)
-            <tr class="value">
-                <td>{{ $comment->commentable->title }}</td>
-                <td>{{ $comment->likes }}</td>
-                <td>
-                    @if($comment->approved)
-                        منتشر شده
-                    @else
-                        منتشر نشده
-                    @endif
-                </td>
-                <td>
                     @php
                         // TODO create edit comment route
                     @endphp
-                    <a href="{{ url('/product/'.$comment->commentable->id.'#comment'.$comment->id) }}">
-                        <i title="مشاهده نظر"></i>
-                    </a>
-                </td>
-                <td>
-                    <a href="{{ route('comment.edit', $comment->id) }}">
-                        <i title="ویرایش نظر"></i>
-                    </a>
-                </td>
-                <td>
-                    <i title="حذف نظر" onclick="deleteComment({{ $comment->id }} , this);"></i>
-                </td>
-            </tr>
-        @endforeach
-
-        </tbody>
-
-    </table>
+                    <div class="flex gap-2">
+                        <a href="{{ url('/product/'.$comment->commentable->id.'#comment'.$comment->id) }}" class="grid h-9 w-9 place-items-center rounded-lg bg-ink-50 text-ink-600 hover:bg-brand-50 hover:text-brand-700" title="مشاهده نظر"><x-icon name="eye" class="h-4 w-4"/></a>
+                        <a href="{{ route('comment.edit', $comment->id) }}" class="grid h-9 w-9 place-items-center rounded-lg bg-ink-50 text-ink-600 hover:bg-brand-50 hover:text-brand-700" title="ویرایش نظر"><x-icon name="pencil" class="h-4 w-4"/></a>
+                        <button type="button" class="grid h-9 w-9 place-items-center rounded-lg bg-ink-50 text-ink-600 hover:bg-rose-50 hover:text-rose-600" title="حذف نظر" onclick="deleteComment({{ $comment->id }}, this);"><x-icon name="trash-2" class="h-4 w-4"/></button>
+                    </div>
+                </li>
+            @endforeach
+        </ul>
+    @else
+        <p class="py-10 text-center text-sm font-bold text-ink-400">هنوز نظری ثبت نکرده‌اید.</p>
+    @endif
 
 </section>
 
@@ -119,16 +34,31 @@
 
     function deleteComment(commentID, tag) {
 
-        var icon = $(tag);
-        var comment = icon.parents('tr.value');
+        var comment = $(tag).closest('li.value');
 
-        $.ajax({
-            type: 'DELETE',
-            url: 'comment/' + commentID,
-            data: {},
-            success: function (msg) {
-                comment.remove();
+        Swal.fire({
+            icon: 'warning',
+            title: 'حذف نظر',
+            text: 'این نظر حذف شود؟',
+            showCancelButton: true,
+            confirmButtonText: 'بله، حذف شود',
+            cancelButtonText: 'انصراف',
+        }).then(function (result) {
+            if (!result.isConfirmed) {
+                return;
             }
+
+            $.ajax({
+                type: 'DELETE',
+                url: '/comment/' + commentID,
+                data: {},
+                success: function () {
+                    comment.remove();
+                },
+                error: function () {
+                    Swal.fire({icon: 'error', title: 'خطا', text: 'حذف نظر انجام نشد. لطفاً دوباره تلاش کنید.', confirmButtonText: 'باشه'});
+                }
+            });
         });
     }
 

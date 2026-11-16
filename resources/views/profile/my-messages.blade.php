@@ -1,48 +1,19 @@
-<style>
+<section id="my-messages" class="hidden">
 
-    .no-item-table .head td:last-child {
-        text-align: right !important;
-    }
-
-    .no-item-table .value td {
-        text-align: right;
-    }
-
-    .no-item-table .head td {
-        padding: 8px 5px 14px 0;
-    }
-
-</style>
-
-<section id="my-messages">
-
-    <table class="no-item-table" cellspacing="0">
-
-        <tbody>
-        <tr class="head">
-            <td>عنوان</td>
-            <td>متن</td>
-            <td>وضعیت</td>
-        </tr>
-
-        @foreach($messages as $message)
-
-            <tr class="value">
-                <td>{{ $message->title }}</td>
-                <td>{{ $message->message }}</td>
-                <td>
-                    @if($message->status)
-                        خوانده شده
-                    @else
-                        خوانده نشده
-                    @endif
-                </td>
-            </tr>
-
-        @endforeach
-
-        </tbody>
-
-    </table>
+    @if(count($messages))
+        <ul class="space-y-3">
+            @foreach($messages as $message)
+                <li class="rounded-2xl p-4 ring-1 ring-ink-100">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="font-black text-ink-900">{{ $message->title }}</h4>
+                        <span class="rounded-md px-2 py-0.5 text-xs font-bold {{ $message->status ? 'bg-ink-100 text-ink-500' : 'bg-brand-50 text-brand-700' }}">{{ $message->status ? 'خوانده شده' : 'خوانده نشده' }}</span>
+                    </div>
+                    <p class="mt-2 text-sm leading-7 text-ink-600">{{ $message->message }}</p>
+                </li>
+            @endforeach
+        </ul>
+    @else
+        <p class="py-10 text-center text-sm font-bold text-ink-400">پیغامی برای نمایش وجود ندارد.</p>
+    @endif
 
 </section>

@@ -1,206 +1,53 @@
-<style>
+<section id="favorite-list" class="hidden">
 
-    #favorite-list ul {
-        margin: 0 0 20px 0;
-        width: 1060px;
-        background-color: #eee;
-        border: 1px dotted #4A4A4A;
-        padding: 15px 16px 15px 16px;
-        float: right;
-    }
-
-    #favorite-list ul li {
-        float: right;
-        margin: 0 0 5px 15px;
-        padding: 9px 0;
-        width: 290px;
-        border: 1px solid #eee;
-        cursor: pointer;
-    }
-
-    #favorite-list li:hover {
-        background-color: #fafafa;
-        border: 1px solid #d2d2d2;
-    }
-
-    #favorite-list li.active {
-        background-color: #fafafa;
-        border: 1px solid #d2d2d2;
-    }
-
-    #favorite-list li a {
-        float: right;
-        width: 100%;
-    }
-
-    #favorite-list li img {
-        float: right;
-    }
-
-    #favorite-list li p {
-        margin: 9px 5px 0 0;
-        color: #3c3c3c;
-        font-size: 8.5pt;
-        float: right;
-    }
-
-    #favorite-list li:first-child p {
-        color: #e94708;
-    }
-
-    #favorite-list li:hover p {
-        color: #e94708;
-    }
-
-    #favorite-list li i {
-        width: 15px;
-        height: 15px;
-        float: left;
-        background: url(/images/icon-edit-16.png);
-        margin: -2px 0 0 3px;
-        display: none;
-    }
-
-    .liked-item {
-        width: 100%;
-        float: right;
-        margin-bottom: 35px;
-    }
-
-    .liked-item .image {
-        width: 110px;
-        height: 110px;
-        float: right;
-        background-color: #f2f2f2;
-        border: 1px solid #c6c6c6;
-        text-align: center;
-        margin-left: 10px;
-    }
-
-    .liked-item .image img {
-        width: 100px;
-        height: 100px;
-        margin-top: 5px;
-    }
-
-    .liked-item h4 {
-        font-size: 10.2pt;
-        color: #636363;
-        padding: 10px 0 7px 0;
-        border-bottom: 1px solid #e2e2e2;
-        border-top: 1px solid #e2e2e2;
-        margin: 0;
-        float: right;
-        width: 968px;
-    }
-
-    .liked-item h4 i {
-        width: 15px;
-        height: 15px;
-        float: left;
-        background: url(/images/delete.gif);
-        margin: 0 22px 0 5px;
-        cursor: pointer;
-    }
-
-    .liked-item h4 .edit {
-        background: url(/images/edit.gif);
-        width: 18px;
-        height: 18px;
-        margin: -2px 0 0 0;
-    }
-
-    .liked-item .group {
-        margin: 4px 0 0 0;
-        font-size: 8.6pt;
-        color: #d78a02;
-        float: right;
-    }
-
-    .custom-folders {
-        position: relative;
-    }
-
-    .custom-folders input {
-        font-size: 9pt;
-        margin-top: -10px;
-    }
-
-    .save-name {
-        padding: 4px 6px;
-        background: #c7c7f3;
-        font-size: 7.5pt;
-        color: #000;
-        display: none;
-        position: absolute;
-        bottom: 5px;
-        left: 5px;
-    }
-
-    .delete-folder {
-        padding: 4px 6px;
-        background: #ee566b;
-        font-size: 7.5pt;
-        color: #000;
-        display: none;
-        position: absolute;
-        bottom: 5px;
-        left: 42px;
-    }
-
-</style>
-
-<section id="favorite-list">
-
-    <ul>
-        <li class="all-folders active" onclick="showFavorites(0);">
-            <a>
-                <img src="/images/folder-documents-all.png">
-                <p>
-                    همه پوشه ها
-                </p>
+    <ul class="sp-scroll flex gap-2 overflow-x-auto pb-2">
+        <li class="all-folders folder-item active" onclick="showFavorites(0);">
+            <a class="folder-link">
+                <x-icon name="list" class="h-4 w-4"/>
+                <p>همه پوشه ها</p>
             </a>
         </li>
 
         @foreach($folders as $folder)
-            <li class="custom-folders" onclick="showFavorites({{ $folder->id }});">
-                <a>
-                    <img src="/images/folder-documents-all.png">
+            <li class="custom-folders folder-item" onclick="showFavorites({{ $folder->id }});">
+                <a class="folder-link">
+                    <x-icon name="heart" class="h-4 w-4"/>
                     <p>{{ $folder->title }}</p>
-                    <i class="edit-icon" onclick="editFolder(this);"></i>
-                    <span class="save-name" onclick="saveFolderName(this , {{ $folder->id }});">ذخیره</span>
-                    <span class="delete-folder" onclick="deleteFavorite({{ $folder->id }}, this);">حذف</span>
+                    <i class="edit-icon grid h-6 w-6 place-items-center rounded-md hover:bg-white/60" onclick="editFolder(this);" title="ویرایش نام پوشه"><x-icon name="pencil" class="h-3.5 w-3.5"/></i>
+                    <span class="save-name hidden rounded-md bg-emerald-500 px-2 py-0.5 text-xs font-bold text-white" onclick="saveFolderName(this , {{ $folder->id }});">ذخیره</span>
+                    <span class="delete-folder hidden rounded-md bg-rose-500 px-2 py-0.5 text-xs font-bold text-white" onclick="deleteFavorite({{ $folder->id }}, this);">حذف</span>
                 </a>
             </li>
         @endforeach
-
     </ul>
 
-    <div class="items"></div>
+    <div class="items mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
+
+    <p id="favorites-empty" class="hidden py-10 text-center text-sm font-bold text-ink-400">آیتمی در این پوشه وجود ندارد.</p>
 
 </section>
 
+<style>
+    .sp .folder-item { cursor: pointer; flex-shrink: 0; }
+    .sp .folder-link { display: flex; align-items: center; gap: .5rem; border-radius: .75rem; background: #f6f7fb; padding: .5rem .9rem; font-size: .875rem; font-weight: 700; color: #4a5068; transition: background .15s, color .15s; }
+    .sp .folder-item.active .folder-link { background: #f3f1ff; color: #5a35d6; box-shadow: 0 0 0 2px #6844f0; }
+    .sp .folder-link input { width: 8rem; border-radius: .375rem; background: #fff; padding: .125rem .5rem; box-shadow: 0 0 0 1px #d0d4e4; }
+    .sp .edit-icon { cursor: pointer; }
+</style>
+
 <script>
 
-    $('.all-folders').trigger('click');
+    function escapeHtml(text) {
+        return $('<div>').text(text == null ? '' : text).html();
+    }
 
     /*Favorite List*/
 
     var favListFolder = $('#favorite-list').find('ul li');
 
     favListFolder.click(function () {
-
         favListFolder.removeClass('active');
         $(this).addClass('active');
-    });
-
-    favListFolder.hover(function () {
-
-        $('i', this).fadeIn(0);
-
-    }, function () {
-
-        $('i', this).fadeOut(0);
     });
 
     /*Show the Favorite List By click on the Folders*/
@@ -208,13 +55,22 @@
     function showFavorites(folderID) {
 
         var url = '/profile/favorites/' + folderID;
-        var data = {};
         $('.items').html('');
+        $('#favorites-empty').addClass('hidden');
 
-        $.post(url, data, function (msg) {
+        $.post(url, {}, function (msg) {
+
+            $('#favorites-empty').toggleClass('hidden', msg.length > 0);
+
             $.each(msg, function (index, val) {
 
-                var likedItem = '<div class="liked-item"><a href="/product/' + val['product_id'] + '"><span class="image"><img src="/images/products/' + val['product_id'] + '/product-' + val['product_id'] + '.jpg"></span></a><h4>' + val['product_title'] + '<i class="delete" onclick="deleteFavorite(' + val['id'] + ' , this);"></i></h4><p class="group"></p></div>';
+                var pid = parseInt(val['product_id'], 10);
+                var fid = parseInt(val['id'], 10);
+
+                var likedItem = '<div class="liked-item relative flex gap-3 rounded-2xl p-3 ring-1 ring-ink-100">' +
+                    '<a href="/product/' + pid + '" class="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-xl bg-ink-50"><span class="image"><img src="/images/products/' + pid + '/product-' + pid + '.jpg" alt="" class="h-20 w-20 object-contain p-1" onerror="this.style.opacity=0"></span></a>' +
+                    '<h4 class="min-w-0 flex-1 text-sm font-bold leading-7 text-ink-800"><a href="/product/' + pid + '" class="line-clamp-3 hover:text-brand-700">' + escapeHtml(val['product_title']) + '</a></h4>' +
+                    '<button type="button" class="delete grid h-8 w-8 shrink-0 place-items-center rounded-lg text-ink-400 hover:bg-rose-50 hover:text-rose-600" title="حذف از علاقه مندی ها" onclick="deleteFavorite(' + fid + ', this);"><svg class="h-4 w-4"><use href="/images/icons.svg#i-trash-2"></use></svg></button></div>';
 
                 $('.items').append(likedItem);
             });
@@ -222,79 +78,83 @@
         }, 'json');
     }
 
+    $('.all-folders').trigger('click');
+
     /*Edit Favorite's Folder Name*/
 
     function editFolder(tag) {
 
-        var icon = $(tag);
-        var folder = icon.parents('.custom-folders');
+        var folder = $(tag).closest('.custom-folders');
         var title = folder.find('p').text();
-        var input = '<input type="text" value="' + title + '">';
 
-        folder.find('p').html(input);
-        folder.find('.save-name').fadeIn(0);
-        folder.find('.delete-folder').fadeIn(0);
+        folder.find('p').html('<input type="text">').find('input').val(title);
+        folder.find('.save-name').removeClass('hidden');
+        folder.find('.delete-folder').removeClass('hidden');
+        $(tag).addClass('hidden');
 
-        $('.custom-folders input').click(function (e) {
+        folder.find('input').on('click', function (e) {
             e.stopPropagation();
-        });
+        }).trigger('focus');
     }
 
-    favListFolder.find('i').click(function () {
-
-        $(this).fadeOut();
-    });
-
-    $('.edit-icon').click(function (e) {
+    $('.edit-icon, .save-name, .delete-folder').on('click', function (e) {
         e.stopPropagation();
     });
-
-    $('.save-name').click(function (e) {
-        e.stopPropagation();
-    });
-
-    $('.delete-folder').click(function (e) {
-        e.stopPropagation();
-    });
-
-    /*Add & Remove Edit Icon*/
 
     /*Save Changes of Folder Name*/
 
     function saveFolderName(tag, folderID) {
 
-        var btn = $(tag);
-        var deleteBtn = $(tag).parents('li').find('.delete-folder');
-        var folder = btn.parents('.custom-folders');
-        var title = folder.find('input').val();
-        folder.find('p').html(title);
-        btn.fadeOut(0);
-        deleteBtn.fadeOut(0);
+        var folder = $(tag).closest('.custom-folders');
+        var title = $.trim(folder.find('input').val());
 
-        var url = '/profile/favorites/change-folder/' + folderID;
-        var data = {'title': title};
-        $.post(url, data, function (msg) {
+        if (!title) {
+            return;
+        }
+
+        folder.find('p').text(title);
+        folder.find('.save-name, .delete-folder').addClass('hidden');
+        folder.find('.edit-icon').removeClass('hidden');
+
+        $.post('/profile/favorites/change-folder/' + folderID, {'title': title}, function (msg) {
             if (msg !== '') {
-                alert(msg);
+                Swal.fire({icon: 'info', text: msg, confirmButtonText: 'باشه'});
             }
         });
     }
 
     function deleteFavorite(favoriteID, tag) {
-        var url = '/profile/favorites/delete/' + favoriteID;
-        var data = {};
 
-        var item = $(tag).parents('.liked-item');
-        var folder = $(tag).parents('.custom-folders');
+        var item = $(tag).closest('.liked-item');
+        var folder = $(tag).closest('.custom-folders');
 
-        $.post(url, data, function (msg) {
-            if (msg === 'folder') {
-                folder.remove();
-                window.location = '/profile?activeTab=favorites#tab';
-            } else if (msg === '') {
-                item.remove();
-            }
-        });
+        function send() {
+            $.post('/profile/favorites/delete/' + favoriteID, {}, function (msg) {
+                if (msg === 'folder') {
+                    folder.remove();
+                    window.location = '/profile?activeTab=favorites#tab';
+                } else if (msg === '') {
+                    item.remove();
+                }
+            });
+        }
+
+        if (folder.length) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'حذف پوشه',
+                text: 'این پوشه حذف شود؟',
+                showCancelButton: true,
+                confirmButtonText: 'بله، حذف شود',
+                cancelButtonText: 'انصراف',
+            }).then(function (result) {
+                if (result.isConfirmed) {
+                    send();
+                }
+            });
+        } else {
+            send();
+        }
     }
 
 </script>
