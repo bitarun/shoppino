@@ -1,278 +1,42 @@
-<script src="/bootstrap/bootstrap.min.js"></script>
-<link href="/bootstrap/bootstrap.css" rel="stylesheet">
-<script src="/bootstrapSelect/bootstrap-select.js"></script>
-<link href="/bootstrapSelect/bootstrap-select.css" rel="stylesheet">
+<div id="sort" class="sp-card flex flex-wrap items-center gap-x-4 gap-y-3 p-3 sm:p-4">
 
-<style>
+    <label for="sp-filters" class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-brand-600 px-4 text-sm font-bold text-white lg:hidden">
+        <x-icon name="sliders-horizontal" class="h-4 w-4"/>فیلترها
+    </label>
 
-    #search-nav , #sort , #pagination {
-        width: 100%;
-        float: right;
-        position: relative;
-        font-size: 8pt;
-        color: #595959;
-        margin-top: 15px;
-    }
-
-    #search-nav * , #sort * {
-        font-size: inherit;
-        color: inherit;
-    }
-
-    #search-nav .search {
-        position: relative;
-        width: 330px;
-        float: right;
-    }
-
-    #search-nav .search input {
-        width: 100%;
-        height: 20px;
-        padding-right: 5px;
-        color: #949897;
-        border: 1px solid #E5E9E8;
-        border-radius: 3px;
-    }
-
-    #search-nav .search img {
-        position: absolute;
-        left: 3px;
-        top: 2px;
-        cursor: pointer;
-    }
-
-    #available-show {
-        margin: 1px 15px 0 0;
-        float: right;
-        position: relative;
-    }
-
-    #available-show .background {
-        background: url(/images/btn-checked.png) 0 0;
-        width: 40px;
-        height: 21px;
-        float: right;
-        margin-left: 2px;
-    }
-
-    #available-show .icon {
-        background: url(/images/yes-no.png) 0 -21px;
-        width: 30px;
-        height: 21px;
-        position: absolute;
-        right: 10px;
-        cursor: pointer;
-    }
-
-    #available-show.active .background {
-        background-position: -40px 0 !important;
-    }
-
-    #available-show.active .icon {
-        background-position: -30px 0 !important;
-    }
-
-    #available-show .text {
-        float: right;
-        line-height: 24px;
-    }
-
-    #display-type {
-        float: left;
-    }
-
-    #display-type p {
-        font-family: yekan-exbold;
-        float: right;
-        margin: 0;
-        line-height: 24px;
-    }
-
-    #display-type .linear, #display-type .squares {
-        float: right;
-        background: url(/images/display-type.png);
-        width: 24px;
-        height: 24px;
-        cursor: pointer;
-    }
-
-    #display-type .linear {
-        background-position: -24px -24px;
-        margin-right: 8px;
-    }
-
-    .linear.active {
-        background-position: -24px 0 !important;
-    }
-
-    .squares.active {
-        background-position: 0 -24px !important;
-    }
-
-    #sort p {
-        font-family: yekan-exbold;
-        margin: 0 0 0 8px;
-        float: right;
-        line-height: 24px;
-    }
-
-    #sort p:nth-child(4) {
-        margin: 0 10px 0 8px;
-    }
-
-    #sort select {
-        font-family: yekan;
-        float: right;
-        margin-left: 3px;
-    }
-
-    #sort .bootstrap-select {
-        float: right;
-        font-size: 7.5pt;
-        margin-left: 3px;
-        width: 115px;
-    }
-
-    #sort .bootstrap-select:nth-child(5) {
-        width: 50px !important;
-    }
-
-    #sort .dropdown-menu > li > a:hover {
-        background-color: #ff9595;
-        color: #fff;
-    }
-
-    #sort .btn {
-        padding: 2px 25px 3px 10px;
-    }
-
-    #pagination ul {
-        float: left;
-    }
-
-    #pagination span, #pagination li {
-        border-radius: 3px;
-        font-size: 7.5pt;
-        border: 1px solid #BABABA;
-        float: left;
-        background: -moz-linear-gradient(top, #fff, #edecf1);
-        box-shadow: 0 2px 1px #dedde1;
-        -webkit-box-shadow: 0 2px 1px #dedde1;
-        cursor: pointer;
-        padding: 4px 10px;
-    }
-
-    #pagination li.active , #pagination span.active {
-        color: #fff;
-        border: 1px solid #535353;
-        background: #7f7f7f;
-        box-shadow: 0 0 3px 2px #535353 inset;
-        -webkit-box-shadow: 0 0 3px 2px #535353 inset;
-    }
-
-    .pagination-list {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        width: 250px;
-        margin: 0 auto;
-        direction: ltr;
-    }
-
-    .pagination-item {
-        margin: 0 5px;
-    }
-
-</style>
-
-<div id="sort">
-
-    <p>
-        مرتب سازی بر اساس
-    </p>
-
-    <select class="selectpicker" name="filter" onchange="doSearch();">
-        <option value="views">پربازدید ترین</option>
-        <option value="id">جدید ترین</option>
-        <option value="discount">پر تخفیف ترین‌ها</option>
-        <option value="sold">پرفروش ترین</option>
-        <option value="price">قیمت</option>
-    </select>
-
-    <select class="selectpicker" name="order-by" onchange="doSearch();">
-        <option value="desc">نزولی</option>
-        <option value="asc">صعودی</option>
-    </select>
-
-    <p>
-        تعداد نمایش
-    </p>
-
-    <select class="selectpicker" name="per-page" onchange="doSearch();">
-        <option value="3">3</option>
-        <option value="5">5</option>
-        <option value="8">8</option>
-    </select>
-
-    <div id="available-show" onclick="availableShow(this);">
-        <span class="background"></span>
-        <span class="icon"></span>
-
-        <span class="text">
-                    فقط نمایش کالاهای موجود
-        </span>
+    <div class="flex items-center gap-2">
+        <span class="hidden text-sm text-ink-500 sm:inline">مرتب‌سازی بر اساس</span>
+        <select class="sp-select" name="filter" onchange="doSearch();" aria-label="مرتب‌سازی">
+            <option value="views">پربازدیدترین</option>
+            <option value="id">جدیدترین</option>
+            <option value="discount">پرتخفیف‌ترین‌ها</option>
+            <option value="sold">پرفروش‌ترین</option>
+            <option value="price">قیمت</option>
+        </select>
+        <select class="sp-select" name="order-by" onchange="doSearch();" aria-label="ترتیب">
+            <option value="desc">نزولی</option>
+            <option value="asc">صعودی</option>
+        </select>
     </div>
 
-    <div id="display-type">
+    <div class="flex items-center gap-2">
+        <span class="hidden text-sm text-ink-500 sm:inline">تعداد نمایش</span>
+        <select class="sp-select" name="per-page" onchange="doSearch();" aria-label="تعداد نمایش">
+            <option value="12">۱۲</option>
+            <option value="24">۲۴</option>
+            <option value="48">۴۸</option>
+        </select>
+    </div>
 
-        <p>
-            حالت نمایش
-        </p>
+    <label id="available-show" class="flex cursor-pointer items-center gap-2 text-sm font-bold text-ink-700">
+        <input type="checkbox" id="available-input" class="peer sr-only" onchange="doSearch();">
+        <span class="relative h-6 w-11 rounded-full bg-ink-200 transition peer-checked:bg-brand-600 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-400 after:absolute after:right-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-all peer-checked:after:right-[1.375rem]"></span>
+        فقط کالاهای موجود
+    </label>
 
-        <span class="linear" onclick="linearDisplay(this);"></span>
-        <span class="squares active" onclick="squareDisplay(this);"></span>
-
+    <div id="display-type" class="ms-auto hidden items-center gap-1 rounded-xl bg-ink-50 p-1 sm:flex">
+        <button type="button" class="squares grid h-8 w-8 place-items-center rounded-lg bg-brand-600 text-white" onclick="squareDisplay(this);" aria-label="نمایش شبکه‌ای"><x-icon name="grid-2x2" class="h-4 w-4"/></button>
+        <button type="button" class="linear grid h-8 w-8 place-items-center rounded-lg text-ink-500" onclick="linearDisplay(this);" aria-label="نمایش لیستی"><x-icon name="list" class="h-4 w-4"/></button>
     </div>
 
 </div>
-
-<div id="pagination">
-
-    <span class="prev-page" onclick="doSearch(currentPage - 1)">صفحه قبل</span>
-
-    <ul class="pagination-list">
-        <li>y</li>
-    </ul>
-
-    <span class="next-page" onclick="doSearch(currentPage + 1)">صفحه بعد</span>
-
-</div>
-
-<script>
-
-    // Available Show
-
-    function availableShow(tag) {
-
-        var thisTag = $(tag);
-
-        thisTag.toggleClass('active');
-
-        if (thisTag.hasClass('active')) {
-
-            $('.icon', thisTag).animate({'right': '-2px'}, 200);
-        } else {
-
-            $('.icon', thisTag).animate({'right': '10px'}, 200);
-        }
-        doSearch();
-    }
-
-    function pagination(page) {
-
-        $('#pagination').find('li').removeClass('active');
-
-        doSearch(page);
-    }
-
-</script>

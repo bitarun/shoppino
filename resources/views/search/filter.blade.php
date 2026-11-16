@@ -1,249 +1,96 @@
-<style>
+<div class="sp-card p-4">
+    <div class="mb-3 flex items-center gap-2 text-sm font-black text-ink-900">
+        <x-icon name="sliders-horizontal" class="h-4 w-4 text-brand-600"/>
+        فیلتر بر اساس ویژگی
+    </div>
 
-    #filters-selected {
-        width: 100%;
-        margin-bottom: 15px;
-        padding-right: 25px;
-    }
+    <div id="filter" class="flex flex-wrap gap-2">
+        @foreach($attributes as $attribute)
+            <details class="sp-dd relative" data-attr-id="{{ $attribute->id }}">
+                <summary class="flex cursor-pointer items-center gap-1.5 rounded-xl bg-ink-50 px-4 py-2 text-sm font-bold text-ink-700 transition hover:bg-brand-50 hover:text-brand-700">
+                    <span class="title">{{ $attribute->title }}</span>
+                    <x-icon name="chevron-down" class="h-4 w-4 text-ink-400"/>
+                </summary>
 
-    #filters-selected .filter-show {
-        font-size: 7.5pt;
-        color: #4A4A4F;
-        height: 18px;
-        display: inline-block;
-        background-color: #fff;
-        border: 1px solid #c5cbca;
-        border-radius: 5px;
-        box-shadow: 0 -5px 10px 1px #E8ECEB inset;
-        margin: 0 0 3px 5px;
-        padding: 2px 5px 2px 0;
-    }
-
-    #filters-selected .remove-filter {
-        width: 7px;
-        height: 7px;
-        display: inline-block;
-        margin-right: 8px;
-        background: url(/images/spritefiltercontrols.png);
-        background-position: -58px -385px;
-        position: relative;
-        left: 4px;
-        top: 1px;
-        cursor: pointer;
-    }
-
-    #filter {
-        float: right;
-    }
-
-    #filter > li {
-        width: 132px;
-        height: 24px;
-        background-color: #f4f5fa;
-        border: 1px solid #dddee3;
-        border-radius: 4px;
-        float: right;
-        margin-left: 4px;
-        font-size: 8.5pt;
-        padding-right: 5px;
-        line-height: 22px;
-        color: #4A4A4F;
-        cursor: pointer;
-        position: relative;
-    }
-
-    #filter > li.active {
-        background-color: #fff;
-        z-index: 3;
-        border-bottom: none;
-        height: 30px;
-        box-shadow: -1px 1px 2px #d2d2d8;
-    }
-
-    #filter > li > p {
-        margin: 0;
-    }
-
-    #filter > li > p > span {
-        background: url(/images/side-arrow.gif) 0 -4px;
-        float: left;
-        width: 4px;
-        height: 13px;
-        display: block;
-        margin: 8px 0 0 5px;
-    }
-
-    #filter > li.active > p > span {
-        transform: rotate(270deg);
-        margin: 7px 0 0 10px;
-    }
-
-    #filter .values {
-        display: none;
-        width: 170px;
-        max-height: 120px;
-        background-color: #fff;
-        box-shadow: -2px 2px 2px 1px #e7e7ed;
-        border-right: 1px solid #dddee3;
-        position: absolute;
-        right: -1px;
-        top: 28px;
-        overflow-y: auto;
-        overflow-x: hidden;
-        z-index: 2;
-    }
-
-    #filter .values ul p {
-        margin: 0;
-        font-size: 8pt;
-        color: #5c5c61;
-        padding-right: 10px;
-        cursor: pointer;
-    }
-
-    #filter .values li {
-        font-size: 8pt;
-        color: #5c5c61;
-        padding-right: 10px;
-        line-height: 25px;
-        cursor: pointer;
-    }
-
-    #filter .values .horizental-line {
-        height: 1px;
-        width: 90%;
-        background-color: #cecfce;
-        margin: 2px auto 8px auto;
-    }
-
-    .square, .select, .hover {
-        width: 9px;
-        height: 9px;
-        display: inline-block;
-        background: url(/images/spritefiltercontrols.png);
-        position: relative;
-        top: 1px;
-        margin-left: 3px;
-    }
-
-    .square {
-        background-position: -59px -154px;
-    }
-
-    .hover {
-        background-position: -59px -205px !important;
-    }
-
-    .select {
-        background-position: -59px -256px !important;
-    }
-
-</style>
-
-<div id="filters-selected"></div>
-
-<ul id="filter">
-    @foreach($attributes as $attribute)
-        <li>
-            <p class="title">
-                {{ $attribute->title }}
-                <span></span>
-            </p>
-
-            <div class="values">
-                <ul>
-                    <p class="" onclick="showAllAttributes(this); doSearch();">
-                        <span class="select"></span>
-                        نمایش همه
-                    </p>
-                    <div class="horizental-line"></div>
-                    @foreach($attribute->values as $value)
-                        <li title="bita" data-id="{{ $value->id }}" data-attr-id="{{ $attribute->id }}">
-                            <span class="square"></span>
-                            {{ $value->value }}
+                <div class="values absolute start-0 top-full z-30 mt-2 max-h-72 w-64 overflow-y-auto rounded-2xl bg-white p-2 shadow-lift ring-1 ring-ink-100">
+                    <ul>
+                        <li>
+                            <p class="cursor-pointer rounded-xl px-3 py-2 text-sm font-bold text-brand-700 hover:bg-brand-50" onclick="showAllAttributes(this); doSearch();">نمایش همه</p>
                         </li>
-                    @endforeach
-                </ul>
-            </div>
-        </li>
-    @endforeach
-</ul>
+                        @foreach($attribute->values as $value)
+                            <li data-id="{{ $value->id }}" data-attr-id="{{ $attribute->id }}"
+                                class="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-sm text-ink-700 transition hover:bg-ink-50">
+                                <span class="square grid h-5 w-5 shrink-0 place-items-center rounded-md border-2 border-ink-300 text-white transition"><x-icon name="circle-check" class="hidden h-3.5 w-3.5"/></span>
+                                <span class="val">{{ $value->value }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            </details>
+        @endforeach
+    </div>
+
+    <div id="filters-selected" class="mt-3 flex flex-wrap gap-2 empty:mt-0"></div>
+</div>
 
 <script>
 
-    /*Filter values*/
+    /*Attribute filters*/
 
-    var filter = $('#filter');
-    var filters = filter.find('li');
-    var values = filter.find('.values li');
-    var showAll = filter.find('.values p');
-    var removeIcon = filter.find('.remove-filter');
-
-    filters.hover(function () {
-
-        $(this).addClass('active');
-        $('.values', this).fadeIn(0);
-    }, function () {
-
-        $(this).removeClass('active');
-        $('.values', this).fadeOut(0);
+    // Only one dropdown open at a time + close when clicking outside
+    $(document).on('click', function (e) {
+        $('details.sp-dd[open]').each(function () {
+            if (!$.contains(this, e.target) && this !== e.target) {
+                this.removeAttribute('open');
+            }
+        });
     });
 
-    values.hover(function () {
+    function markValue(li, selected) {
+        $(li).toggleClass('bg-brand-50 text-brand-700', selected);
+        $(li).find('.square').toggleClass('border-brand-600 bg-brand-600', selected).toggleClass('border-ink-300', !selected);
+        $(li).find('.square svg').toggleClass('hidden', !selected);
+    }
 
-        $('.square', this).addClass('hover');
-    }, function () {
+    $('#filter .values li[data-id]').on('click', function () {
 
-        $('.square', this).removeClass('hover');
-    });
-
-    values.click(function () {
-
-        var title = $(this).parents('li').find('.title').text();
-        var value = $(this).text();
+        var title = $(this).parents('details').find('.title').text();
+        var value = $(this).find('.val').text();
         var id = $(this).attr('data-id');
         var attrID = $(this).attr('data-attr-id');
 
         var filtersSelected = $('#filters-selected');
-        var filterBox = '<span class="filter-show" data-attr-id="' + attrID + '" data-id="' + id + '">' + title + ' : ' + value + '<i class="remove-filter" onclick="removeSelected(this)"></i><input type="hidden" name="attr-' + attrID + '[]" value="' + id + '"></span>';
-        var filterBoxSame = filtersSelected.find('.filter-show[data-id = ' + id + ']');
-        var filterBoxSameLen = filterBoxSame.length;
+        var filterBoxSame = filtersSelected.find('.filter-show[data-id="' + id + '"]');
 
-        if (filterBoxSameLen > 0) {
+        if (filterBoxSame.length > 0) {
             filterBoxSame.remove();
-
+            markValue(this, false);
         } else {
-            filtersSelected.append(filterBox);
+            var chip = $('<span class="filter-show inline-flex items-center gap-1.5 rounded-full bg-brand-50 py-1.5 pe-3 ps-2 text-xs font-bold text-brand-700"></span>')
+                .attr({'data-attr-id': attrID, 'data-id': id});
+            chip.append($('<button type="button" class="grid h-5 w-5 place-items-center rounded-full bg-brand-100 text-brand-700 hover:bg-brand-600 hover:text-white" aria-label="حذف فیلتر" onclick="removeSelected(this)">×</button>'));
+            chip.append(document.createTextNode(title + ': ' + value));
+            chip.append($('<input type="hidden">').attr({'name': 'attr-' + attrID + '[]', 'value': id}));
+            filtersSelected.append(chip);
+            markValue(this, true);
         }
-
-        $('.square', this).toggleClass('select');
-        $(this).parents('.values').find('p').find('span.select').removeClass('select').addClass('square');
 
         doSearch();
     });
 
-    showAll.hover(function () {
-
-        $('.square', this).addClass('hover');
-    }, function () {
-
-        $('.square', this).removeClass('hover');
-    });
-
     function showAllAttributes(tag) {
-        var selectedIDs = $(tag).parent('ul').find('li').attr('data-attr-id');
-        $('#filters-selected').find('.filter-show[data-attr-id = ' + selectedIDs + ']').remove();
-        $('.square', this).addClass('select');
-        $(tag).find('span').addClass('select');
-        $(tag).parents('.values').find('li').find('span.select').removeClass('select').addClass('square');
+        var attrID = $(tag).parents('details').attr('data-attr-id');
+        $('#filters-selected').find('.filter-show[data-attr-id="' + attrID + '"]').remove();
+        $(tag).parents('details').find('li[data-id]').each(function () {
+            markValue(this, false);
+        });
     }
 
     function removeSelected(tag) {
-
-        var filterBox = $(tag).parents('span');
+        var filterBox = $(tag).parents('.filter-show');
         var id = filterBox.attr('data-id');
         filterBox.remove();
-        $('.values li[data-id = ' + id + ']').find('.square').removeClass('select');
+        markValue($('#filter .values li[data-id="' + id + '"]'), false);
 
         doSearch();
     }

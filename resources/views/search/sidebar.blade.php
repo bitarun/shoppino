@@ -1,373 +1,124 @@
-<script src="/js/methods.js"></script>
-
-<style>
-
-    #sidebar > h3 {
-        color: #fff;
-        padding: 5px 10px;
-        background-color: #7b7c7b;
-        font-weight: normal;
-        font-size: 10pt;
-        line-height: 25px;
-        margin: 0;
-        cursor: pointer;
-    }
-
-    #sidebar > h3 span {
-        background: url(/images/slices.png) -442px -425px;
-        height: 10px;
-        width: 15px;
-        display: block;
-        float: left;
-        margin-top: 6px;
-    }
-
-    #sidebar > h3 span.rotate {
-        transform: rotate(180deg);
-    }
-
-    #sidebar ul {
-        padding: 8px 10px 0 0;
-    }
-
-    #sidebar .sort {
-        margin: 10px 0;
-    }
-
-    #sidebar .sort li {
-        color: #737373;
-        font-size: 10.5pt;
-        margin-bottom: 10px;
-    }
-
-    #sidebar .sort li:first-child {
-        color: #1f1f1f;
-        font-size: 11pt;
-    }
-
-    #sidebar .sort li:nth-child(2) {
-        padding-right: 20px;
-    }
-
-    #sidebar .sort li:nth-child(3) {
-        padding-right: 40px;
-    }
-
-    #sidebar .sort li:nth-child(4) {
-        padding-right: 60px;
-    }
-
-    #sidebar .sort li i {
-        background: url(/images/slices.png) -276px -85px;
-        width: 6px;
-        height: 6px;
-        display: inline-block;
-        margin-left: 5px;
-    }
-
-    #sidebar .sort li a {
-        cursor: pointer;
-        color: inherit;
-    }
-
-    #sidebar .horizental-line {
-        height: 1px;
-        width: 88%;
-        background-color: #cecfce;
-        margin: 30px auto 18px auto;
-    }
-
-    .filter {
-        padding: 8px 10px 0 0;
-    }
-
-    .filter ul {
-        width: 215px;
-        max-height: 125px;
-        overflow-y: auto;
-        margin-top: 15px;
-    }
-
-    .filter li {
-        color: #7b7c7b;
-        font-size: 9pt;
-        margin-bottom: 10px;
-        position: relative;
-        float: right;
-        width: 100%;
-    }
-
-    .filter li .english {
-        float: left;
-    }
-
-    .filter li .persian {
-        float: right;
-    }
-
-    .filter .check-box-sidebar {
-        width: 18px;
-        height: 18px;
-        display: inline-block;
-        background: url(/images/checkbox-medium.png) -1px -1px;
-        cursor: pointer;
-        float: right;
-    }
-
-    .check-box-sidebar.active {
-        background: url(/images/checkbox-medium.png) -1px -31px !important;
-    }
-
-    .filter .check-box-sidebar input {
-        position: relative;
-        z-index: 2;
-        cursor: pointer;
-        width: 18px;
-        height: 18px;
-        display: none;
-    }
-
-    .filter li .color {
-        width: 4px;
-        height: 14px;
-        display: block;
-        float: right;
-        margin: 2px 7px 0 7px;
-    }
-
-    .price-range {
-        padding: 8px 10px 0 0;
-    }
-
-    #sidebar h4 {
-        color: #383838;
-        font-size: 10pt;
-        font-weight: normal;
-        margin: 0;
-    }
-
-    .price-range > div {
-        margin: 15px 0 30px 0;
-    }
-
-    .price-range span {
-        width: 25px;
-        display: inline-block;
-        color: #383838;
-        font-size: 10pt;
-    }
-
-    .price-range input {
-        outline: none;
-        font-family: yekan-exbold;
-        width: 160px;
-        border: none;
-        border-bottom: 1px solid #d5d5d5;
-        text-align: left;
-        color: #d72402;
-    }
-
-    .price-range .toman {
-        color: #d72402;
-        font-size: 8pt;
-        margin: 0 8px 0 0;
-    }
-
-    .price-range .submit {
-        padding: 5px 8px 5px 5px;
-        font-size: 7.5pt;
-        font-family: yekan-exbold;
-        color: #fff;
-        border-radius: 3px;
-        background-color: #d72402;
-        cursor: pointer;
-        margin: auto;
-        display: block;
-    }
-
-    .available {
-        padding: 8px 10px 30px 0;
-    }
-
-    .mCSB_scrollTools {
-        width: 7px;
-    }
-
-    .mCS-3d-thick-dark.mCSB_scrollTools .mCSB_draggerContainer {
-        box-shadow: none;
-        background-color: rgba(255, 255, 255, .1);
-    }
-
-    .mCSB_dragger_bar {
-        width: 7px !important;
-        background-image: none !important;
-        box-shadow: none !important;
-        right: -2px !important;
-        background-color: #ff9595 !important;
-        top: -2px !important;
-    }
-
-    .mCustomScrollBox {
-        height: auto;
-    }
-
-    .irs--square .irs-bar {
-        background-color: #d72402 !important;
-    }
-
-    .irs--square .irs-handle {
-        border: 3px solid #d72402 !important;
-    }
-
-    .irs--square .irs-from, .irs--square .irs-to, .irs--square .irs-single {
-        background-color: #d72402 !important;
-        font-size: 10pt;
-    }
-
-</style>
+@php
+    $minPrice = (int) ($minPrice ?? 0);
+    $maxPrice = (int) ($maxPrice ?? 0);
+    $colorModels = count($colors) ? \App\Models\Color::query()->whereIn('id', $colors)->get() : collect();
+@endphp
 
 @if($parents)
-    <h3 onclick="@if($category->parent != 0) showParents(); @endif">{{ $category->title }} @if($category->parent != 0)
-            <span></span>
-        @endif</h3>
-
-
-    <ul class="sort">
-
-        @foreach($category->allParents() as $parent)
-            <li>
-                <i></i>
-                <a href="{{ route('category.search', $parent->slug) }}">{{ $parent->title }}</a>
-            </li>
-        @endforeach
-
-        @if($category->parent != 0)
-            <div class="horizental-line"></div>
-        @endif
-
-    </ul>
+    <div class="sp-card p-4">
+        <h3 class="mb-3 text-base font-black text-ink-900">{{ $category->title }}</h3>
+        <ul class="space-y-1">
+            @foreach($category->allParents() as $parent)
+                <li>
+                    <a href="{{ route('category.search', $parent->slug) }}"
+                       class="flex items-center gap-2 rounded-xl px-3 py-2 text-sm transition hover:bg-brand-50 hover:text-brand-700 {{ $loop->last ? 'bg-brand-50 font-bold text-brand-700' : 'text-ink-600' }}">
+                        <x-icon name="chevron-left" class="h-4 w-4 text-ink-300"/>
+                        {{ $parent->title }}
+                    </a>
+                </li>
+            @endforeach
+        </ul>
+    </div>
 @endif
 
 @if($brands != collect())
-    <div class="filter">
-
-        <h4 class="title">
-            بر اساس برند
-        </h4>
-
-        <ul>
+    <div class="sp-card p-4">
+        <h4 class="mb-3 text-sm font-black text-ink-900">بر اساس برند</h4>
+        <ul class="max-h-60 space-y-1 overflow-y-auto pe-1">
             @foreach($brands as $brand)
                 <li>
-                    <span class="check-box-sidebar" onclick="customCheckbox(this); doSearch();">
-                        <input type="checkbox" name="brands[]" value="{{ $brand->id }}">
-                    </span>
-                    <span class="persian">{{ $brand->name }}</span>
-                    <span class="english">{{ $brand->en_name }}</span>
+                    <label class="flex cursor-pointer items-center gap-3 rounded-xl px-2 py-2 text-sm transition hover:bg-ink-50">
+                        <input type="checkbox" name="brands[]" value="{{ $brand->id }}" class="h-4 w-4 shrink-0 accent-brand-600" onchange="doSearch();">
+                        <span class="font-bold text-ink-700">{{ $brand->name }}</span>
+                        <span class="ms-auto text-xs text-ink-400">{{ $brand->en_name }}</span>
+                    </label>
                 </li>
             @endforeach
         </ul>
-
     </div>
-
-    <div class="horizental-line"></div>
 @endif
 
-@if($colors != collect())
-    <div class="filter">
-        <h4 class="title">
-            بر اساس رنگ
-        </h4>
-
-        <ul>
-            @foreach($colors as $color)
-                @php
-                    $color = \App\Models\Color::query()->find($color);
-                @endphp
+@if(count($colorModels))
+    <div class="sp-card p-4">
+        <h4 class="mb-3 text-sm font-black text-ink-900">بر اساس رنگ</h4>
+        <ul class="max-h-60 space-y-1 overflow-y-auto pe-1">
+            @foreach($colorModels as $color)
                 <li>
-                    <span class="check-box-sidebar" onclick="customCheckbox(this); doSearch();">
-                        <input type="checkbox" name="colors[]" value="{{ $color->id }}">
-                    </span>
-
-                    @if($color->name == 'سفید')
-                        <span class="color"
-                              style="background-color: {{ $color->hex }};border: 1px solid #D4D4D4;width: 3px;"></span>
-                        {{ $color->name }}
-                    @else
-                        <span class="color" style="background-color: {{ $color->hex }};"></span>
-                        {{ $color->name }}
-                    @endif
+                    <label class="flex cursor-pointer items-center gap-3 rounded-xl px-2 py-2 text-sm transition hover:bg-ink-50">
+                        <input type="checkbox" name="colors[]" value="{{ $color->id }}" class="h-4 w-4 shrink-0 accent-brand-600" onchange="doSearch();">
+                        <span class="h-5 w-5 shrink-0 rounded-full ring-1 ring-ink-200" style="background-color: #{{ ltrim($color->hex, '#') }};"></span>
+                        <span class="font-bold text-ink-700">{{ $color->name }}</span>
+                    </label>
                 </li>
             @endforeach
         </ul>
     </div>
-    <div class="horizental-line"></div>
 @endif
 
-<div style="padding: 5px 20px;">
-    <input type="text" id="price-slider" name="price-slider" value=""/>
-</div>
+<div class="sp-card p-4">
+    <h4 class="mb-4 text-sm font-black text-ink-900">محدوده قیمت</h4>
 
-<div class="price-range">
-    <h4>محدوده قیمت</h4>
-    <div>
-        <span>از</span>
-        <input type="text" id="min-price" value="{{ engToPersian(number_format($minPrice)) }}" disabled>
-        <input type="hidden" id="min-price-hidden" value="{{ $minPrice }}" disabled>
-        <span class="toman">تومان</span>
+    <div class="relative mb-5 h-6 px-1" id="price-range" data-min="{{ $minPrice }}" data-max="{{ $maxPrice }}">
+        <div class="absolute inset-x-1 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-ink-100"></div>
+        <div id="range-fill" class="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-brand-500"></div>
+        <input type="range" id="range-min" class="sp-range" min="{{ $minPrice }}" max="{{ $maxPrice }}" step="1" value="{{ $minPrice }}" aria-label="حداقل قیمت" {{ $maxPrice <= $minPrice ? 'disabled' : '' }}>
+        <input type="range" id="range-max" class="sp-range" min="{{ $minPrice }}" max="{{ $maxPrice }}" step="1" value="{{ $maxPrice }}" aria-label="حداکثر قیمت" {{ $maxPrice <= $minPrice ? 'disabled' : '' }}>
     </div>
 
-    <div>
-        <span>تا</span>
-        <input type="text" id="max-price" value="{{ engToPersian(number_format($maxPrice)) }}" disabled>
-        <input type="hidden" id="max-price-hidden" value="{{ $maxPrice }}" disabled>
-        <span class="toman">تومان</span>
+    <input type="hidden" id="price-slider" name="price-slider" value="{{ $minPrice }};{{ $maxPrice }}">
+    <input type="hidden" id="min-price-hidden" value="{{ $minPrice }}">
+    <input type="hidden" id="max-price-hidden" value="{{ $maxPrice }}">
+
+    <div class="space-y-2 text-sm">
+        <div class="flex items-center justify-between rounded-xl bg-ink-50 px-3 py-2"><span class="text-ink-500">از</span><span><b id="min-price" class="font-black text-ink-900">{{ engToPersian(number_format($minPrice)) }}</b> <span class="text-xs text-ink-500">تومان</span></span></div>
+        <div class="flex items-center justify-between rounded-xl bg-ink-50 px-3 py-2"><span class="text-ink-500">تا</span><span><b id="max-price" class="font-black text-ink-900">{{ engToPersian(number_format($maxPrice)) }}</b> <span class="text-xs text-ink-500">تومان</span></span></div>
     </div>
 
-    <span class="submit" onclick="doSearch();">اعمال</span>
+    <button type="button" class="sp-btn-primary mt-4 w-full" onclick="doSearch(); $('#sp-filters').prop('checked', false);">اعمال فیلتر قیمت</button>
 </div>
-
 
 <script>
 
-    var sidebar = $('#sidebar');
-    var minPriceTag = $('#min-price');
-    var maxPriceTag = $('#max-price');
+    /*Price range (two stacked range inputs; the form sends "min;max" in #price-slider)*/
+    (function () {
+        var box = document.getElementById('price-range');
+        var lo = document.getElementById('range-min');
+        var hi = document.getElementById('range-max');
+        var fill = document.getElementById('range-fill');
+        var hidden = document.getElementById('price-slider');
+        var minLabel = document.getElementById('min-price');
+        var maxLabel = document.getElementById('max-price');
+        var MIN = parseInt(box.getAttribute('data-min'), 10);
+        var MAX = parseInt(box.getAttribute('data-max'), 10);
 
-    function showParents() {
-        sidebar.find('.sort').slideToggle(200);
-        sidebar.find('h3 > span').toggleClass('rotate');
-    }
+        function fa(n) {
+            return Math.round(n).toLocaleString('en-US').replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; });
+        }
 
+        // Round to the nearest 1,000 so prices look clean, but always keep the real ends.
+        function clean(v) {
+            if (v <= MIN) return MIN;
+            if (v >= MAX) return MAX;
+            return Math.min(MAX, Math.max(MIN, Math.round(v / 1000) * 1000));
+        }
 
-    $('.filter ul').mCustomScrollbar({
-        'theme': "3d-thick-dark"
-    });
+        function paint() {
+            var a = parseInt(lo.value, 10), b = parseInt(hi.value, 10);
+            if (a > b) { var t = a; a = b; b = t; }
+            var span = Math.max(1, MAX - MIN);
+            // The page is RTL: the minimum sits on the right side.
+            fill.style.right = ((a - MIN) / span * 100) + '%';
+            fill.style.width = ((b - a) / span * 100) + '%';
+            minLabel.textContent = fa(clean(a));
+            maxLabel.textContent = fa(clean(b));
+            hidden.value = clean(a) + ';' + clean(b);
+        }
 
-
-    /*Price Range Slider with ion.RangeSlider Plugin*/
-    //TODO Make rangeSlider numbers persian
-    $("#price-slider").ionRangeSlider({
-        skin: "square",
-        min: $('#min-price-hidden').val(),
-        max: $('#max-price-hidden').val(),
-        type: 'double',
-        step: 10000,
-        prefix: "تومان",
-        prettify_separator: ',',
-        prettify_enabled: true,
-        onFinish: function (data) {
-            var minPrice = data.from.toLocaleString('fa');
-            minPriceTag.val(minPrice);
-            var maxPrice = data.to.toLocaleString('fa');
-            maxPriceTag.val(maxPrice);
-        },
-    });
-
-
-    /*var persianMinPrice = replaceDigits(itpro(minPriceTag.val()));
-    minPriceTag.val(persianMinPrice);
-
-    var persianMaxPrice = replaceDigits(itpro(maxPriceTag.val()));
-    maxPriceTag.val(persianMaxPrice);*/
+        lo.addEventListener('input', paint);
+        hi.addEventListener('input', paint);
+        lo.addEventListener('change', function () { paint(); doSearch(); });
+        hi.addEventListener('change', function () { paint(); doSearch(); });
+        paint();
+    })();
 
 </script>

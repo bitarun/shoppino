@@ -29,16 +29,17 @@
         -webkit-font-smoothing: antialiased;
     }
 
-    .sp a { color: inherit; text-decoration: none; }
-    .sp img, .sp svg { display: block; max-width: 100%; }
-    .sp ul, .sp ol { list-style: none; margin: 0; padding: 0; }
-    .sp li { list-style: none; }
-    .sp p, .sp h1, .sp h2, .sp h3, .sp h4, .sp figure { margin: 0; }
-    .sp h1, .sp h2, .sp h3, .sp h4 { font-size: inherit; font-weight: inherit; }
-    .sp button, .sp input, .sp select, .sp textarea { font: inherit; color: inherit; background: transparent; margin: 0; outline: none; }
-    .sp button { cursor: pointer; }
-    .sp details > summary { list-style: none; }
-    .sp details > summary::-webkit-details-marker { display: none; }
+    /* :where() keeps these at the lowest specificity so Tailwind utilities and component classes always win */
+    .sp :where(a) { color: inherit; text-decoration: none; }
+    .sp :where(img, svg) { display: block; max-width: 100%; }
+    .sp :where(ul, ol) { list-style: none; margin: 0; padding: 0; }
+    .sp :where(li) { list-style: none; }
+    .sp :where(p, h1, h2, h3, h4, figure) { margin: 0; }
+    .sp :where(h1, h2, h3, h4) { font-size: inherit; font-weight: inherit; }
+    .sp :where(button, input, select, textarea) { font: inherit; color: inherit; background: transparent; margin: 0; outline: none; }
+    .sp :where(button) { cursor: pointer; }
+    .sp :where(details > summary) { list-style: none; }
+    .sp :where(details > summary)::-webkit-details-marker { display: none; }
     .sp .dir-ltr { direction: ltr; text-align: left; }
     .sp :focus-visible { outline: 2px solid #7a62fb; outline-offset: 2px; }
 }
@@ -50,6 +51,34 @@
     .sp-btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition; }
     .sp-btn-primary { @apply sp-btn bg-brand-600 text-white hover:bg-brand-700 active:scale-[.98]; }
     .sp-btn-ghost { @apply sp-btn bg-brand-50 text-brand-700 hover:bg-brand-100; }
+
+    .sp-select {
+        @apply appearance-none rounded-xl bg-ink-50 py-2 pe-3 ps-9 text-sm font-bold text-ink-700 ring-1 ring-ink-100 transition hover:bg-ink-100 focus:bg-white focus:ring-brand-400;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236c7490' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: left 0.6rem center;
+    }
+
+    /* Dual price range: two stacked native range inputs */
+    .sp-range {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        margin: 0; background: transparent; pointer-events: none;
+        -webkit-appearance: none; appearance: none;
+    }
+    .sp-range::-webkit-slider-thumb {
+        -webkit-appearance: none; pointer-events: auto; cursor: grab;
+        height: 22px; width: 22px; border-radius: 9999px;
+        background: #fff; border: 4px solid #6844f0;
+        box-shadow: 0 2px 6px rgba(21,24,38,.25);
+    }
+    .sp-range::-moz-range-thumb {
+        pointer-events: auto; cursor: grab;
+        height: 14px; width: 14px; border-radius: 9999px;
+        background: #fff; border: 4px solid #6844f0;
+        box-shadow: 0 2px 6px rgba(21,24,38,.25);
+    }
+    .sp-range::-webkit-slider-runnable-track { background: transparent; }
+    .sp-range::-moz-range-track { background: transparent; }
     .sp-scroll { scrollbar-width: none; -ms-overflow-style: none; }
     .sp-scroll::-webkit-scrollbar { display: none; }
 }
