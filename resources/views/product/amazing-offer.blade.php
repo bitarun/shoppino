@@ -1,86 +1,36 @@
-<style>
-
-    #amazing-offer {
-        width: 100%;
-        height: 70px;
-        background: #fff5f5 url(/images/amazing-offer.png) no-repeat 98% center;
-        margin-top: 12px;
-        position: relative;
-        box-shadow: 0 -1px 2px 1px #e5e5e5;
-    }
-
-    #amazing-offer .off-box {
-        margin: 17px 80% 0 0;
-        float: right;
-        border-radius: 3px;
-        overflow: hidden;
-        color: #fff;
-    }
-
-    #amazing-offer .off-box .right {
-        background-color: #f84c4c;
-        float: right;
-    }
-
-    #amazing-offer .off-box .number {
-        font-size: 17pt;
-        margin: 0;
-        padding: 0 20px 2px 20px;
-        float: right;
-        position: relative;
-        top: 3px;
-    }
-
-    #amazing-offer .off-box .toman {
-        font-size: 9pt;
-        margin: 0;
-        padding: 0 0 2px 15px;
-        float: right;
-        width: 50px;
-        text-align: center;
-    }
-
-    #amazing-offer .off-box .left {
-        background-color: #ee1111;
-        float: left;
-        padding: 0 10px 2px 8px
-    }
-
-    #amazing-offer .off-box .left p {
-        font-size: 12pt;
-        text-align: center;
-        margin: 0;
-        font-family: yekan-exbold;
-        line-height: 32px;
-    }
-
-</style>
-
-<div id="amazing-offer">
-
-    <div class="off-box">
-
-        @php
-            //TODO put timer here
-        @endphp
-
-        <div class="right">
-            <p class="number">
-                {{ abbreviatePrice($product->discount_amount)[0] }}
-            </p>
-
-            <p class="toman">
-                {{ abbreviatePrice($product->discount_amount)[1] . ' تومان' }}
-            </p>
-        </div>
-        <div class="left">
-
-            <p>
-                تخفیف
-            </p>
-
-        </div>
-
+<div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-gradient-to-l from-sun-500 to-sun-600 px-4 py-3 text-white">
+    <div class="flex items-center gap-2 font-black">
+        <x-icon name="zap" class="h-5 w-5"/>
+        پیشنهاد ویژه شاپینو
+        <span class="rounded-lg bg-white/25 px-2 py-0.5 text-xs">{{ number_format($product->discount_amount) }} تومان تخفیف</span>
     </div>
-
+    @if($product->inventory > 0)
+        <div class="flex items-center gap-2 text-sm font-bold" data-countdown="{{ $product->special_time }}">
+            <x-icon name="timer" class="h-4 w-4"/>
+            <span class="dir-ltr tabular-nums" data-countdown-text>--:--:--</span>
+        </div>
+    @endif
 </div>
+
+<script>
+    (function () {
+        var node = document.querySelector('[data-countdown]');
+        if (!node) return;
+        var text = node.querySelector('[data-countdown-text]');
+        var end = parseInt(node.getAttribute('data-countdown'), 10);
+
+        function fa(str) { return String(str).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; }); }
+        function pad(n) { return n < 10 ? '0' + n : String(n); }
+
+        function tick() {
+            var left = end - Math.floor(Date.now() / 1000);
+            if (left <= 0) { text.textContent = 'پایان یافت'; return; }
+            var d = Math.floor(left / 86400), h = Math.floor((left % 86400) / 3600), m = Math.floor((left % 3600) / 60), s = left % 60;
+            var clock = pad(h) + ':' + pad(m) + ':' + pad(s);
+            text.textContent = fa(d > 0 ? d + ' روز و ' + clock : clock);
+        }
+
+        tick();
+        setInterval(tick, 1000);
+    })();
+</script>

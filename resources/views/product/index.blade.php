@@ -1,202 +1,78 @@
 @component('layouts.content')
-    <style>
 
-        #main {
-            width: 1200px;
-            margin: 12px auto;
-        }
+    <div class="sp">
+        <main class="container pb-28 pt-5 lg:pb-10">
 
-        #main::after {
-            content: " ";
-            display: block;
-            clear: both;
-        }
-
-        #content {
-            width: 100%;
-            background-color: #fff;
-            border-radius: 4px;
-        }
-
-        #details {
-            width: 1170px;
-            background-color: #fff;
-            float: right;
-            padding: 20px 15px 0 15px;
-            box-shadow: 0 2px 1px 1px #e5e5e5;
-            border-radius: 0 0 3px 3px;
-        }
-
-        #tab {
-            padding: 0;
-            margin: 12px 0 0 0;
-            height: 70px;
-            background-color: #f5f6f7;
-            float: right;
-            width: 100%;
-            box-shadow: 0 1px 7px rgba(0, 0, 0, .12);
-            border-radius: 3px 3px 0 0;
-            overflow: hidden;
-        }
-
-        #tab li {
-            height: 100%;
-            float: right;
-            border-left: 1px solid #e4e4e4;
-            padding: 0 30px;
-            font-family: yekan;
-            cursor: pointer;
-            color: #808591;
-        }
-
-        #tab li.active {
-            background-color: #fff;
-            border-top: 2px solid #2196F3;
-            box-shadow: 0 -1px 3px #dadada;
-            color: #2196F3;
-            z-index: 2;
-            position: relative;
-        }
-
-        #tab li i {
-            width: 21px;
-            height: 21px;
-            background: url(/images/slices.png) -107px -268px;
-            margin: 24px 0 0 20px;
-            float: right;
-        }
-
-        #tab li.active i {
-            background-position-y: -310px !important;
-        }
-
-        #tab li p {
-            margin: 25px 0 0 0;
-            font-size: 11pt;
-            float: left;
-        }
-
-        #tab-window {
-            float: right;
-            width: 100%;
-            background-color: #fff;
-            box-shadow: 0 1px 7px rgba(0, 0, 0, .12);
-            border-radius: 0 0 3px 3px;
-            overflow: hidden;
-        }
-
-        #tab-window section {
-            display: none;
-        }
-
-    </style>
-
-    <div id="main">
-
-        <div id="navigation-bar">
-
-            <ul>
-                <li>
-                    <a href="{{ route('index') }}">
-                        فروشگاه اینترنتی شاپینو
-                    </a>
-                    <span></span>
-                </li>
-
+            {{-- Breadcrumb --}}
+            <nav class="mb-4 flex flex-wrap items-center gap-1.5 text-sm text-ink-500" aria-label="مسیر">
+                <a href="{{ route('index') }}" class="inline-flex items-center gap-1 hover:text-brand-700"><x-icon name="home" class="h-4 w-4"/>شاپینو</a>
                 @foreach($product->category->allParents() as $category)
-                    <li>
-                        <a href="{{ route('category.search', $category->slug) }}">
-                            {{ $category->title }}
-                        </a>
-                        <span></span>
-                    </li>
+                    <x-icon name="chevron-left" class="h-4 w-4 text-ink-300"/>
+                    <a href="{{ route('category.search', $category->slug) }}" class="hover:text-brand-700">{{ $category->title }}</a>
                 @endforeach
+                <x-icon name="chevron-left" class="h-4 w-4 text-ink-300"/>
+                <span class="line-clamp-1 font-bold text-ink-800">{{ $product->title }}</span>
+            </nav>
 
-                <li>
-                    <a style="cursor: default;">
-                        {{ $product->title }}
-                    </a>
-                </li>
-            </ul>
-
-        </div>
-
-        <div id="content">
-
-            @if($product->special_time > time())
-                @include('product.amazing-offer')
-            @endif
-
-            <div id="details">
-                @include('product.gallery')
-                @include('product.features')
-            </div>
+            <section id="details" class="sp-card p-4 sm:p-6">
+                <div class="grid gap-8 lg:grid-cols-12">
+                    <div class="lg:col-span-5">
+                        @include('product.gallery')
+                    </div>
+                    <div class="lg:col-span-7">
+                        @include('product.features')
+                    </div>
+                </div>
+            </section>
 
             @if($product->introduction)
                 @include('product.introduction')
             @endif
 
-            <ul id="tab">
-                @if($product->reviews()->count() > 0)
-                    <li class="review">
-                        <i></i>
-                        <p>
-                            نقد و بررسی تخصصی
-                        </p>
+            <section id="tab-section" class="sp-card mt-6 overflow-hidden">
+
+                <ul id="tab" class="sp-scroll flex overflow-x-auto border-b border-ink-100 bg-white px-2 sm:px-4">
+                    @if($product->reviews()->count() > 0)
+                        <li class="review tab-item" data-index="0">
+                            <x-icon name="award" class="h-5 w-5"/>
+                            <p>نقد و بررسی تخصصی</p>
+                        </li>
+                    @endif
+
+                    <li class="technical tab-item" data-index="1">
+                        <x-icon name="list" class="h-5 w-5"/>
+                        <p>مشخصات</p>
                     </li>
-                @endif
 
-                <li class="technical">
-                    <i style="background-position-x: -317px;"></i>
-                    <p>
-                        مشخصات
-                    </p>
-                </li>
+                    <li class="comments tab-item" data-index="2">
+                        <x-icon name="message-circle" class="h-5 w-5"/>
+                        <p>نظرات کاربران</p>
+                    </li>
 
-                <li class="comments">
-                    <i style="background-position-x: -263px;"></i>
-                    <p>
-                        نظرات کاربران
-                    </p>
-                </li>
+                    <li class="questions tab-item" data-index="3">
+                        <x-icon name="circle-alert" class="h-5 w-5"/>
+                        <p>پرسش و پاسخ</p>
+                    </li>
+                </ul>
 
-                <li class="questions">
-                    <i class="active" style="background-position-x: -212px;"></i>
-                    <p>
-                        پرسش و پاسخ
-                    </p>
-                </li>
-            </ul>
+                <div id="tab-window" class="p-4 sm:p-6">
+                    @if($product->reviews()->count() > 0)
+                        <section id="review" data-index="0" class="hidden"></section>
+                    @endif
+                    <section id="technical" data-index="1" class="hidden"></section>
+                    <section id="comments" data-index="2" class="hidden"></section>
+                    <section id="questions" data-index="3" class="hidden"></section>
+                </div>
+            </section>
 
-            <div id="tab-window">
-                @if($product->reviews()->count() > 0)
-                    <section id="review"></section>
-                @endif
-                <section id="technical"></section>
-                <section id="comments"></section>
-                <section id="questions"></section>
-            </div>
-
-        </div>
-
+        </main>
     </div>
 
     <style>
-
-        #dark-layer {
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, .5);
-            position: fixed;
-            top: 0;
-            left: 0;
-            z-index: 5;
-            display: none;
-        }
-
+        .sp .tab-item { display: flex; flex-shrink: 0; cursor: pointer; align-items: center; gap: .5rem; white-space: nowrap; border-bottom: 3px solid transparent; padding: 1rem .9rem; font-size: .875rem; font-weight: 700; color: #6c7490; transition: color .15s, border-color .15s; }
+        .sp .tab-item:hover { color: #5a35d6; }
+        .sp .tab-item.active { border-bottom-color: #6844f0; color: #5a35d6; }
     </style>
-
-    <div id="dark-layer"></div>
 
     <script>
 
@@ -207,14 +83,16 @@
 
         function openTab(tag) {
 
-            tabWindows.fadeOut(0);
+            var index = parseInt(tag.attr('data-index'), 10);
+            var selectedSection = tabWindows.filter('[data-index="' + index + '"]');
 
-            var index = tag.index();
-            var selectedSection = tabWindows.eq(index);
+            tabWindows.addClass('hidden');
+            selectedSection.removeClass('hidden');
 
-            if (tabWindows.length === 3) {
-                index = index + 1;
-            }
+            tabItems.removeClass('active');
+            tag.addClass('active');
+
+            selectedSection.html('<div class="flex items-center justify-center gap-3 py-16 text-sm font-bold text-ink-400"><span class="h-5 w-5 animate-spin rounded-full border-2 border-brand-200 border-t-brand-600"></span>در حال بارگذاری...</div>');
 
             $.ajax({
                 type: 'POST',
@@ -222,43 +100,23 @@
                 data: {'index': index},
                 success: function (msg) {
                     selectedSection.html(msg);
+                },
+                error: function () {
+                    selectedSection.html('<p class="py-16 text-center text-sm font-bold text-rose-600">بارگذاری این بخش با مشکل مواجه شد. لطفاً دوباره تلاش کنید.</p>');
                 }
-            })
-
-
-            /*$.post(url, data, function (msg) {
-                selectedSection.html(msg);
-            });*/
-
-            selectedSection.fadeIn(100);
-
-            tabItems.removeClass('active');
-            tag.addClass('active');
+            });
         }
 
         tabItems.click(function () {
-
             openTab($(this));
         });
 
-        $('.{{ $activeTab }}').trigger('click');
-
-        /*Sort*/
-
-        var sortIcon = $('.sort li');
-
-        sortIcon.click(function () {
-
-            sortIcon.removeClass('active');
-            $(this).toggleClass('active');
-        });
-
-        /*Agree Checkbox*/
-
-        $('#questions').find('.agree i').click(function () {
-
-            $(this).toggleClass('active');
-        });
+        var activeTabClass = {!! json_encode($activeTab) !!};
+        var firstTab = activeTabClass ? $('#tab').find('li.' + String(activeTabClass).replace(/[^\w-]/g, '')) : $();
+        if (!firstTab.length) {
+            firstTab = tabItems.first();
+        }
+        firstTab.trigger('click');
 
     </script>
 @endcomponent

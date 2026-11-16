@@ -1,135 +1,49 @@
-<style>
+<section id="introduction" class="sp-card mt-6 p-4 sm:p-6">
 
-    #introduction {
-        box-shadow: 0 1px 2px 1px #d8d8d8;
-        width: 100%;
-        float: right;
-        margin-top: 15px;
-        overflow: hidden;
-        border-radius: 3px;
-        background-color: #fff;
-    }
+    <h3 class="mb-1 flex items-center gap-2 text-lg font-black text-ink-900">
+        <span class="grid h-9 w-9 place-items-center rounded-xl bg-brand-50 text-brand-600"><x-icon name="file-text" class="h-5 w-5"/></span>
+        معرفی اجمالی محصول
+    </h3>
+    <p class="mb-4 text-sm font-bold text-ink-500">{{ $product->title }}</p>
 
-    #introduction .text {
-        width: 1164px;
-        float: right;
-        padding: 10px 18px;
-        background-color: #fff;
-        border-radius: 3px;
-        max-height: 400px;
-        overflow: hidden;
-        box-shadow: 0 -55px 10px -8px #fff inset;
-    }
-
-    #introduction .text.active {
-        height: auto;
-        max-height: unset;
-    }
-
-    #introduction .text h3 {
-        font-size: 14pt;
-        font-weight: normal;
-        color: #474747;
-        margin: 12px 0 25px 0;
-    }
-
-    #introduction .title {
-        font-size: 10pt;
-        color: #9c9c9c;
-        margin: 0;
-    }
-
-    #introduction p {
-        font-size: 10pt;
-        color: #4E4E4E;
-        margin: 40px 0 0 0;
-        line-height: 40px;
-        float: right;
-        text-align: justify;
-    }
-
-    #introduction .show-more {
-        float: right;
-        width: 100%;
-        height: 50px;
-        background-color: #fff;
-        cursor: pointer;
-        text-align: center;
-        box-shadow: 0 -55px 70px 25px #fff;
-        margin-top: 60px;
-    }
-
-    #introduction .show-more.active {
-        box-shadow: none;
-    }
-
-    #introduction .show-more i {
-        width: 8px;
-        height: 8px;
-        display: inline-block;
-        background: url(/images/slices.png) -36px -727px;
-        margin-left: 6px;
-    }
-
-    #introduction .show-more.active i {
-        transform: rotate(180deg);
-    }
-
-    #introduction .show-more span {
-        font-size: 9.8pt;
-        color: #4E4E4E;
-        line-height: 48px;
-    }
-
-</style>
-
-<div id="introduction">
-
-    <div class="text">
-
-        <h3>
-            معرفی اجمالی محصول
-        </h3>
-
-        <p class="title">
-            {{ $product->title }}
-        </p>
-
-        <p class="explanation">
+    <div class="relative">
+        <div class="text sp-prose max-h-[24rem] overflow-hidden transition-[max-height] duration-500">
             {!! $product->introduction !!}
-        </p>
-
+        </div>
+        <div class="fade pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-white to-transparent"></div>
     </div>
 
-    <div class="show-more">
-        <i></i>
+    <button type="button" class="show-more mt-3 hidden items-center gap-1 text-sm font-bold text-brand-700 hover:text-brand-800">
         <span>نمایش بیشتر</span>
-    </div>
-
-</div>
+        <x-icon name="chevron-down" class="h-4 w-4"/>
+    </button>
+</section>
 
 <script>
 
     /*Introduction*/
 
-    var introduction = $('#introduction');
-    var introShowMore = introduction.find('.show-more');
+    (function () {
+        var introduction = $('#introduction');
+        var text = introduction.find('.text');
+        var fade = introduction.find('.fade');
+        var button = introduction.find('.show-more');
 
-    introShowMore.click(function () {
-
-        introduction.find('.text').toggleClass('active');
-        $(this).toggleClass('active');
-
-        if ($(this).hasClass('active')) {
-            introShowMore.find('span').text('نمایش کمتر');
+        if (text[0].scrollHeight > text[0].clientHeight + 24) {
+            button.removeClass('hidden').addClass('inline-flex');
         } else {
-            introShowMore.find('span').text('نمایش بیشتر');
+            fade.remove();
+            text.removeClass('max-h-[24rem] overflow-hidden');
         }
-    });
 
-    var textHeight = introduction.find('.text').css('height');
-    if (textHeight <= '395px') {
-        introShowMore.remove();
-    }
+        button.on('click', function () {
+            var open = !text.data('open');
+            text.data('open', open);
+            text.css('max-height', open ? text[0].scrollHeight + 'px' : '');
+            fade.toggleClass('hidden', open);
+            button.find('span').text(open ? 'نمایش کمتر' : 'نمایش بیشتر');
+            button.find('svg').toggleClass('rotate-180', open);
+        });
+    })();
 
 </script>
