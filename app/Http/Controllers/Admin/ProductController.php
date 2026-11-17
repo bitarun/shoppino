@@ -171,7 +171,7 @@ class ProductController extends Controller
                 }
             }],
             'introduction' => ['nullable'],
-            'image' => [Rule::requiredIf($id == null)],
+            'image' => [Rule::requiredIf($id == null), 'nullable', 'image', 'max:10240'],
             'inventory' => ['required', function ($attribute, $value, $fail) use ($inventory) {
                 if (!is_numeric($inventory)) {
                     $fail('موجودی باید مقداری عددی باشد.');
@@ -318,6 +318,12 @@ class ProductController extends Controller
             return back();
         }
 
+        $imageValidator = Validator::make(['images' => $images], ['images.*' => ['image', 'max:10240']]);
+        if ($imageValidator->fails()) {
+            alert()->error('خطا', 'فقط فایل تصویر (حداکثر ۱۰ مگابایت) مجاز است.');
+            return back();
+        }
+
         foreach ($images as $key => $image) {
 
             $name = randomString(50, $key);
@@ -334,8 +340,13 @@ class ProductController extends Controller
     public function deleteImage(Product $product, ProductImage $image)
     {
         $this->authorize('gallery-product', $product->user);
+        abort_unless($image->product_id == $product->id, 404);
+
         $image->delete();
-        unlink(public_path('images/products/' . $product->id . '/gallery/' . $image->image . '.jpg'));
+        $file = public_path('images/products/' . $product->id . '/gallery/' . $image->image . '.jpg');
+        if (File::exists($file)) {
+            unlink($file);
+        }
 
         return $product->images;
     }
@@ -368,6 +379,7 @@ class ProductController extends Controller
     public function deleteReview(Product $product, ProductReview $review)
     {
         $this->authorize('review-product', $product->user);
+        abort_unless($review->product_id == $product->id, 404);
         $review->delete();
         return $product->reviews;
     }

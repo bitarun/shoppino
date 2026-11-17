@@ -80,7 +80,8 @@ class PaymentController extends Controller
 
     public function profilePayment($orderID)
     {
-        $order = Order::query()->findOrFail($orderID);
+        // users may only pay their own orders
+        $order = Order::query()->where('user_id', auth()->id())->findOrFail($orderID);
         try {
             if ($order->pay_gateway == 'saman') {
                 return $this->samanPayment($order, true);
@@ -100,6 +101,14 @@ class PaymentController extends Controller
     {
         $payment = Payment::query()->where('transaction_id', $request->transactionId)->firstOrFail();
         $order = $payment->order;
+
+        // only the owner of the order may finish its payment
+        abort_unless($order->user_id === auth()->id(), 403);
+
+        // already verified (page refreshed / callback replayed): never decrease stock or use the discount twice
+        if ($payment->status == 1) {
+            return redirect(route('index'));
+        }
 
         try {
             ShetabitPayment::via('local')->amount($order->payable)->transactionId($request->transactionId)->verify();

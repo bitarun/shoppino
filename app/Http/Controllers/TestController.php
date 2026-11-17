@@ -28,7 +28,7 @@ class TestController extends Controller
 {
     public function index()
     {
-        auth()->loginUsingId(16);
+        // intentionally empty: this controller is not routed any more (it used to log in as user 16)
     }
 
 

@@ -85,6 +85,12 @@ class UserController extends Controller
      */
     public function destroy(User $user)
     {
+        // never delete yourself or a superuser from the panel
+        if ($user->id === auth()->id() || $user->is_superuser) {
+            alert()->error('خطا', 'این کاربر قابل حذف نیست.');
+            return back();
+        }
+
         $user->delete();
         alert()->success('حله!', 'کاربر با موفقیت حذف شد.');
         return redirect(route('admin.user.index'));

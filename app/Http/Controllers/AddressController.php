@@ -51,6 +51,7 @@ class AddressController extends Controller
      */
     public function edit(Address $address)
     {
+        $this->ownAddress($address);
         return json_encode($address);
     }
 
@@ -59,6 +60,7 @@ class AddressController extends Controller
      */
     public function update(Request $request, Address $address)
     {
+        $this->ownAddress($address);
         list($validator, $data) = $this->validateAddress($request);
 
         if ($validator->fails()) {
@@ -78,8 +80,15 @@ class AddressController extends Controller
      */
     public function destroy(Address $address)
     {
+        $this->ownAddress($address);
         $address->delete();
         return back();
+    }
+
+    /** An address can only be viewed, edited or deleted by its owner. */
+    protected function ownAddress(Address $address): void
+    {
+        abort_unless($address->user_id === auth()->id(), 403);
     }
 
     /**
@@ -119,6 +128,10 @@ class AddressController extends Controller
         $data['name'] = $data['first_name'] . '-' . $data['last_name'];
 
         unset($data['first_name'], $data['last_name']);
+
+        // keep only the real address fields (never mass-assign things like user_id from the request)
+        $data = array_intersect_key($data, array_flip(['name', 'mobile', 'area_code', 'phone', 'state', 'city', 'state_name', 'city_name', 'address', 'postal_code']));
+
         return array($validator, $data);
     }
 }

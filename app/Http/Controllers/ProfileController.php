@@ -45,6 +45,7 @@ class ProfileController extends Controller
 
     public function edit(User $user)
     {
+        abort_unless($user->id === auth()->id(), 403);
         return view('profile.user-info', [
             'user' => $user,
         ]);
@@ -55,6 +56,7 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request, User $user)
     {
+        abort_unless($user->id === auth()->id(), 403);
         $mobile = persianToEng($request->mobile);
         $mobileRegex = preg_match('/^09(1[0-9]|9[0-4]|3[0|3|5-9]|0[0-5]|2[0-2])-?[0-9]{3}-?[0-9]{4}$/', $mobile);
         if ($mobileRegex || $mobile == '') {
@@ -104,6 +106,7 @@ class ProfileController extends Controller
 
     public function password(User $user)
     {
+        abort_unless($user->id === auth()->id(), 403);
         return view('profile.change-password', ['user' => $user]);
     }
 
@@ -118,14 +121,16 @@ class ProfileController extends Controller
         if ($request['title'] == '') {
             return 'نام پوشه را وارد کنید';
         } else {
-            $favorites = Favorite::query();
-            $favorites->find($folderID)->update(['title' => $request['title']]);
+            // only the owner's own folders
+            auth()->user()->favorites()->findOrFail($folderID)->update(['title' => $request['title']]);
             return '';
         }
     }
 
     function deleteFavorite(Favorite $favorite)
     {
+        abort_unless($favorite->user_id === auth()->id(), 403);
+
         if ($favorite->parent == 0) {
             Favorite::query()->where('parent', $favorite->id)->delete();
             $favorite->delete();

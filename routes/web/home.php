@@ -5,7 +5,6 @@ use App\Http\Controllers\AddressController;
 use App\Http\Controllers\EditorUploadController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentController;
-use App\Http\Controllers\TestController;
 use App\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\IndexController;
@@ -22,8 +21,6 @@ use App\Http\Controllers\ProductController;
 |
 */
 
-Route::get('test', [TestController::class, 'index']);
-Route::post('test', [TestController::class, 'store']);
 
 Route::get('index', 'IndexController@index')->name('index');
 Route::get('/', 'IndexController@index')->name('home');
@@ -65,7 +62,7 @@ Route::get('/article/{article}', [IndexController::class, 'getArticle'])->name('
 Route::get('/product/{product}', [ProductController::class, 'getProducts'])->name('product');
 Route::post('/product/activeTab/{product}', [ProductController::class, 'activeTab']);
 
-Route::post('/editor/upload', [EditorUploadController::class, 'upload'])->name('editor-upload');
+Route::post('/editor/upload', [EditorUploadController::class, 'upload'])->name('editor-upload')->middleware(['auth', 'verified', 'admin']);
 
 /*Route::get('search', function () {
     $slug = request()->query('slug');
