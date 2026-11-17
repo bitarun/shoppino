@@ -21,7 +21,7 @@
     </div>
 
     @if(count($galleryImages) > 1)
-        <ul class="sp-scroll mt-3 flex gap-2 overflow-x-auto pb-1" id="thumbs">
+        <ul class="sp-scroll mt-2 flex gap-2 overflow-x-auto p-1.5" id="thumbs">
             @foreach($galleryImages as $image)
                 <li>
                     <button type="button" data-thumb="{{ $image }}" data-i="{{ $loop->index }}" aria-label="تصویر {{ $loop->iteration }}"

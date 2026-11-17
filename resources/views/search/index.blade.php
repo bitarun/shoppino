@@ -86,6 +86,7 @@
 
             var id = value['id'];
             var soldOut = parseInt(value['inventory']) < 1;
+            var icon = function (name, cls) { return '<svg class="' + cls + '"><use href="/images/icons.svg#i-' + name + '"></use></svg>'; };
 
             var colors = '';
             $.each(value['colors'] || [], function (index, color) {
@@ -112,12 +113,15 @@
                 price = '<p class="flex items-baseline gap-1 pt-4 text-base font-black text-ink-900 group-[.is-list]:pt-0">' + faMoney(value['price']) + '<span class="text-xs font-medium text-ink-500">تومان</span></p>';
             }
 
+            var amazing = !soldOut && value['special_time'] && Number(value['special_time']) > Math.floor(Date.now() / 1000);
+
             var image = '/images/products/' + id + '/product-' + id;
 
             return '<li class="min-w-0"><a href="/product/' + id + '" class="group/card relative flex h-full flex-col rounded-2xl bg-white p-3 shadow-soft ring-1 ring-ink-100 transition duration-300 hover:-translate-y-1 hover:shadow-lift group-[.is-list]:flex-row group-[.is-list]:gap-5 group-[.is-list]:p-4">' +
                 '<div class="relative aspect-square overflow-hidden rounded-xl bg-ink-50 group-[.is-list]:aspect-auto group-[.is-list]:h-44 group-[.is-list]:w-44 group-[.is-list]:shrink-0">' +
                 '<img src="' + image + '_220.jpg" onerror="this.onerror=function(){this.style.opacity=0};this.src=\'' + image + '.jpg\'" alt="' + escapeHtml(value['title']) + '" loading="lazy" class="h-full w-full object-contain p-3 transition duration-500 group-hover/card:scale-105' + (soldOut ? ' opacity-50 grayscale' : '') + '">' +
                 (soldOut ? '<span class="absolute inset-x-0 top-1/2 -translate-y-1/2 bg-ink-800/80 py-1 text-center text-xs font-bold text-white">ناموجود</span>' : '') +
+                (amazing ? '<span class="absolute inset-x-0 top-0 flex items-center justify-center gap-1 bg-gradient-to-l from-rose-500 to-orange-500 py-1 text-[11px] font-black text-white">' + icon('zap', 'h-3.5 w-3.5') + 'شگفت‌انگیز</span>' : '') +
                 '</div>' +
                 '<div class="flex min-w-0 flex-1 flex-col">' +
                 (colors ? '<div class="mt-3 flex items-center gap-1 group-[.is-list]:mt-0">' + colors + '</div>' : '') +

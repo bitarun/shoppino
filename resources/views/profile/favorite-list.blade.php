@@ -1,6 +1,6 @@
 <section id="favorite-list" class="hidden">
 
-    <ul class="sp-scroll flex gap-2 overflow-x-auto pb-2">
+    <ul class="sp-scroll flex gap-2 overflow-x-auto px-1 pb-2 pt-1">
         <li class="all-folders folder-item active" onclick="showFavorites(0);">
             <a class="folder-link">
                 <x-icon name="list" class="h-4 w-4"/>

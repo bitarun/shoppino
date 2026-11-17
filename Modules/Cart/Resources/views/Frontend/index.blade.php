@@ -56,7 +56,7 @@
 
                                         <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-ink-100 pt-4">
 
-                                            <div class="number inline-flex items-center rounded-xl ring-1 ring-ink-200">
+                                            <div class="number inline-flex items-center overflow-hidden rounded-xl ring-1 ring-ink-200">
                                                 <button type="button" class="add grid h-10 w-10 place-items-center text-brand-600 hover:bg-brand-50" aria-label="افزایش تعداد"
                                                         onclick="updateNumber(this, {{ $inventory }}, {{ $cart['product_id'] }}, {{ $cart['color_id'] ?: 0 }})"><x-icon name="plus" class="h-4 w-4"/></button>
                                                 <p class="w-10 text-center font-black text-ink-900">{{ engToPersian($cart['number']) }}</p>
@@ -222,8 +222,15 @@
 
         /*Show the empty cart state*/
         function emptyCart() {
+            setHeaderCartCount(0);
             $('#shopping-cart').addClass('hidden');
             $('#empty-cart').removeClass('hidden');
+        }
+
+
+        /*Keep the cart counter in the site header in sync*/
+        function setHeaderCartCount(count) {
+            $('.shopping-basket .circle').text(faDigits(count));
         }
 
 
@@ -232,6 +239,12 @@
 
             var list = $('#product');
             list.html('');
+
+            var totalCount = 0;
+            $.each(products, function (index, value) {
+                totalCount += parseInt(value['number']) || 0;
+            });
+            setHeaderCartCount(totalCount);
 
             $.each(products, function (index, value) {
 
@@ -266,13 +279,13 @@
                     '<div class="description min-w-0 flex-1"><a href="/product/' + id + '" class="persian line-clamp-2 font-bold leading-7 text-ink-900 hover:text-brand-700">' + escapeHtml(product['title']) + '</a>' +
                     '<p class="english dir-ltr mt-0.5 truncate text-xs text-ink-400">' + escapeHtml(product['en_title']) + '</p>' + colorBox + warnBox + '</div></div>' +
                     '<div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-ink-100 pt-4">' +
-                    '<div class="number inline-flex items-center rounded-xl ring-1 ring-ink-200">' +
+                    '<div class="number inline-flex items-center overflow-hidden rounded-xl ring-1 ring-ink-200">' +
                     '<button type="button" class="add grid h-10 w-10 place-items-center text-brand-600 hover:bg-brand-50" aria-label="افزایش تعداد" onclick="updateNumber(this, ' + args + ')">' + icon('plus', 'h-4 w-4') + '</button>' +
                     '<p class="w-10 text-center font-black text-ink-900">' + faDigits(number) + '</p>' +
                     '<button type="button" class="reduce grid h-10 w-10 place-items-center text-brand-600 hover:bg-brand-50" aria-label="کاهش تعداد" onclick="updateNumber(this, ' + args + ')">' + icon('minus', 'h-4 w-4') + '</button></div>' +
                     '<div class="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm"><p class="text-ink-500">قیمت واحد: <span class="price font-bold text-ink-700">' + money(price) + '</span> <span class="toman text-xs">تومان</span></p>' +
                     '<p class="text-ink-500">جمع (با تخفیف): <span class="price text-base font-black text-ink-900">' + money(unitFinal * number) + '</span> <span class="toman text-xs">تومان</span></p></div>' +
-                    '<button type="button" class="remove inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-50" onclick="deleteProduct(\'' + String(basketID).replace(/[^\w-]/g, '') + '\');">' + icon('trash-2', 'h-4 w-4') + 'حذف</button></div></li>'
+                    '<button type="button" class="remove inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-50" onclick="deleteProduct(\'' + String(basketID).replace(/[^\w.-]/g, '') + '\');">' + icon('trash-2', 'h-4 w-4') + 'حذف</button></div></li>'
                 );
             });
 

@@ -40,7 +40,8 @@ class CartService
      */
     public function update(int $productID, int $colorID, mixed $number): static
     {
-        $product = collect($this->get($productID, $colorID));
+        // work on the stored item only (get() adds product/color info that must not be saved in the cookie)
+        $product = collect(collect($this->cart)->where('product_id', $productID)->where('color_id', $colorID)->first());
 
         if (is_numeric($number)) {
             $product = $product->merge(['number' => $product['number'] + 1]);

@@ -22,6 +22,7 @@
                 @csrf
                 @if($editing)
                     @method('PATCH')
+                    <input type="hidden" name="from" value="{{ old('from', request('from')) }}">
                 @endif
 
                 <div id="add-score" class="grid items-start gap-6 lg:grid-cols-12">
@@ -119,7 +120,7 @@
                         </div>
 
                         <div class="mt-6 flex justify-end gap-2">
-                            <a href="{{ route('product', $product->id) }}" class="sp-btn bg-ink-100 text-ink-700 hover:bg-ink-200">انصراف</a>
+                            <a href="{{ request('from') === 'profile' ? url('/profile?activeTab=comments#tab') : route('product', $product->id) }}" class="sp-btn bg-ink-100 text-ink-700 hover:bg-ink-200">انصراف</a>
                             <button type="submit" class="sp-btn-primary">ثبت نقد و بررسی</button>
                         </div>
 

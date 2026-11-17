@@ -13,12 +13,14 @@
                         </div>
                     </div>
 
-                    @php
-                        // TODO create edit comment route
-                    @endphp
                     <div class="flex gap-2">
-                        <a href="{{ url('/product/'.$comment->commentable->id.'#comment'.$comment->id) }}" class="grid h-9 w-9 place-items-center rounded-lg bg-ink-50 text-ink-600 hover:bg-brand-50 hover:text-brand-700" title="مشاهده نظر"><x-icon name="eye" class="h-4 w-4"/></a>
-                        <a href="{{ route('comment.edit', $comment->id) }}" class="grid h-9 w-9 place-items-center rounded-lg bg-ink-50 text-ink-600 hover:bg-brand-50 hover:text-brand-700" title="ویرایش نظر"><x-icon name="pencil" class="h-4 w-4"/></a>
+                        {{-- Only published comments exist on the product page, so only they can be viewed there --}}
+                        @if($comment->approved)
+                            <a href="{{ url('/product/'.$comment->commentable->id.'#comment'.$comment->id) }}" class="grid h-9 w-9 place-items-center rounded-lg bg-ink-50 text-ink-600 hover:bg-brand-50 hover:text-brand-700" title="مشاهده نظر"><x-icon name="eye" class="h-4 w-4"/></a>
+                        @else
+                            <span class="grid h-9 w-9 cursor-not-allowed place-items-center rounded-lg bg-ink-50 text-ink-300" title="این نظر هنوز منتشر نشده و در صفحه‌ی محصول دیده نمی‌شود"><x-icon name="eye-off" class="h-4 w-4"/></span>
+                        @endif
+                        <a href="{{ route('comment.edit', ['comment' => $comment->id, 'from' => 'profile']) }}" class="grid h-9 w-9 place-items-center rounded-lg bg-ink-50 text-ink-600 hover:bg-brand-50 hover:text-brand-700" title="ویرایش نظر"><x-icon name="pencil" class="h-4 w-4"/></a>
                         <button type="button" class="grid h-9 w-9 place-items-center rounded-lg bg-ink-50 text-ink-600 hover:bg-rose-50 hover:text-rose-600" title="حذف نظر" onclick="deleteComment({{ $comment->id }}, this);"><x-icon name="trash-2" class="h-4 w-4"/></button>
                     </div>
                 </li>

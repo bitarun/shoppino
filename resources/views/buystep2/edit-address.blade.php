@@ -23,6 +23,14 @@
         editAddressWindow.showModal();
     }
 
+    /* Select an option by value; if the list does not contain it (yet), add it so the saved value is still kept */
+    function selectOrAdd(select, value, text) {
+        if (select.find('option').filter(function () { return this.value === value; }).length === 0) {
+            select.append($('<option>').val(value).text(text));
+        }
+        select.val(value);
+    }
+
     function editAddress(addressID) {
 
         var url = '/addresses/' + addressID + '/edit';
@@ -41,6 +49,19 @@
             }
             editModal.find('textarea[name = address]').val(replaceDigits(msg['address']));
             editModal.find('input[name = postal_code]').val(replaceDigits(msg['postal_code']));
+
+            /* Preselect the saved province and city */
+            var state = String(msg['state']);
+            var city = String(msg['city']);
+            var stateSelect = $('#edit-state');
+            var citySelect = $('#edit-city');
+
+            selectOrAdd(stateSelect, state, msg['state_name']);
+            $('#edit-state-name').val(msg['state_name']);
+
+            ldMenu(state, 'edit-city');
+            selectOrAdd(citySelect, city, msg['city_name']);
+            $('#edit-city-name').val(msg['city_name']);
 
             editAddressWindow.showModal();
 

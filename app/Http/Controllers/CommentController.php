@@ -67,6 +67,8 @@ class CommentController extends Controller
      */
     public function update(Request $request, Comment $comment)
     {
+        $this->authorize('edit-comment', $comment->user);
+
         $data = $this->validateComment($request);
         $comment->update([
             'title' => $data['title'],
@@ -76,7 +78,13 @@ class CommentController extends Controller
             'approved' => 0,
         ]);
 
-        alert()->success('حله!', 'نظر شما پس از تأیید در سایت قرار میگیرد.');
+        // an edited comment goes back to "waiting for approval" (approved = 0 above)
+        alert()->success('حله!', 'ویرایش نظر شما ثبت شد و پس از تأیید مجدد مدیر در سایت قرار می‌گیرد.');
+
+        if ($request->input('from') === 'profile') {
+            return redirect('/profile?activeTab=comments#tab');
+        }
+
         return redirect(route('product', $comment->commentable->id));
     }
 

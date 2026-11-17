@@ -127,7 +127,7 @@
                         <dl class="information grid gap-3 text-sm sm:grid-cols-3">
                             <div>
                                 <dt class="info-property text-xs text-ink-400">روش ارسال:</dt>
-                                <dd class="info-value leading-7 text-ink-700">تحویل اکسپرس شاپینو (هزینه ارسال: رایگان (ویژه سفارش های با ارزش بیشتر از سیصد هزار تومان) - سفارش های کمتر از سیصد هزار تومان: ۱۵۰۰۰ تومان ثابت)</dd>
+                                <dd class="info-value leading-7 text-ink-700">تحویل اکسپرس شاپینو (هزینه ارسال: {{ engToPersian(number_format((int) getSetting('post_price'))) }} تومان ثابت)</dd>
                             </div>
                             <div>
                                 <dt class="info-property text-xs text-ink-400">زمان ارسال:</dt>

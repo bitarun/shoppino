@@ -18,7 +18,7 @@
                         ['giftcards', 'wallet', 'کارت های هدیه من'],
                         ['notifications', 'bell', 'اطلاع رسانی ها'],
                     ] as $tab)
-                        <li @if(in_array($tab[0], ['orders', 'favorites', 'digibon'])) id="{{ $tab[0] }}" @endif data-tab="{{ $tab[0] }}" class="profile-tab">
+                        <li @if(in_array($tab[0], ['orders', 'favorites', 'digibon', 'comments'])) id="{{ $tab[0] }}" @endif data-tab="{{ $tab[0] }}" class="profile-tab">
                             <x-icon :name="$tab[1]" class="h-5 w-5"/>
                             <p>{{ $tab[2] }}</p>
                         </li>
