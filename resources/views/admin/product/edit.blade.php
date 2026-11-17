@@ -2,7 +2,7 @@
 
     <script src="/bootstrapSelect/bootstrap-select.js"></script>
     <link href="/bootstrapSelect/bootstrap-select.css" rel="stylesheet">
-    <script src="https://cdn.ckeditor.com/4.25.1-lts/standard/ckeditor.js"></script>
+    <script src="https://cdn.ckeditor.com/4.16.0/standard/ckeditor.js"></script>
 
     <link href="/picker/nano.min.css" rel="stylesheet">
     <link href="/picker/monolith.min.css" rel="stylesheet">

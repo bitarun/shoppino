@@ -294,3 +294,44 @@
 .adm .form-group.row .select2-container, .adm .category-select .select2-container { width: auto !important; }
 .select2-container--open .select2-dropdown { min-width: 240px; }
 .select2-results__option { white-space: normal; }
+
+/* CKEditor 4.16 "version is not secure" banner: hide it (it is only a nag, the editor itself works) */
+.cke_notifications_area { display: none !important; }
+.adm .cke { max-width: 100%; }
+.adm textarea#introduction { min-height: 300px; }
+
+/* input + button groups (gallery image rows etc.): keep on one line */
+.adm .input-group { display: flex; flex-wrap: nowrap; align-items: stretch; }
+.adm .input-group > .form-control:not([class*="col-"]) { flex: 1 1 auto; width: 1% !important; min-width: 0; margin: 0 !important; border-radius: 0 11px 11px 0 !important; }
+.adm .input-group > .input-group-append { display: flex; margin: 0; }
+.adm .input-group > .input-group-append .btn { height: 44px; border-radius: 11px 0 0 11px !important; display: flex; align-items: center; }
+.adm .image-field .form-group { display: flex !important; flex-wrap: nowrap; align-items: center; gap: 10px; }
+.adm .image-field .form-group > label { margin: 0 !important; flex: none; }
+.adm .image-field .form-group > .input-group { flex: 1 1 auto; }
+.adm .image-field .form-group > .btn { flex: none; margin: 0 !important; }
+
+/* gallery image row: every control exactly 44px high */
+.adm .image-field .form-control,
+.adm .image-field .input-group-append .btn,
+.adm .image-field .form-group > .btn {
+    height: 44px !important; min-height: 0 !important; margin: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important;
+    display: flex; align-items: center; justify-content: center; line-height: 1 !important; box-sizing: border-box !important;
+}
+.adm .image-field .input-group-append .btn { padding-left: 20px !important; padding-right: 20px !important; border: 1.5px solid var(--i200) !important; border-right: 0 !important; background: var(--i50); color: var(--i700); border-radius: 11px 0 0 11px !important; transform: none; }
+.adm .image-field .input-group-append .btn:hover { background: var(--i100); }
+.adm .image-field .form-group > .btn { padding-left: 18px !important; padding-right: 18px !important; border-radius: 11px !important; }
+
+/*
+ * Bootstrap 4 (loaded by AdminLTE on admin pages) declares `.invisible { visibility: hidden !important }`,
+ * which beats Tailwind's `group-hover:visible` and kept the storefront header's mega menu / account menu closed.
+ * Re-open them on hover/focus (same markup, no JS).
+ */
+.group:hover > .invisible,
+.group:focus-within > .invisible { visibility: visible !important; }
+
+/* search box in card headers (users / products): fixed 40px control + small icon */
+.adm .card-tools .input-group { height: 40px; align-items: center; }
+.adm .card-tools .input-group .form-control { height: 40px !important; }
+.adm .card-tools .input-group-append { height: 40px; align-items: center; }
+.adm .card-tools .input-group-append .btn { height: 40px !important; width: 44px; padding: 0 !important; display: flex; align-items: center; justify-content: center; line-height: 1 !important; }
+.adm .card-tools .input-group-append .btn svg { width: 18px !important; height: 18px !important; flex: none; }
