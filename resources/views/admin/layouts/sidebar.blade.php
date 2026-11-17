@@ -36,7 +36,18 @@
 
         {{-- These sections have no pages yet (their old links pointed to nowhere). --}}
         <li><span class="adm-soon"><x-icon name="receipt"/><span>سفارشات</span><em>به‌زودی</em></span></li>
-        <li><span class="adm-soon"><x-icon name="message-circle"/><span>نظرات و نقدها</span><em>به‌زودی</em></span></li>
+        @can('show-comments')
+            <li class="{{ makeActive('admin.comment') }}">
+                <a href="{{ route('admin.comment.index') }}">
+                    <x-icon name="message-circle"/>
+                    <span>نظرات و دیدگاه‌ها</span>
+                    @php($pendingComments = \App\Models\Comment::query()->where('approved', 0)->count())
+                    @if($pendingComments)
+                        <em class="adm-count">{{ engToPersian($pendingComments) }}</em>
+                    @endif
+                </a>
+            </li>
+        @endcan
         <li><span class="adm-soon"><x-icon name="grid-2x2"/><span>دسته‌بندی‌ها</span><em>به‌زودی</em></span></li>
         <li><span class="adm-soon"><x-icon name="trending-up"/><span>آمار و گزارشات</span><em>به‌زودی</em></span></li>
         <li><span class="adm-soon"><x-icon name="settings"/><span>تنظیمات سایت</span><em>به‌زودی</em></span></li>

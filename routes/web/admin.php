@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\IndexController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\CommentController;
 
 Route::get('/', [IndexController::class, 'index'])->name('index');
 Route::resource('/user', UserController::class)->except('show');
@@ -20,3 +21,6 @@ Route::patch('/product/review/{review}', [ProductController::class, 'editReview'
 Route::delete('/product/{product}/review/{review}', [ProductController::class, 'deleteReview']);
 Route::patch('/product/{product}/special', [ProductController::class, 'makeSpecial'])->name('product.make-special');
 Route::patch('/product/{product}/remove-special', [ProductController::class, 'removeSpecial'])->name('product.remove-special');
+
+Route::resource('/comment', CommentController::class)->only(['index', 'destroy']);
+Route::patch('/comment/{comment}/approve', [CommentController::class, 'approve'])->name('comment.approve');

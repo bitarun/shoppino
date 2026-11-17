@@ -93,6 +93,10 @@ class CommentController extends Controller
      */
     public function destroy(Comment $comment)
     {
+        // only the author (or a superuser) may delete a comment
+        $this->authorize('edit-comment', $comment->user);
+
+        $comment->usersReaction()->detach();
         $comment->delete();
     }
 
