@@ -2,7 +2,7 @@
 
     <script src="/bootstrapSelect/bootstrap-select.js"></script>
     <link href="/bootstrapSelect/bootstrap-select.css" rel="stylesheet">
-    <script src="https://cdn.ckeditor.com/4.16.0/standard/ckeditor.js"></script>
+    <script src="https://cdn.ckeditor.com/4.25.1-lts/standard/ckeditor.js"></script>
 
     <link href="/picker/nano.min.css" rel="stylesheet">
     <link href="/picker/monolith.min.css" rel="stylesheet">
@@ -13,65 +13,9 @@
 
 
     <style>
-
-        label {
-            font-weight: 400 !important;
-        }
-
-        label:not(label.attr-label) {
-            background-color: rgba(255, 193, 7, 0.32);
-            border-radius: 3px;
-            padding: 0 2px;
-        }
-
-        .select2-search__field {
-            width: 80% !important;
-        }
-
-        .color-span {
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-            border-radius: 100%;
-            float: left;
-            margin: 2px 5px 0 0;
-        }
-
-        .select2-selection__choice > div {
-            display: inline-block;
-        }
-
-        .select2-selection__choice__remove {
-            position: relative;
-            top: 2px;
-            margin-left: 5px;
-        }
-
-        .old-cat i:not(i:last-child) {
-            display: inline-block;
-            width: 10px;
-            height: 15px;
-            background: url("/images/slices.png") -703px -285px;
-            position: relative;
-            top: 5px;
-        }
-
         .category-select {
             display: none;
         }
-
-        .special-box span {
-            margin-right: 10px;
-            font-size: 11pt;
-        }
-
-        .true-icon {
-            width: 18px;
-            height: 18px;
-            background: url('/images/slices.png') -108px -78px;
-            display: inline-block;
-        }
-
     </style>
 
     <div class="row">
@@ -102,7 +46,7 @@
                         @csrf
                         @method('PUT')
                         <div class="form-group">
-                            <label>عنوان*</label>
+                            <label>عنوان<span class="req">*</span></label>
                             <input type="text" class="form-control col-8 @error('title') is-invalid @enderror"
                                    name="title"
                                    value="{{ old('title', $product->title) }}">
@@ -118,7 +62,7 @@
                         </div>
 
                         <div class="form-group">
-                            <label>قیمت*</label>
+                            <label>قیمت<span class="req">*</span></label>
                             <input id="price" type="text"
                                    class="form-control col-5 @error('price') is-invalid @enderror" name="price"
                                    value="{{ old('price', number_format($product->price)) }}">
@@ -136,7 +80,7 @@
                         <div class="form-group old-cat">
                             <label>دسته بندی</label>
                             @foreach($oldCategories as $category)
-                                <span class="badge bg-primary">{{ $category->title }}</span>
+                                <span class="badge badge-primary">{{ $category->title }}</span>
                                 <i></i>
                             @endforeach
                         </div>
@@ -151,7 +95,7 @@
 
                         <div class="category-select">
                             <div class="form-group">
-                                <label class="ml-4">دسته‌بندی سطح 1*</label>
+                                <label class="ml-4">دسته‌بندی سطح 1<span class="req">*</span></label>
                                 <select class="form-control select-2 col-4" name="category-1"
                                         onchange="loadSubCategory(1);">
                                     <option value="">انتخاب کنید</option>
@@ -225,9 +169,9 @@
                         </div>
 
                         <div class="form-group">
-                            <label>تصویر شاخص*</label>
+                            <label>تصویر شاخص<span class="req">*</span></label>
                             <img src="/images/products/{{ $product->id }}/product-{{ $product->id }}.jpg" height="200"
-                                 style="margin-bottom: 20px;">
+                                 style="margin-bottom: 14px; border-radius: 14px; border: 1px solid #dfe2ec; display: block;">
                             @can('edit-product', $product->user)
                                 <input type="file" class="form-control @error('image') is-invalid @enderror"
                                        name="image"
@@ -237,7 +181,7 @@
                         </div>
 
                         <div class="form-group">
-                            <label>موجودی*</label>
+                            <label>موجودی<span class="req">*</span></label>
                             <input id="inventory" type="text"
                                    class="form-control col-2 @error('inventory') is-invalid @enderror" name="inventory"
                                    value="{{ old('inventory', $product->inventory) }}">

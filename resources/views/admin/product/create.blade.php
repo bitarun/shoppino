@@ -2,7 +2,7 @@
 
     <script src="/bootstrapSelect/bootstrap-select.js"></script>
     <link href="/bootstrapSelect/bootstrap-select.css" rel="stylesheet">
-    <script src="https://cdn.ckeditor.com/4.16.0/standard/ckeditor.js"></script>
+    <script src="https://cdn.ckeditor.com/4.25.1-lts/standard/ckeditor.js"></script>
 
     <link href="/picker/nano.min.css" rel="stylesheet">
     <link href="/picker/monolith.min.css" rel="stylesheet">
@@ -12,42 +12,7 @@
     <script src="/picker/pickr.es5.min.js"></script>
 
 
-    <style>
 
-        label {
-            font-weight: 400 !important;
-        }
-
-        label:not(label.attr-label) {
-            background-color: rgba(255, 193, 7, 0.32);
-            border-radius: 3px;
-            padding: 0 2px;
-        }
-
-        .select2-search__field {
-            width: 80% !important;
-        }
-
-        .color-span {
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-            border-radius: 100%;
-            float: left;
-            margin: 2px 5px 0 0;
-        }
-
-        .select2-selection__choice > div {
-            display: inline-block;
-        }
-
-        .select2-selection__choice__remove {
-            position: relative;
-            top: 2px;
-            margin-left: 5px;
-        }
-
-    </style>
 
     <div class="row">
         <div class="col-md-12">
@@ -84,7 +49,7 @@
                             @method('PATCH')
                         @endif
                         <div class="form-group">
-                            <label>عنوان*</label>
+                            <label>عنوان<span class="req">*</span></label>
                             <input type="text" class="form-control col-8 @error('title') is-invalid @enderror"
                                    name="title"
                                    value="{{ old('title') }}">
@@ -100,7 +65,7 @@
                         </div>
 
                         <div class="form-group">
-                            <label>قیمت*</label>
+                            <label>قیمت<span class="req">*</span></label>
                             <input id="price" type="text"
                                    class="form-control col-5 @error('price') is-invalid @enderror" name="price"
                                    value="{{ old('price') }}">
@@ -117,7 +82,7 @@
 
                         <div class="category-select">
                             <div class="form-group">
-                                <label class="ml-4">دسته‌بندی سطح 1*</label>
+                                <label class="ml-4">دسته‌بندی سطح 1<span class="req">*</span></label>
                                 <select class="form-control select-2 col-4" name="category-1"
                                         onchange="loadSubCategory(1);">
                                     <option value="">انتخاب کنید</option>
@@ -162,14 +127,14 @@
                         </div>
 
                         <div class="form-group">
-                            <label>تصویر شاخص*</label>
+                            <label>تصویر شاخص<span class="req">*</span></label>
                             <input type="file" class="form-control @error('image') is-invalid @enderror" name="image"
                                    value="">
                             <x-input-error :messages="$errors->get('image')" class="error"/>
                         </div>
 
                         <div class="form-group">
-                            <label>موجودی*</label>
+                            <label>موجودی<span class="req">*</span></label>
                             <input id="inventory" type="text"
                                    class="form-control col-2 @error('inventory') is-invalid @enderror" name="inventory"
                                    value="{{ old('inventory') }}">

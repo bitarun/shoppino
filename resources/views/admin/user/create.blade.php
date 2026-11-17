@@ -1,10 +1,6 @@
 @component('admin.layouts.content')
 
-    <style>
-        label {
-            font-weight: 400 !important;
-        }
-    </style>
+
 
     <div class="row">
         <div class="col-md-12">

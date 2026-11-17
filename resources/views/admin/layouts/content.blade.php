@@ -17,8 +17,6 @@
     <link rel="stylesheet" href="/adminLTE/daterangepicker/daterangepicker-bs3.css">
     <!-- bootstrap wysihtml5 - text editor -->
     <link rel="stylesheet" href="/adminLTE/bootstrap-wysihtml5/bootstrap3-wysihtml5.min.css">
-    <!-- Google Font: Source Sans Pro -->
-    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700" rel="stylesheet">
     <!-- Theme style -->
     <link rel="stylesheet" href="/adminLTE/css/adminlte.min.css">
     <!-- bootstrap rtl -->
@@ -67,42 +65,18 @@
     <script src="/adminLTE/select2/select2.full.js"></script>
     <link href="/adminLTE/select2/select2.css" rel="stylesheet">
 
-    <style>
+    {{-- Shoppino admin skin: must stay AFTER the AdminLTE / Bootstrap styles above --}}
+    <link rel="stylesheet" href="/css/admin.css">
 
-        #main {
-            width: 100%;
-            background-color: #fff;
-            margin: 10px auto;
-            box-shadow: 0 2px 3px rgba(0, 0, 0, .08);
-            border-radius: 3px;
-            overflow: hidden;
-        }
+    <div class="adm">
+        <div class="adm-wrap">
+            <div class="adm-shell">
+                @include('admin.layouts.sidebar')
 
-        #main::after {
-            content: "";
-            display: block;
-            clear: both;
-        }
-
-        #content {
-            width: 75%;
-            padding: 20px;
-            float: right;
-            border-radius: 3px;
-            margin-right: 3%;
-        }
-
-        #content * {
-            box-sizing: border-box !important;
-        }
-
-    </style>
-
-    <div id="main">
-        @include('admin.layouts.sidebar')
-
-        <div id="content">
-            {{ $slot }}
+                <main class="adm-main">
+                    {{ $slot }}
+                </main>
+            </div>
         </div>
     </div>
 

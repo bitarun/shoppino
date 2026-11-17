@@ -1,74 +1,8 @@
 @component('admin.layouts.content')
 
-    <script src="https://cdn.ckeditor.com/4.16.0/standard/ckeditor.js"></script>
+    <script src="https://cdn.ckeditor.com/4.25.1-lts/standard/ckeditor.js"></script>
 
-    <style>
-        .title {
-            font-family: yekan-exbold;
-            border-bottom: 1px solid #002fa0;
-            color: #002fa0;
-            margin-bottom: 50px;
-        }
 
-        .table tr:first-child {
-            background-color: #ffc107;
-        }
-
-        .table .arrow {
-            background: url('/images/down-arrow.png');
-            width: 16px;
-            height: 16px;
-            display: inline-block;
-            position: relative;
-            top: 4px;
-            transition: transform 0.3s ease-in-out;
-        }
-
-        .table .arrow.active {
-            transform: rotate(180deg);
-        }
-
-        .review {
-            display: none;
-        }
-
-        .review textarea {
-            min-height: 400px;
-        }
-
-        .no-review {
-            text-align: center;
-        }
-
-        .no-review i {
-            background: url('/images/no-review.gif');
-            width: 48px;
-            height: 48px;
-            display: inline-block;
-            transform: scale(1.3);
-        }
-
-        .no-review p {
-            font-family: yekan-exbold;
-            text-align: center;
-            margin-top: 15px;
-            color: #009aac;
-        }
-
-        #new-review p {
-            margin: 90px 0 20px 0;
-            font-family: yekan-exbold;
-            background-color: #3dd9eb;
-            text-align: center;
-            font-size: 14pt;
-            border-radius: 3px;
-            padding: 5px 0;
-        }
-
-        #new-review label {
-            font-weight: 400 !important;
-        }
-    </style>
 
     <p class="title">نقد و بررسی‌های {{ $product->title }}</p>
 

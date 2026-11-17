@@ -1,11 +1,5 @@
 @component('admin.layouts.content')
 
-    <style>
-        tr:first-child td {
-            font-family: yekan-exbold;
-        }
-    </style>
-
     <div class="row">
         <div class="col-12">
             <div class="card">
@@ -15,8 +9,7 @@
                     <div class="card-tools d-flex">
                         @can('create-user')
                             <div class="btn-group-sm ml-2">
-                                <a href="{{ route('admin.user.create') }}" class="btn btn-info btn-sm">ایجاد کاربر
-                                    جدید</a>
+                                <a href="{{ route('admin.user.create') }}" class="btn btn-info btn-sm">+ ایجاد کاربر جدید</a>
                             </div>
                         @endcan
                         <form action="">
@@ -25,7 +18,7 @@
                                        placeholder="جستجو" value="{{ request()->user_search }}">
 
                                 <div class="input-group-append">
-                                    <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                                    <button type="submit" class="btn btn-default"><x-icon name="search" class="h-4 w-4"/></button>
                                 </div>
                             </div>
                         </form>

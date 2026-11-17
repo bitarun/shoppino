@@ -1,122 +1,52 @@
-<style>
+{{-- Admin navigation. Styles live in public/css/admin.css (.adm-side / .adm-nav) --}}
+<aside class="adm-side">
+    @php($adminUser = auth()->user())
+    <div class="adm-side-head">
+        <span class="adm-avatar">{{ $adminUser ? mb_substr($adminUser->first_name ?: 'م', 0, 1) : 'م' }}</span>
+        <div>
+            <b>{{ $adminUser ? trim($adminUser->first_name . ' ' . $adminUser->last_name) : 'مدیر' }}</b>
+            <small>پنل مدیریت شاپینو</small>
+        </div>
+    </div>
 
-    #sidebar {
-        width: 16%;
-        border-left: 1px solid #e8e8e8;
-        float: right;
-    }
-
-    #sidebar ul {
-        padding: 10px;
-        margin: 0;
-        background-color: #343a40;
-    }
-
-    #sidebar li a {
-        display: block;
-        cursor: pointer;
-        padding: 0 30px 10px 20px;
-        font-size: 10.5pt;
-        color: #fff;
-        margin-bottom: 10px;
-    }
-
-    #sidebar ul i {
-        width: 24px;
-        height: 24px;
-        display: inline-block;
-        position: relative;
-        top: 10px;
-        margin-left: 5px;
-    }
-
-    #sidebar ul p {
-        margin: 0;
-        display: inline-block;
-    }
-
-    #sidebar li:last-child {
-        margin: 0;
-        border-bottom: none;
-    }
-
-    #sidebar li.active a {
-        border-radius: 3px;
-        background-color: #c80083;
-    }
-
-</style>
-
-<div id="sidebar">
-
-    <ul>
-        <?php
-        /*        $userLevel = Model::userLevel();
-                if ($userLevel == 1) {
-                    */ ?>
+    <ul class="adm-nav">
         <li class="{{ makeActive('admin.index') }}">
             <a href="{{ route('admin.index') }}">
-                <i style="background: url('/images/dashboard.png')"></i>
-                <p>داشبورد</p>
+                <x-icon name="layout-dashboard"/>
+                <span>داشبورد</span>
             </a>
         </li>
-        <?php /*} */ ?>
 
         @can('show-users')
             <li class="{{ makeActive('admin.user') }}">
                 <a href="{{ route('admin.user.index') }}">
-                    <i style="background: url('/images/users.png')"></i>
-                    <p>اعضا</p>
+                    <x-icon name="user-round"/>
+                    <span>اعضا</span>
                 </a>
             </li>
         @endcan
         @can('show-products')
             <li class="{{ makeActive('admin.product') }}">
                 <a href="{{ route('admin.product.index') }}">
-                    <i style="background: url('/images/products.png')"></i>
-                    <p>محصولات</p>
+                    <x-icon name="package"/>
+                    <span>محصولات</span>
                 </a>
             </li>
         @endcan
+
+        {{-- These sections have no pages yet (their old links pointed to nowhere). --}}
+        <li><span class="adm-soon"><x-icon name="receipt"/><span>سفارشات</span><em>به‌زودی</em></span></li>
+        <li><span class="adm-soon"><x-icon name="message-circle"/><span>نظرات و نقدها</span><em>به‌زودی</em></span></li>
+        <li><span class="adm-soon"><x-icon name="grid-2x2"/><span>دسته‌بندی‌ها</span><em>به‌زودی</em></span></li>
+        <li><span class="adm-soon"><x-icon name="trending-up"/><span>آمار و گزارشات</span><em>به‌زودی</em></span></li>
+        <li><span class="adm-soon"><x-icon name="settings"/><span>تنظیمات سایت</span><em>به‌زودی</em></span></li>
+
+        <li><hr></li>
         <li>
-            <a href="">
-                <i style="background: url('/images/orders.png')"></i>
-                <p>سفارشات</p>
+            <a href="{{ url('/') }}">
+                <x-icon name="store"/>
+                <span>بازگشت به فروشگاه</span>
             </a>
         </li>
-        <li>
-            <a href="">
-                <i style="background: url('/images/comments.png')"></i>
-                <p>نظرات و نقدها</p>
-            </a>
-        </li>
-        <li>
-            <a href="">
-                <i style="background: url('/images/categories.png')"></i>
-                <p>دسته ‌بندی‌ها</p>
-            </a>
-        </li>
-
-            <?php
-            /*        $userLevel = Model::userLevel();
-                    if ($userLevel == 1) {
-                        */ ?>
-
-        <li>
-            <a href="">
-                <i style="background: url('/images/statictis.png')"></i>
-                <p>آمار و گزارشات</p>
-            </a>
-        </li>
-
-        <li>
-            <a href="">
-                <i style="background: url('/images/settings.png')"></i>
-                <p>تنظیمات سایت</p>
-            </a>
-        </li>
-
-            <?php /*} */ ?>
-
     </ul>
-</div>
+</aside>

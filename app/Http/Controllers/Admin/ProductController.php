@@ -310,7 +310,15 @@ class ProductController extends Controller
     public function storeGallery(Request $request, Product $product)
     {
         $this->authorize('gallery-product', $product->user);
-        foreach ($request->file('images') as $key => $image) {
+
+        // Nothing selected -> tell the admin instead of crashing on foreach(null)
+        $images = array_filter((array) $request->file('images'));
+        if (empty($images)) {
+            alert()->error('خطا', 'لطفاً حداقل یک تصویر انتخاب کنید.');
+            return back();
+        }
+
+        foreach ($images as $key => $image) {
 
             $name = randomString(50, $key);
             $path = public_path('images/products/' . $product->id . '/gallery/' . $name . '.jpg');

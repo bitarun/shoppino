@@ -1,32 +1,5 @@
 @component('admin.layouts.content')
 
-    <style>
-        tr:first-child td {
-            font-family: yekan-exbold;
-        }
-
-        .table td, .table th {
-            padding: 20px !important;
-        }
-
-        .table tr:first-child {
-            background-color: #ffc107;
-        }
-
-        .table tr:nth-child(even) {
-            background-color: #f0ecf6;
-        }
-
-        .amazing {
-            margin: 0;
-            font-size: 9pt;
-            color: #ea2e30;
-            font-family: yekan-exbold;
-            position: absolute;
-            right: 5px;
-        }
-    </style>
-
     <div class="row">
         <div class="col-12">
             <div class="card">
@@ -37,8 +10,7 @@
 
                         @can('create-product')
                             <div class="btn-group-sm ml-2">
-                                <a href="{{ route('admin.product.create') }}" class="btn btn-info btn-sm">ایجاد محصول
-                                    جدید</a>
+                                <a href="{{ route('admin.product.create') }}" class="btn btn-info btn-sm">+ ایجاد محصول جدید</a>
                             </div>
                         @endcan
 
@@ -49,7 +21,7 @@
                                        value="{{ request()->product_search }}">
 
                                 <div class="input-group-append">
-                                    <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                                    <button type="submit" class="btn btn-default"><x-icon name="search" class="h-4 w-4"/></button>
                                 </div>
                             </div>
                         </form>
@@ -74,9 +46,9 @@
                         @foreach($products as $product)
                             <tr>
                                 <td>
-                                    <p style="margin: 0;">{{ $product->id }}</p>
+                                    <span>{{ $product->id }}</span>
                                     @if($product->special_time > time())
-                                        <p class="amazing">شگفتـــ‌ انگیـز</p>
+                                        <br><span class="amazing">شگفت‌انگیز</span>
                                     @endif
                                 </td>
                                 <td>{{ $product->title }}
@@ -103,11 +75,11 @@
                                            href="{{ route('admin.product.edit', $product->id) }}">جزئیات</a>
                                     @endcan
                                     @can('gallery-product', $product->user)
-                                        <a class="btn btn-sm btn-danger mr-1"
+                                        <a class="btn btn-sm btn-secondary"
                                            href="{{ route('admin.product.gallery', $product->id) }}">گالری</a>
                                     @endcan
                                     @can('review-product', $product->user)
-                                        <a class="btn btn-sm btn-warning mr-1"
+                                        <a class="btn btn-sm btn-secondary"
                                            href="{{ route('admin.product.review', $product->id) }}">نقد و بررسی</a>
                                     @endcan
                                 </td>

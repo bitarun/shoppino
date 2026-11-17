@@ -6,45 +6,7 @@
     <script src="/cropperjs/cropper.min.js"></script>
     <script src="/cropperjs/jquery-cropper.js"></script>
 
-    <style>
-        .title {
-            font-family: yekan-exbold;
-            border-bottom: 1px solid #002fa0;
-            color: #002fa0;
-            margin-bottom: 50px;
-        }
 
-        label {
-            font-weight: 400 !important;
-        }
-
-        #gallery li {
-            display: inline-block;
-            margin-left: 30px;
-        }
-
-        #gallery .delete-image {
-            width: 20px;
-            height: 20px;
-            display: inline-block;
-            background: url('/images/slices.png') -264px -367px;
-            position: relative;
-            top: 30px;
-            right: 2px;
-            cursor: pointer;
-        }
-
-        #gallery img {
-            max-height: 202px;
-            border: 1px solid #cccccc;
-            display: block;
-        }
-
-        #gallery-form {
-            margin-top: 50px;
-        }
-
-    </style>
 
     <p class="title">گالری تصاویر {{ $product->title }}</p>
 

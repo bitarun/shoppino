@@ -21,7 +21,7 @@
                     $.each(msg[0], function (index, value) {
                         options += '<option value="' + value['id'] + '">' + value['title'] + '</option>';
                     })
-                    var selectTag = '<div class="form-group"><label class="ml-4">دسته‌بندی سطح ' + (level + 1) + '*</label><select class="form-control select-2 col-4" name="category-' + (level + 1) + '" onchange="loadSubCategory(' + (level + 1) + ');"><option value="">انتخاب کنید</option>' + options + '</select></div>';
+                    var selectTag = '<div class="form-group"><label class="ml-4">دسته‌بندی سطح ' + (level + 1) + '<span class="req">*</span></label><select class="form-control select-2 col-4" name="category-' + (level + 1) + '" onchange="loadSubCategory(' + (level + 1) + ');"><option value="">انتخاب کنید</option>' + options + '</select></div>';
 
                     if (level === 1) {
                         categoryTag.find('.form-group:first-child').append(changeBtn);
@@ -170,6 +170,7 @@
     CKEDITOR.replace('introduction', {
 
         language: 'en',
+        versionCheck: false,
         filebrowserUploadUrl: '{{ route("editor-upload", ["_token" => csrf_token()]) }}',
         filebrowserUploadMethod: 'form'
     })
