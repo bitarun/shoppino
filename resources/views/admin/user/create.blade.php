@@ -127,4 +127,12 @@
         });
     </script>
 
+@if(isset($user))
+        @cannot('edit-user', $user)
+            {{-- view-only: the user may see the details but not change them --}}
+            <script>
+                $('input[name=first_name], input[name=last_name], input[name=email], input[name=mobile], input[name=email_verify]').prop('disabled', true);
+            </script>
+        @endcannot
+    @endif
 @endcomponent

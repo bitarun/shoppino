@@ -4,7 +4,6 @@ namespace App\Providers;
 
 // use Illuminate\Support\Facades\Gate;
 use App\Models\Permission;
-use ArgumentCountError;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
 
@@ -34,19 +33,26 @@ class AuthServiceProvider extends ServiceProvider
             }
         });
 
-        foreach (Permission::all() as $permission) {
+        // the permissions table may not exist yet (fresh install / before migrate)
+        try {
+            $names = Permission::query()->pluck('name');
+        } catch (\Throwable $e) {
+            return;
+        }
 
-            if (str_starts_with($permission->name, 'details-') || str_starts_with($permission->name, 'review-') || str_starts_with($permission->name, 'gallery-') || str_starts_with($permission->name, 'edit-')) {
-                Gate::define($permission->name, function ($user, $thisUser) use ($permission) {
-                    return $user->permissions->contains('name', $permission->name) || $user->roles->contains('name', $permission->role->name) || $thisUser->id == $user->id;
+        foreach ($names as $name) {
+            $needsTarget = str_starts_with($name, 'details-') || str_starts_with($name, 'review-') || str_starts_with($name, 'gallery-') || str_starts_with($name, 'edit-');
+
+            if ($needsTarget) {
+                // these also pass when the user acts on his own record
+                Gate::define($name, function ($user, $thisUser) use ($name) {
+                    return in_array($name, $user->permissionNames(), true) || $thisUser->id == $user->id;
                 });
             } else {
-                Gate::define($permission->name, function ($user) use ($permission) {
-                    return $user->permissions->contains('name', $permission->name) || $user->roles->contains('name', $permission->role->name);
+                Gate::define($name, function ($user) use ($name) {
+                    return in_array($name, $user->permissionNames(), true);
                 });
             }
         }
-
-
     }
 }

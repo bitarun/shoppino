@@ -10,7 +10,7 @@ class Permission extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name', 'label', 'role_id',
+        'name', 'label',
     ];
 
     public function users()
@@ -18,8 +18,8 @@ class Permission extends Model
         return $this->belongsToMany(User::class);
     }
 
-    public function role()
+    public function roles()
     {
-        return $this->belongsTo(Role::class);
+        return $this->belongsToMany(Role::class);
     }
 }

@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\IndexController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\CommentController;
+use App\Http\Controllers\Admin\AccessController;
 
 Route::get('/', [IndexController::class, 'index'])->name('index');
 Route::resource('/user', UserController::class)->except('show');
@@ -24,3 +25,16 @@ Route::patch('/product/{product}/remove-special', [ProductController::class, 're
 
 Route::resource('/comment', CommentController::class)->only(['index', 'destroy']);
 Route::patch('/comment/{comment}/approve', [CommentController::class, 'approve'])->name('comment.approve');
+
+// roles & permissions (superusers only, checked in the controller)
+Route::prefix('access')->name('access.')->controller(AccessController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::get('/users/{user}', 'editUser')->name('user.edit');
+    Route::put('/users/{user}', 'updateUser')->name('user.update');
+    Route::get('/roles', 'roles')->name('roles');
+    Route::get('/roles/create', 'createRole')->name('role.create');
+    Route::post('/roles', 'storeRole')->name('role.store');
+    Route::get('/roles/{role}/edit', 'editRole')->name('role.edit');
+    Route::put('/roles/{role}', 'updateRole')->name('role.update');
+    Route::delete('/roles/{role}', 'destroyRole')->name('role.destroy');
+});

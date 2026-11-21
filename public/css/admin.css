@@ -365,3 +365,22 @@
 .modal .cm-pos { background: #e9f8ef; color: #0b7a3b; }
 .modal .cm-neg { background: #fdecee; color: #c0243a; }
 .adm-nav .adm-count { margin-right: auto; font-style: normal; font-size: 11px; font-weight: 700; background: var(--bad); color: #fff; border-radius: 99px; padding: 0 8px; min-width: 22px; text-align: center; }
+
+/* ---------- admin access (roles & permissions) page ---------- */
+.adm .adm-tabs-sub { background: var(--i50); }
+.adm .acc-title { font-weight: 800; margin: 26px 0 10px; color: var(--i900); }
+.adm .acc-title:first-child { margin-top: 0; }
+.adm .acc-group { margin-top: 14px; }
+.adm .acc-group h6 { font-weight: 700; color: var(--b700); margin: 0 0 8px; }
+.adm .acc-grid, .adm .acc-levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.adm .acc-check { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 14px; border: 1px solid var(--i200); border-radius: 12px; background: #fff; cursor: pointer; font-weight: 600; line-height: 1.6; }
+.adm .acc-check:hover { border-color: var(--b300); background: var(--b50); }
+.adm .acc-check input { margin-top: 6px; width: 16px; height: 16px; flex: none; accent-color: var(--b600); }
+.adm .acc-check input:checked + span { color: var(--b800); }
+.adm .acc-check small { display: block; font-weight: 400; color: var(--i500); font-size: 12px; }
+.adm .acc-check em { display: block; font-style: normal; font-size: 11.5px; color: #9a5b00; }
+.adm .acc-danger { border-color: #f7c7cd; }
+.adm .acc-danger:hover { border-color: var(--bad); background: #fdecee; }
+.adm .acc-note { background: #fff4dc; color: #7a4a00; border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; font-size: 13.5px; }
+
+.adm .acc-hint { margin-top: 14px; font-size: 12.5px; color: var(--i500); }

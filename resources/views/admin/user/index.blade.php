@@ -55,6 +55,7 @@
                                     @endif
                                 </td>
                                 <td>
+                                    @if(!$user->is_superuser || auth()->user()->is_superuser)
                                     @can(['edit-user'], $user)
                                         <a class="btn btn-sm btn-warning"
                                            href="{{ route('admin.user.edit', $user->id) }}">جزئیات
@@ -66,6 +67,7 @@
                                         <a class="btn btn-sm btn-warning"
                                            href="{{ route('admin.user.edit', $user->id) }}">جزئیات</a>
                                     @endcan
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach

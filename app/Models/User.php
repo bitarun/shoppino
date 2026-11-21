@@ -141,4 +141,23 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->permissions->contains('name', $permission->name);
     }
+
+    private ?array $permissionNamesCache = null;
+
+    /**
+     * Names of every permission this user has: the ones given directly plus the ones that come with his roles.
+     */
+    public function permissionNames(): array
+    {
+        if ($this->permissionNamesCache === null) {
+            $direct = $this->permissions->pluck('name');
+            $viaRoles = Permission::query()
+                ->whereHas('roles', fn ($q) => $q->whereIn('roles.id', $this->roles->pluck('id')))
+                ->pluck('name');
+
+            $this->permissionNamesCache = \App\Support\PermissionDependencies::expand($direct->merge($viaRoles)->unique()->values()->all());
+        }
+
+        return $this->permissionNamesCache;
+    }
 }

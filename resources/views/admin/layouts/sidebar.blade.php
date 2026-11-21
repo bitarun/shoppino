@@ -48,6 +48,14 @@
                 </a>
             </li>
         @endcan
+        @if($adminUser && $adminUser->is_superuser)
+            <li class="{{ makeActive('admin.access') }}">
+                <a href="{{ route('admin.access.index') }}">
+                    <x-icon name="shield-check"/>
+                    <span>مدیریت دسترسی‌ها</span>
+                </a>
+            </li>
+        @endif
         <li><span class="adm-soon"><x-icon name="grid-2x2"/><span>دسته‌بندی‌ها</span><em>به‌زودی</em></span></li>
         <li><span class="adm-soon"><x-icon name="trending-up"/><span>آمار و گزارشات</span><em>به‌زودی</em></span></li>
         <li><span class="adm-soon"><x-icon name="settings"/><span>تنظیمات سایت</span><em>به‌زودی</em></span></li>

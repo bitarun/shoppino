@@ -33,7 +33,7 @@ class UserController extends Controller
         if ($keyword) {
             $query = $query->where('name', 'LIKE', "%{$keyword}%")->orWhere('email', 'LIKE', "%{$keyword}%");
         }
-        $users = $query->latest()->paginate('15', ['id', 'name', 'email', 'email_verified_at', 'created_at']);
+        $users = $query->latest()->paginate('15', ['id', 'name', 'email', 'email_verified_at', 'created_at', 'is_superuser']);
         return view('admin.user.index', compact('users'));
     }
 
@@ -63,7 +63,11 @@ class UserController extends Controller
      */
     public function edit(User $user)
     {
-        $this->authorize('details-user', $user);
+        // the list also offers this page to people who can delete users (the delete button lives here)
+        if (!auth()->user()->can('delete-user')) {
+            $this->authorize('details-user', $user);
+        }
+        $this->guardSuperuser($user);
         return view('admin.user.create', compact('user'));
     }
 
@@ -72,7 +76,9 @@ class UserController extends Controller
      */
     public function update(Request $request, User $user)
     {
-        $this->authorize('details-user', $user);
+        // changing a user needs "edit-user" (seeing the details is not enough)
+        $this->authorize('edit-user', $user);
+        $this->guardSuperuser($user);
         $data = $this->userValidate($request, $user);
         $user->update($data);
 
@@ -96,6 +102,12 @@ class UserController extends Controller
         return redirect(route('admin.user.index'));
     }
 
+    /** Only a superuser may open or change another superuser (otherwise an "edit-user" admin could take over his account). */
+    private function guardSuperuser(User $user): void
+    {
+        abort_if($user->is_superuser && !auth()->user()->is_superuser, 403);
+    }
+
     /**
      * @param Request $request
      * @return array
@@ -115,6 +127,11 @@ class UserController extends Controller
             'email' => ['required', 'regex:/(.+)@(.+)\.(.+)/i', @Rule::unique('users')->ignore($user->id)],
             'email_verify' => ['nullable', Rule::in([0, 1])],
         ]);
+
+        // only users with the "verify-user" permission can change the email status
+        if (!auth()->user()->can('verify-user')) {
+            unset($data['email_verify']);
+        }
 
         $data['name'] = $data['first_name'] . '-' . $data['last_name'];
         $data['mobile'] = $request->mobile ? persianToEng($data['mobile']) : NULL;
