@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#5a35d6">
     <title>@yield('title') | شاپینو</title>
+    @include('layouts.favicon')
     <link rel="stylesheet" href="/css/shopino.css">
 </head>
 <body class="bg-ink-50">

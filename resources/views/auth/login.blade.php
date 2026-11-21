@@ -22,8 +22,8 @@
         <div>
             <label class="sp-label" for="password">کلمه عبور</label>
             <div class="relative">
-                <input id="password" class="sp-input dir-ltr pe-11 @error('password') sp-invalid @enderror" type="password" name="password" required autocomplete="current-password">
-                <button type="button" class="absolute end-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-ink-400 hover:text-brand-700" onclick="togglePassword(this)" aria-label="نمایش کلمه عبور"><x-icon name="eye" class="h-5 w-5"/></button>
+                <input id="password" class="sp-input dir-ltr @error('password') sp-invalid @enderror" style="padding-right:2.75rem;padding-left:1rem" type="password" name="password" required autocomplete="current-password">
+                <button type="button" style="right:.5rem" class="absolute top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-ink-400 hover:text-brand-700" onclick="togglePassword(this)" aria-label="نمایش کلمه عبور"><x-icon name="eye" class="h-5 w-5"/></button>
             </div>
             <x-input-error :messages="$errors->get('password')" class="sp-error"/>
         </div>

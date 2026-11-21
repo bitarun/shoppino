@@ -7,6 +7,7 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <meta name="theme-color" content="#5a35d6">
     <title>فروشگاه اینترنتی شاپینو</title>
+    @include('layouts.favicon')
 
     <link rel="preload" href="/fonts/vazirmatn/Vazirmatn-var.woff2" as="font" type="font/woff2" crossorigin>
     {{-- Legacy styles: still needed by pages that are not redesigned yet --}}
@@ -69,20 +70,22 @@
                 <a href="{{ route('login') }}" class="grid h-11 w-11 place-items-center rounded-xl bg-ink-50 text-ink-700 sm:hidden" aria-label="ورود"><x-icon name="user" class="h-5 w-5"/></a>
             @else
                 <div class="group relative">
-                    <a href="{{ route('profile') }}" class="inline-flex h-11 items-center gap-2 rounded-xl bg-ink-50 px-3 text-sm font-bold text-ink-700 transition group-hover:bg-brand-50 group-hover:text-brand-700">
-                        <x-icon name="user-round" class="h-5 w-5"/>
-                        <span class="hidden sm:inline">حساب کاربری</span>
-                        <x-icon name="chevron-down" class="hidden h-4 w-4 sm:block"/>
-                    </a>
+                    {{-- The trigger only opens the menu (hover, or focus when clicked / tapped); it doesn't navigate anywhere --}}
+                    <button type="button" id="account-trigger" aria-haspopup="true" onclick="this.focus()" style="max-width:13rem"
+                            class="inline-flex h-11 items-center gap-2 rounded-xl bg-ink-50 px-3 text-sm font-bold text-ink-700 transition group-hover:bg-brand-50 group-hover:text-brand-700">
+                        <x-icon name="user-round" class="h-5 w-5 shrink-0"/>
+                        <span class="hidden truncate sm:inline">{{ \Illuminate\Support\Str::limit(trim(auth()->user()->first_name . ' ' . auth()->user()->last_name) ?: auth()->user()->name, 18) }}</span>
+                        <x-icon name="chevron-down" class="hidden h-4 w-4 shrink-0 sm:block"/>
+                    </button>
                     <div class="invisible absolute end-0 top-full z-50 w-56 pt-2 opacity-0 transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
-                        <div class="rounded-2xl bg-white p-2 shadow-lift ring-1 ring-ink-100">
+                        <div class="rounded-2xl bg-white p-2 shadow-lift ring-1 ring-ink-100" style="box-sizing:border-box">
                             <a href="{{ route('profile') }}" class="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-bold text-ink-700 hover:bg-brand-50 hover:text-brand-700"><x-icon name="user" class="h-5 w-5"/>پروفایل من</a>
                             @if(auth()->user()->is_superuser || auth()->user()->is_staff)
                                 <a href="{{ route('admin.index') }}" class="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-bold text-ink-700 hover:bg-brand-50 hover:text-brand-700"><x-icon name="layout-dashboard" class="h-5 w-5"/>پنل مدیریت</a>
                             @endif
-                            <form id="logout" action="{{ route('logout') }}" method="POST">
+                            <form id="logout" action="{{ route('logout') }}" method="POST" style="margin:0">
                                 @csrf
-                                <button type="submit" class="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-bold text-rose-600 hover:bg-rose-50"><x-icon name="log-out" class="h-5 w-5"/>خروج از حساب کاربری</button>
+                                <button type="submit" style="box-sizing:border-box;width:100%;max-width:100%;border:0;margin:0" class="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-bold text-rose-600 hover:bg-rose-50"><x-icon name="log-out" class="h-5 w-5"/>خروج از حساب کاربری</button>
                             </form>
                         </div>
                     </div>

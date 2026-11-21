@@ -7,6 +7,7 @@
     <meta name="theme-color" content="#5a35d6">
 
     <title>{{ config('app.name', 'شاپینو') }}</title>
+    @include('layouts.favicon')
 
     <link rel="preload" href="/fonts/vazirmatn/Vazirmatn-var.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/shopino.css">
