@@ -19,14 +19,9 @@
     <script src="/js/methods.js"></script>
     <script src="/js/jquery-3.6.4.min.js"></script>
     <script src="https://kit.fontawesome.com/0b80c696f5.js" crossorigin="anonymous"></script>
-    <script src="/inputLan/inputLan.js"></script>
     <script src="/js/toPersianNum/persianumber.min.js"></script>
     <script src="/js/persian.js"></script>
-    <link href="/flipclock/css/flipclock.css" rel="stylesheet">
-    <script src="/flipclock/js/flipclock.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <link href="/ionRangeSlider/css/ion.rangeSlider.min.css" rel="stylesheet">
-    <script src="/ionRangeSlider/js/ion.rangeSlider.min.js"></script>
 </head>
 <body style="background-color: #f5f6fb; margin: 0;" class="fa-num">
 
