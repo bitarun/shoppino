@@ -51,6 +51,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::post('/payment/callback', [PaymentController::class, 'callback']);
     Route::post('/profile/payment/order/{order}', [PaymentController::class, 'profilePayment'])->name('profile.payment.order');
+    Route::post('/profile/order/{order}/cancel', [\App\Http\Controllers\ProfileController::class, 'cancelOrder'])->name('profile.order.cancel');
 });
 
 Route::get('/search/{category:slug}', [SearchController::class, 'categorySearch'])->name('category.search');

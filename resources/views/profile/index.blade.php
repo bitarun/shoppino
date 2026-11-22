@@ -14,7 +14,7 @@
                         ['favorites', 'heart', 'لیست مورد علاقه'],
                         ['reviews', 'award', 'نقدهای من'],
                         ['comments', 'pencil', 'نظرات من'],
-                        ['digibon', 'gift', 'دیجی بن های من'],
+                        ['digibon', 'gift', 'بن‌های من'],
                         ['giftcards', 'wallet', 'کارت های هدیه من'],
                         ['notifications', 'bell', 'اطلاع رسانی ها'],
                     ] as $tab)

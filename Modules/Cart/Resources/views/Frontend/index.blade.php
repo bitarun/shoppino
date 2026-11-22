@@ -40,15 +40,20 @@
                                                 <a href="{{ route('product', $product->id) }}" class="persian line-clamp-2 font-bold leading-7 text-ink-900 hover:text-brand-700">{{ $product->title }}</a>
                                                 <p class="english dir-ltr mt-0.5 truncate text-xs text-ink-400">{{ $product->en_title }}</p>
 
-                                                @if($color)
-                                                    <div class="color mt-2 inline-flex items-center gap-2 rounded-lg bg-ink-50 px-2.5 py-1 text-xs font-bold text-ink-600">
-                                                        <span class="h-4 w-4 rounded-full ring-1 ring-ink-300" style="background-color: #{{ ltrim($color->hex, '#') }}"></span>
-                                                        {{ $color->name }}
+                                                @if($color || !empty($cart['size']))
+                                                    <div class="chips" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;">
+                                                        @if($color)
+                                                            <span class="color" style="display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:9px;font-size:12px;font-weight:700;line-height:1;background:#f3f1ff;color:#5a35d6;">
+                                                                <span style="width:14px;height:14px;border-radius:9999px;box-shadow:0 0 0 1px rgba(0,0,0,.25);background-color: #{{ ltrim($color->hex, '#') }}"></span>
+                                                                {{ $color->name }}
+                                                            </span>
+                                                        @endif
+                                                        @if(!empty($cart['size']))
+                                                            <span class="size" style="display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:9px;font-size:12px;font-weight:700;line-height:1;background:#fef3c7;color:#b45309;">
+                                                                سایز: {{ $cart['size']['name'] }}
+                                                            </span>
+                                                        @endif
                                                     </div>
-                                                @endif
-
-                                                @if(!empty($cart['size']))
-                                                    <div class="size mt-2 inline-flex items-center gap-2 rounded-lg bg-ink-50 px-2.5 py-1 text-xs font-bold text-ink-600">سایز: {{ $cart['size']['name'] }}</div>
                                                 @endif
 
                                                 @if($inventory < 1)
@@ -272,16 +277,18 @@
                     warn = 'فقط ' + faDigits(inventory) + ' عدد از این کالا موجود است؛ لطفاً تعداد را کاهش دهید.';
                 }
 
+                var chipStyle = 'display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:9px;font-size:12px;font-weight:700;line-height:1;';
                 var colorBox = '';
                 if (colorID != 0 && value['color']) {
                     var hex = String(value['color']['hex']).replace('#', '');
-                    colorBox = '<div class="color mt-2 inline-flex items-center gap-2 rounded-lg bg-ink-50 px-2.5 py-1 text-xs font-bold text-ink-600"><span class="h-4 w-4 rounded-full ring-1 ring-ink-300" style="background-color: #' + escapeHtml(hex) + '"></span>' + escapeHtml(value['color']['name']) + '</div>';
+                    colorBox = '<span class="color" style="' + chipStyle + 'background:#f3f1ff;color:#5a35d6;"><span style="width:14px;height:14px;border-radius:9999px;box-shadow:0 0 0 1px rgba(0,0,0,.25);background-color: #' + escapeHtml(hex) + '"></span>' + escapeHtml(value['color']['name']) + '</span>';
                 }
 
                 var sizeBox = '';
                 if ((value['size_id'] || 0) != 0 && value['size'] && value['size']['name']) {
-                    sizeBox = '<div class="size mt-2 inline-flex items-center gap-2 rounded-lg bg-ink-50 px-2.5 py-1 text-xs font-bold text-ink-600">سایز: ' + escapeHtml(value['size']['name']) + '</div>';
+                    sizeBox = '<span class="size" style="' + chipStyle + 'background:#fef3c7;color:#b45309;">سایز: ' + escapeHtml(value['size']['name']) + '</span>';
                 }
+                var chips = (colorBox || sizeBox) ? '<div class="chips" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;">' + colorBox + sizeBox + '</div>' : '';
 
                 var warnBox = warn ? '<p class="mt-2 flex items-start gap-1.5 text-xs font-bold text-rose-600">' + icon('triangle-alert', 'mt-0.5 h-4 w-4') + warn + '</p>' : '';
                 var sizeID = value['size_id'] || 0;
@@ -291,7 +298,7 @@
                     '<li class="cart-row sp-card p-4 sm:p-5"><div class="flex gap-4">' +
                     '<a href="/product/' + id + '" class="image grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-ink-50 sm:h-28 sm:w-28"><img src="/images/products/' + id + '/product-' + id + '_220.jpg" alt="" class="h-full w-full object-contain p-1" onerror="this.style.opacity=0"></a>' +
                     '<div class="description min-w-0 flex-1"><a href="/product/' + id + '" class="persian line-clamp-2 font-bold leading-7 text-ink-900 hover:text-brand-700">' + escapeHtml(product['title']) + '</a>' +
-                    '<p class="english dir-ltr mt-0.5 truncate text-xs text-ink-400">' + escapeHtml(product['en_title']) + '</p>' + colorBox + sizeBox + warnBox + '</div></div>' +
+                    '<p class="english dir-ltr mt-0.5 truncate text-xs text-ink-400">' + escapeHtml(product['en_title']) + '</p>' + chips + warnBox + '</div></div>' +
                     '<div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-ink-100 pt-4">' +
                     '<div class="number inline-flex items-center overflow-hidden rounded-xl ring-1 ring-ink-200">' +
                     '<button type="button" class="add grid h-10 w-10 place-items-center text-brand-600 hover:bg-brand-50" aria-label="افزایش تعداد" onclick="updateNumber(this, ' + args + ')">' + icon('plus', 'h-4 w-4') + '</button>' +

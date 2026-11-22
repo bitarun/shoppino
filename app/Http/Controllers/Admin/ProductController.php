@@ -52,9 +52,18 @@ class ProductController extends Controller
             });
         }
 
+        // آدرس همین صفحه (با شماره‌ی صفحه و جستجو) را نگه می‌داریم تا بعد از ویرایش/گالری/نقد برگردیم
+        session(['admin.product.list' => request()->fullUrl()]);
+
         $products = $query->latest()->paginate(10, ['id', 'title', 'price', 'discount', 'category_id', 'brand_id', 'inventory', 'views', 'special_time', 'user_id', 'created_at']);
 
         return view('admin.product.index', compact('products'));
+    }
+
+    /** The product list page the admin came from (same page number / search), or the first page. */
+    protected function productListUrl(): string
+    {
+        return session('admin.product.list', route('admin.product.index'));
     }
 
     /**
@@ -95,6 +104,11 @@ class ProductController extends Controller
             $this->saveVariants($product, (array) $request->input('variants', []), (array) $request->input('colors', []));
         } else {
             $product->variants()->delete();
+        }
+
+        $specialHours = persianToEng((string) $request->input('special_hours'));
+        if ($specialHours !== '' && is_numeric($specialHours) && $specialHours > 0 && \Illuminate\Support\Facades\Gate::allows('special-product')) {
+            $product->update(['special_time' => (int) ($specialHours * 3600 + time())]);
         }
 
         alert()->success('حله!', 'محصول با موفقیت اضافه شد.');
@@ -140,7 +154,7 @@ class ProductController extends Controller
         }
 
         alert()->success('حله!', 'محصول با موفقیت ویرایش شد.');
-        return redirect(route('admin.product.edit', $product->id));
+        return redirect($this->productListUrl());
     }
 
     /**
@@ -156,7 +170,7 @@ class ProductController extends Controller
         }
 
         alert()->success('حله!', 'محصول با موفقیت حذف شد.');
-        return redirect(route('admin.product.index'));
+        return redirect($this->productListUrl());
     }
 
     /**
@@ -220,6 +234,11 @@ class ProductController extends Controller
     protected function productValidation(Request $request, $id = null)
     {
         $sized = $this->requestHasVariants($request, $id);
+
+        // مدت شگفت‌انگیز (ساعت) هنگام ساخت محصول؛ اختیاری
+        if ($request->filled('special_hours') && (!is_numeric(persianToEng((string) $request->special_hours)) || persianToEng((string) $request->special_hours) <= 0)) {
+            throw ValidationException::withMessages(['special_hours' => 'مدت زمان شگفت‌انگیز باید یک عدد (ساعت) باشد.']);
+        }
 
         $price = str_replace(',', '', $request['price']);
         $inventory = str_replace(',', '', $request['inventory']);
@@ -430,7 +449,7 @@ class ProductController extends Controller
         }
 
         alert()->success('حله', 'تصاویر جدید با موفقیت اضافه شدند.');
-        return back();
+        return redirect($this->productListUrl());
     }
 
     public function deleteImage(Product $product, ProductImage $image)
@@ -490,7 +509,7 @@ class ProductController extends Controller
 
         $product->reviews()->create($data);
         alert()->success('حله', 'نقد جدید با موفقیت اضافه شدند.');
-        return back();
+        return redirect($this->productListUrl());
     }
 
     public function makeSpecial(Request $request, Product $product)

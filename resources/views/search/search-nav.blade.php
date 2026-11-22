@@ -7,8 +7,8 @@
     <div class="flex items-center gap-2">
         <span class="hidden text-sm text-ink-500 sm:inline">مرتب‌سازی بر اساس</span>
         <select class="sp-select" name="filter" onchange="doSearch();" aria-label="مرتب‌سازی">
-            <option value="views">پربازدیدترین</option>
             <option value="id">جدیدترین</option>
+            <option value="views">پربازدیدترین</option>
             <option value="discount">پرتخفیف‌ترین‌ها</option>
             <option value="sold">پرفروش‌ترین</option>
             <option value="price">قیمت</option>

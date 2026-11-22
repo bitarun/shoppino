@@ -51,6 +51,11 @@
                                         @csrf
                                         <button type="submit" class="sp-btn-primary !px-3 !py-1.5 !text-xs"><x-icon name="wallet" class="h-4 w-4"/>پرداخت</button>
                                     </form>
+                                    <form action="{{ route('profile.order.cancel', $order->id) }}" method="post" class="mt-1.5" onclick="event.stopPropagation();"
+                                          onsubmit="return confirm('سفارش لغو شود؟');">
+                                        @csrf
+                                        <button type="submit" class="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-100"><x-icon name="x" class="h-4 w-4"/>لغو سفارش</button>
+                                    </form>
                                 @elseif ($order->status == 'canceled')
                                     <span class="status-unpaid text-ink-400">-</span>
                                 @else

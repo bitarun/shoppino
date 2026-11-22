@@ -2,7 +2,7 @@
 
     <div class="coupon-code flex flex-wrap items-center gap-3 rounded-2xl bg-brand-50 p-4">
         <span class="grid h-10 w-10 place-items-center rounded-xl bg-white text-brand-600"><x-icon name="gift" class="h-5 w-5"/></span>
-        <p class="font-bold text-ink-800">کد دریافت دیجی بن:</p>
+        <p class="font-bold text-ink-800">کد دریافت بن:</p>
         <input class="discount-code sp-input max-w-xs flex-1" name="code" autocomplete="off">
         <button type="button" class="sp-btn-primary" onclick="updateDigibon();">ثبت کد</button>
     </div>
@@ -48,7 +48,7 @@
         var code = $.trim($('.discount-code').val());
 
         if (!code) {
-            Swal.fire({icon: 'warning', title: 'کد وارد نشده', text: 'لطفاً کد دیجی بن را وارد کنید.', confirmButtonText: 'باشه'});
+            Swal.fire({icon: 'warning', title: 'کد وارد نشده', text: 'لطفاً کد بن را وارد کنید.', confirmButtonText: 'باشه'});
             return;
         }
 

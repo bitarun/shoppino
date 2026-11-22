@@ -132,6 +132,7 @@ class PaymentController extends Controller
             if (!$request['profile']) {
 
                 $this->changeProductInventory($order->products);
+                $order->update(['stock_taken' => true]);
 
                 $discount = $order->discount;
                 if ($discount) {
@@ -149,6 +150,7 @@ class PaymentController extends Controller
         if (!$request['profile']) {
 
             $this->changeProductInventory($order->products);
+            $order->update(['stock_taken' => true]);
 
             $discount = $order->discount;
             if ($discount) {
@@ -193,6 +195,7 @@ class PaymentController extends Controller
         }
 
         $this->changeProductInventory($order->products);
+        $order->update(['stock_taken' => true]);
 
         $this->flushCart();
 

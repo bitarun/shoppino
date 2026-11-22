@@ -68,7 +68,15 @@ class /**/SearchController extends Controller
             }
         }
 
-        $allProducts = $dbProducts->orderBy($request->filter, $request['order-by'])->get();
+        // اول کالاهای موجود، ناموجودها آخر لیست؛ پیش‌فرض: جدیدترین
+        $sortColumn = in_array($request->filter, ['views', 'id', 'discount', 'sold', 'price'], true) ? $request->filter : 'id';
+        $sortDirection = $request['order-by'] === 'asc' ? 'asc' : 'desc';
+
+        $allProducts = $dbProducts
+            ->orderByRaw('(inventory > 0) desc')
+            ->orderBy($sortColumn, $sortDirection)
+            ->orderBy('id', 'desc')
+            ->get();
 
         foreach ($allProducts as $product) {
             $product->load(['colors', 'comments' => function ($query) use ($product) {

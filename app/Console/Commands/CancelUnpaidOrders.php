@@ -3,7 +3,6 @@
 namespace App\Console\Commands;
 
 use App\Models\Order;
-use App\Models\Product;
 use Illuminate\Console\Command;
 
 class CancelUnpaidOrders extends Command
@@ -27,29 +26,10 @@ class CancelUnpaidOrders extends Command
      */
     public function handle()
     {
-        $orders = Order::query()->where('status', '=', 'unpaid')->where('pay_gateway', '!=', 'cash')->where('updated_at', '<=', now()->subHour())->get();
+        $orders = Order::query()->staleUnpaid()->get();
 
         foreach ($orders as $order) {
-            $order->status = 'canceled';
-            $order->save();
-
-            $discount = $order->discount;
-            if ($discount) {
-                $discount->used -= 1;
-                $discount->save();
-                $order->discount_id = null;
-                $order->save();
-            }
-
-            // give the stock back to the same color/size it was taken from
-            foreach ($order->products as $item) {
-                $number = (int) $item->pivot->number;
-
-                $product = Product::query()->findOrFail($item->id);
-                $product->adjustStock((int) $item->pivot->color_id, (int) $item->pivot->size_id, $number);
-                $product->update(['sold' => max(0, $product->sold - $number)]);
-            }
-
+            $order->cancelUnpaid();
         }
 
         $this->info(count($orders) . ' unpaid orders canceled.');

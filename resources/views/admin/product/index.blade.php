@@ -10,7 +10,7 @@
 
                         @can('create-product')
                             <div class="btn-group-sm ml-2">
-                                <a href="{{ route('admin.product.create') }}" class="btn btn-info btn-sm">+ ایجاد محصول جدید</a>
+                                <a href="{{ route('admin.product.create') }}" class="btn btn-info btn-sm">+ افزودن محصول جدید</a>
                             </div>
                         @endcan
 

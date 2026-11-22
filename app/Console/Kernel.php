@@ -19,7 +19,7 @@ class Kernel extends ConsoleKernel
             Address::where('deleted_at', '<=', now()->subYear())->forceDelete();
         });
 
-        //$schedule->command('orders:cancel-unpaid')->everyMinute();
+        $schedule->command('orders:cancel-unpaid')->everyFiveMinutes();
     }
 
     /**

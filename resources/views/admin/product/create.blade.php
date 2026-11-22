@@ -158,6 +158,17 @@
 
                         @include('admin.product.variants')
 
+                        @can('special-product')
+                            <div class="form-group special">
+                                <label>شگفت انگیز (اختیاری)</label>
+                                <input type="text" name="special_hours" value="{{ old('special_hours') }}"
+                                       class="form-control col-2 @error('special_hours') is-invalid @enderror"
+                                       placeholder="مدت به ساعت، مثلاً ۴۸">
+                                <small class="text-muted">اگر پر شود، محصول از همین لحظه به‌مدت این ساعت‌ها در بخش شگفت‌انگیزها قرار می‌گیرد. برای عادی بودن محصول خالی بگذارید.</small>
+                                <x-input-error :messages="$errors->get('special_hours')" class="error"/>
+                            </div>
+                        @endcan
+
                         <div class="form-group text-center mt-4">
                             <button type="submit" class="btn btn-md btn-warning col-2">
                                 @if(isset($product))

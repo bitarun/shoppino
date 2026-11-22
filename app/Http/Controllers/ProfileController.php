@@ -19,6 +19,9 @@ class ProfileController extends Controller
      */
     public function index(Request $request)
     {
+        // fallback if the scheduler is not running: cancel this user's unpaid orders older than 1 hour
+        auth()->user()->orders()->staleUnpaid()->get()->each->cancelUnpaid();
+
         $profileClass = new Profile;
         if (!isset($_GET['activeTab'])) {
             $activeTab = 'orders';
@@ -37,6 +40,22 @@ class ProfileController extends Controller
             'comments' => auth()->user()->comments()->orderBy('id', 'desc')->get(),
             'digibons' => auth()->user()->discounts()->where('register', 1)->orderBy('created_at', 'desc')->get(),
         ]);
+    }
+
+    /**
+     * Let the user cancel one of his own unpaid orders.
+     */
+    public function cancelOrder($orderID)
+    {
+        $order = auth()->user()->orders()->findOrFail($orderID);
+
+        if ($order->cancelUnpaid()) {
+            alert()->success('', 'سفارش شما لغو شد.');
+        } else {
+            alert()->error('', 'این سفارش قابل لغو نیست.');
+        }
+
+        return redirect(route('profile') . '?activeTab=orders');
     }
 
     /**
@@ -146,16 +165,16 @@ class ProfileController extends Controller
         $codeStatus = registerCode($request);
 
         if ($codeStatus == 'correct') {
-            alert()->success('', 'دیجی‌بن شما با موفقیت ثبت شد.')->showConfirmButton('حله');
+            alert()->success('', 'بن شما با موفقیت ثبت شد.')->showConfirmButton('حله');
         }
         if ($codeStatus == 'exists') {
-            alert()->info('', 'این دیجی‌بن را قبلا ثبت کرده‌اید.');
+            alert()->info('', 'این بن را قبلا ثبت کرده‌اید.');
         }
         if ($codeStatus == 'not yours') {
-            alert()->warning('', 'این دیجی‌بن متعلق به شما نمی‌باشد!');
+            alert()->warning('', 'این بن متعلق به شما نمی‌باشد!');
         }
         if ($codeStatus == 'incorrect') {
-            alert()->warning('', 'دیجی‌بن وارد شده نامعتبر می‌باشد!');
+            alert()->warning('', 'بن وارد شده نامعتبر می‌باشد!');
         }
     }
 

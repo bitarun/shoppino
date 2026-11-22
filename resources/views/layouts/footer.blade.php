@@ -35,7 +35,7 @@
                 <li><a class="cursor-pointer hover:text-white">ثبت سفارش</a></li>
                 <li><a class="cursor-pointer hover:text-white">رویه‌های ارسال سفارش</a></li>
                 <li><a class="cursor-pointer hover:text-white">شیوه‌های پرداخت</a></li>
-                <li><a class="cursor-pointer hover:text-white">معرفی دیجی بن</a></li>
+                <li><a class="cursor-pointer hover:text-white">معرفی بن شاپینو</a></li>
             </ul>
         </div>
 
