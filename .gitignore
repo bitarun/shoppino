@@ -1,10 +1,7 @@
 /.phpunit.cache
 /node_modules
-/public/build
 /public/hot
 /public/storage
-/public/images/*
-!/public/images/icons.svg
 /storage/*.key
 /vendor
 .env
@@ -19,3 +16,16 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+*.log
+.DS_Store
+Thumbs.db
+
+# Temporary folder used while cleaning up public/ (never commit)
+/_public_trash
+
+# User-uploaded content (products, articles) is not versioned.
+# The .gitkeep files keep the folders so uploads work on a fresh clone.
+/public/images/products/*
+!/public/images/products/.gitkeep
+/public/images/articles/*
+!/public/images/articles/.gitkeep
