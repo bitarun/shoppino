@@ -189,7 +189,11 @@
         }
 
         // دسترسی به مقدار data-hex
-        var colorHex = option.element.getAttribute('data-hex');
+        // هگز در دیتابیس بدون # ذخیره می‌شود (مثلاً FF0000)؛ برای CSS باید # داشته باشد
+        var colorHex = String(option.element.getAttribute('data-hex') || '').trim().replace(/^#/, '');
+        if (/^[0-9a-fA-F]{3,8}$/.test(colorHex)) {
+            colorHex = '#' + colorHex;
+        }
 
         // ایجاد span رنگ
         var colorSpan = '<span class="color-span" style="background-color:' + colorHex + '"></span>';

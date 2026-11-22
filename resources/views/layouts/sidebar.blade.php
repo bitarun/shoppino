@@ -18,7 +18,13 @@
             @foreach($magazine as $item)
                 <a href="{{ route('article', $item->id) }}" class="group block overflow-hidden rounded-2xl ring-1 ring-ink-100 transition hover:-translate-y-1 hover:shadow-lift">
                     <div class="relative aspect-[16/9] overflow-hidden bg-ink-100">
-                        <img src="{{ $item->resize_image }}" alt="{{ $item->title }}" loading="lazy" class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
+                        @if($item->is_video && $item->video_thumb)
+                            {{-- تامنیل = یک فریم از خود ویدیو (بدون poster، مرورگر فریم را نشان می‌دهد) --}}
+                            <video src="{{ $item->video_thumb }}#t=1" preload="metadata" muted playsinline tabindex="-1" aria-label="{{ $item->title }}"
+                                   class="pointer-events-none h-full w-full object-cover transition duration-500 group-hover:scale-105"></video>
+                        @else
+                            <img src="{{ $item->resize_image }}" alt="{{ $item->title }}" loading="lazy" class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
+                        @endif
                         @if($item->is_video)
                             <span class="absolute inset-0 grid place-items-center bg-ink-900/25">
                                 <span class="grid h-12 w-12 place-items-center rounded-full bg-white/90 text-brand-700"><x-icon name="play" class="h-5 w-5"/></span>

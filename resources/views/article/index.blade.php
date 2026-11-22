@@ -43,9 +43,9 @@
 
                     @if($article->is_video)
                         <div class="video mt-6 overflow-hidden rounded-2xl bg-ink-900">
-                            <video id="my-video" class="video-js vjs-big-play-centered !h-auto !w-full" controls preload="auto" style="aspect-ratio: 16/9;"
-                                   poster="{{ $article->image }}">
-                                <source src="{{ $article->video }}" type="video/mp4" size="1080">
+                            <video id="my-video" class="video-js vjs-big-play-centered !h-auto !w-full" controls preload="auto" style="aspect-ratio: 16/9;">
+                                {{-- بدون poster: قبل از پخش، یک فریم از خود ویدیو نشان داده می‌شود --}}
+                                <source src="{{ $article->video }}#t=1" type="video/mp4" size="1080">
                                 @if($article->videos)
                                     @foreach($article->videos as $video)
                                         <source src="{{ $video }}" type="video/mp4"
@@ -60,7 +60,27 @@
                         </div>
                     @endif
 
-                    <article class="mt-6 whitespace-pre-line text-base leading-9 text-ink-800">{{ $article->article }}</article>
+                    @php
+                        // متن مقاله با شکست خط‌های سخت ذخیره شده؛ خط‌ها را به هم می‌چسبانیم
+                        // و فقط بعد از پایان جمله (یا خط خالی) پاراگراف جدید می‌سازیم.
+                        $paragraphs = [];
+                        $buffer = '';
+                        foreach (preg_split('/\R/u', trim((string) $article->article)) as $line) {
+                            $line = trim($line);
+                            if ($line === '') {
+                                if ($buffer !== '') { $paragraphs[] = $buffer; $buffer = ''; }
+                                continue;
+                            }
+                            $buffer = $buffer === '' ? $line : $buffer . ' ' . $line;
+                            if (preg_match('/[.!?؟…:]$/u', $line)) { $paragraphs[] = $buffer; $buffer = ''; }
+                        }
+                        if ($buffer !== '') { $paragraphs[] = $buffer; }
+                    @endphp
+                    <article class="mt-6 space-y-4 text-base leading-9 text-ink-800">
+                        @foreach($paragraphs as $paragraph)
+                            <p>{{ $paragraph }}</p>
+                        @endforeach
+                    </article>
 
                 </div>
             </div>
