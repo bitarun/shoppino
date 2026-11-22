@@ -43,9 +43,9 @@
 
                     @if($article->is_video)
                         <div class="video mt-6 overflow-hidden rounded-2xl bg-ink-900">
-                            <video id="my-video" class="video-js vjs-big-play-centered !h-auto !w-full" controls preload="auto" style="aspect-ratio: 16/9;">
-                                {{-- بدون poster: قبل از پخش، یک فریم از خود ویدیو نشان داده می‌شود --}}
-                                <source src="{{ $article->video }}#t=1" type="video/mp4" size="1080">
+                            <video id="my-video" class="video-js vjs-big-play-centered !h-auto !w-full" controls preload="auto" style="aspect-ratio: 16/9;"
+                                   poster="{{ $article->image }}">
+                                <source src="{{ $article->video }}" type="video/mp4" size="1080">
                                 @if($article->videos)
                                     @foreach($article->videos as $video)
                                         <source src="{{ $video }}" type="video/mp4"

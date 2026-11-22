@@ -8,8 +8,11 @@
     <div class="relative aspect-[820/300] bg-ink-100">
         @foreach($sliders as $slider)
             <a href="{{ $slider->link }}" data-slide
-               class="absolute inset-0 transition-opacity duration-700 {{ $loop->first ? 'opacity-100' : 'pointer-events-none opacity-0' }}">
-                <img src="{{ $slider->image }}" alt="{{ $slider->navigator }}" class="h-full w-full object-cover" {{ $loop->first ? '' : 'loading=lazy' }}>
+               class="absolute inset-0 overflow-hidden transition-opacity duration-700 {{ $loop->first ? 'opacity-100' : 'pointer-events-none opacity-0' }}">
+                {{-- پس‌زمینه‌ی محو از همان عکس، تا عکس‌هایی با نسبت متفاوت بدون برش و بدون نوار خالی دیده شوند --}}
+                <img src="{{ $slider->image }}" alt="" aria-hidden="true" loading="lazy"
+                     style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(22px) brightness(.92);transform:scale(1.15);">
+                <img src="{{ $slider->image }}" alt="{{ $slider->navigator }}" class="relative h-full w-full" style="object-fit:contain;" {{ $loop->first ? '' : 'loading=lazy' }}>
             </a>
         @endforeach
 

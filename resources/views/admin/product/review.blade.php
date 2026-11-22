@@ -26,7 +26,7 @@
                                onclick="deleteAlert({{ $product->id }}, {{ $review->id }});">حذف</a>
                         </td>
                     </tr>
-                    <tr class="review">
+                    <tr class="review" style="display: none;">
                         <td colspan="2">
                             <div class="form-group">
                                 <input class="form-control" type="text" name="title" value="{{ $review->title }}">
@@ -143,7 +143,7 @@
                     } else {
                         var reviews = '';
                         $.each(msg, function (index, review) {
-                            reviews += '<tr class="review-title"><td>' + review['title'] + '</td><td class="d-flex"><a class="btn btn-sm btn-warning" onclick="showReview(this);">متن کامل و ویرایش</a><a class="btn btn-sm btn-danger mr-1" onclick="deleteReview(' + productID + ', ' + review['id'] + ');">حذف</a></td></tr><tr class="review"><td colspan="2"><div class="form-group"><textarea id="review" name="review" class="form-control">' + review['review'] + '</textarea></div><div class="form-group"><button type="button" class="btn btn-danger btn-sm" onclick="editReview(' + review['id'] + ', this);">ویرایش</button></div></td></tr>';
+                            reviews += '<tr class="review-title"><td class="tt">' + review['title'] + '</td><td class="d-flex"><a class="btn btn-sm btn-warning" onclick="showReview(this);">متن کامل و ویرایش<i class="arrow"></i></a><a class="btn btn-sm btn-danger mr-1 delete-review" onclick="deleteAlert(' + productID + ', ' + review['id'] + ');">حذف</a></td></tr><tr class="review" style="display: none;"><td colspan="2"><div class="form-group"><input class="form-control" type="text" name="title" value="' + $('<div>').text(review['title']).html().replace(/"/g, '&quot;') + '"></div><div class="form-group"><textarea name="review" class="form-control">' + $('<div>').text(review['review']).html() + '</textarea></div><div class="form-group"><button type="button" class="btn btn-danger btn-sm" onclick="editReview(' + review['id'] + ', this);">ویرایش</button></div></td></tr>';
                         })
 
                         var tableTag = '<table class="table table-hover"><tbody><tr><td>عنوان نقد و بررسی</td><td>اقدامات</td></tr>' + reviews + '</tbody></table>';

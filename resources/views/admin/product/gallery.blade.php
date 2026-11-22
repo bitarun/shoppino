@@ -23,11 +23,12 @@
 
     <form action="" method="post" enctype="multipart/form-data" id="gallery-form">
         @csrf
-        <div id="imagesSection"></div>
-
         <div class="form-group">
-            <a onclick="openImageField();" class="btn btn-sm btn-warning">افزودن تصاویر بیشتر</a>
+            <a onclick="openImageField();" class="btn btn-sm btn-warning">افزودن تصویر</a>
+            <a onclick="openImageField(5);" class="btn btn-sm btn-outline-warning mr-1">افزودن ۵ تصویر</a>
         </div>
+
+        <div id="imagesSection"></div>
         <div class="form-group text-center">
             <button type="submit" class="btn btn-md btn-primary">ثبت تصاویر</button>
         </div>
@@ -35,9 +36,18 @@
 
     <script>
 
-        function openImageField() {
+        var imageFieldIndex = 0;
+
+        function openImageField(count) {
+            count = count || 1;
+            for (var i = 0; i < count; i++) {
+                appendImageField();
+            }
+        }
+
+        function appendImageField() {
             var imageSection = $('#imagesSection');
-            var childrenNum = imageSection.children().length;
+            var childrenNum = imageFieldIndex++;
             var imageField = '<div class="image-field"><div class="form-group d-flex"><label for="image_label" class="ml-2 mt-3 control-label">تصویر</label><div class="input-group"><input type="text" class="form-control image_label" aria-label="Image" aria-describedby="button-image" dir="ltr"><div class="input-group-append"><button class="btn btn-outline-secondary button-image" type="button" onclick="fileInputClick(this);">انتخاب</button></div></div><input type="file" name="images[' + childrenNum + ']" id="file-input" style="display:none" onchange="setValue(this);"><button class="btn btn-sm btn-warning mr-2" onclick="deleteImageField(this);">حذف</button></div></div>';
 
             imageSection.append(imageField);

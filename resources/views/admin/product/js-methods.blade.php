@@ -149,10 +149,17 @@
 
                     var brandOptions = '';
                     console.log(msg[2]);
+                    var newBrandId = 0;
                     $.each(msg[2], function (index, brand) {
                         brandOptions += '<option value="' + brand['id'] + '">' + brand['name'] + '</option>';
+                        if (brand['id'] > newBrandId) {
+                            newBrandId = brand['id'];
+                        }
                     });
-                    $('.brand-select').find('select').html('<option value="0">no brand</option>' + brandOptions);
+                    // برند تازه‌ساخته‌شده بالاترین id را دارد؛ همان را انتخاب می‌کنیم
+                    $('.brand-select').find('select').html('<option value="0">no brand</option>' + brandOptions)
+                        .val(newBrandId).trigger('change');
+                    $('#create-brand').find('input[name=name], input[name=en_name]').val('');
                 }
             }
         });
@@ -267,6 +274,17 @@
         pickr.hide();
     });
 
+    // پاک‌کردن فرم رنگ جدید (نام، هگز و انتخاب‌گر) بعد از هر بسته‌شدن مودال
+    function resetColorModal() {
+        var modal = $('#create-color');
+        modal.find('input[name=name]').val('');
+        modal.find('input[name=hex]').val('');
+        modal.find('.color-name, .register').hide();
+        try { pickr.setColor(null); } catch (e) {}
+    }
+
+    $('#create-color').on('hidden.bs.modal', resetColorModal);
+
     function createColor() {
         $.ajax({
             type: 'POST',
@@ -301,7 +319,12 @@
                     })
 
                     var colorOptions = '<option value="' + msg[1]['id'] + '" data-hex="' + msg[1]['hex'] + '">' + msg[1]['name'] + '</option>';
-                    $('#color-select').find('select').append(colorOptions);
+                    var colorSelect = $('#color-select').find('select');
+                    colorSelect.append(colorOptions);
+                    // رنگ تازه‌ساخته‌شده را به رنگ‌های انتخاب‌شده اضافه می‌کنیم
+                    var selectedColors = colorSelect.val() || [];
+                    selectedColors.push(String(msg[1]['id']));
+                    colorSelect.val(selectedColors).trigger('change');
                 }
             }
         });
