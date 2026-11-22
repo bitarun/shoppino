@@ -10,12 +10,15 @@ use App\Models\Color;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductReview;
+use App\Models\ProductVariant;
+use App\Models\Size;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Intervention\Image\Facades\Image;
 use Meilisearch\Exceptions\CommunicationException;
 
@@ -88,6 +91,12 @@ class ProductController extends Controller
             $product->colors()->attach($request->colors);
         }
 
+        if ($this->requestHasVariants($request, $product->id)) {
+            $this->saveVariants($product, (array) $request->input('variants', []), (array) $request->input('colors', []));
+        } else {
+            $product->variants()->delete();
+        }
+
         alert()->success('حله!', 'محصول با موفقیت اضافه شد.');
         return redirect(route('admin.product.index'));
     }
@@ -122,8 +131,12 @@ class ProductController extends Controller
         DB::table('attribute_product')->where('product_id', $product->id)->delete();
         $this->insertAttributes($request, $product->id);
 
-        if ($request->colors != null) {
-            $product->colors()->sync($request->colors);
+        $product->colors()->sync($request->colors ?? []);
+
+        if ($this->requestHasVariants($request, $product->id)) {
+            $this->saveVariants($product, (array) $request->input('variants', []), (array) $request->input('colors', []));
+        } else {
+            $product->variants()->delete();
         }
 
         alert()->success('حله!', 'محصول با موفقیت ویرایش شد.');
@@ -146,8 +159,68 @@ class ProductController extends Controller
         return redirect(route('admin.product.index'));
     }
 
+    /**
+     * Does the product (being created or edited) belong to a sized category (see config/shop.php)?
+     */
+    protected function requestUsesVariants(Request $request, $id = null): bool
+    {
+        $category = $id ? Product::query()->find($id)?->category : Category::query()->find($request->category_id);
+
+        return (bool) $category?->usesVariants();
+    }
+
+    /**
+     * True only when the admin filled at least one per-color (or color/size for sized categories) inventory.
+     * Otherwise the product keeps the plain single inventory (old products keep working as before).
+     */
+    protected function requestHasVariants(Request $request, $id = null): bool
+    {
+        return collect((array) $request->input('variants', []))
+            ->flatten()
+            ->contains(fn ($value) => is_numeric(str_replace(',', '', (string) $value)));
+    }
+
+    /**
+     * Save the inventory of every color/size combination: variants[colorID][sizeID] = inventory
+     * (colorID 0 = product without color). The product inventory becomes the sum of the variants.
+     */
+    protected function saveVariants(Product $product, array $variants, array $colorIds): void
+    {
+        $allowedColors = array_map('intval', $colorIds);
+        $keep = [];
+
+        foreach ($variants as $colorId => $sizes) {
+            $colorId = (int) $colorId;
+            if ($colorId !== 0 && !in_array($colorId, $allowedColors, true)) {
+                continue;
+            }
+
+            foreach ((array) $sizes as $sizeId => $inventory) {
+                $inventory = str_replace(',', '', (string) $inventory);
+                if (!is_numeric($inventory)) {
+                    continue;
+                }
+
+                $variant = ProductVariant::query()->updateOrCreate(
+                    [
+                        'product_id' => $product->id,
+                        'color_id' => $colorId ?: null,
+                        'size_id' => (int) $sizeId ?: null,
+                    ],
+                    ['inventory' => max(0, (int) $inventory)]
+                );
+                $keep[] = $variant->id;
+            }
+        }
+
+        $product->variants()->whereNotIn('id', $keep)->delete();
+        $product->update(['inventory' => (int) $product->variants()->sum('inventory')]);
+    }
+
     protected function productValidation(Request $request, $id = null)
     {
+        $sized = $this->requestHasVariants($request, $id);
+
         $price = str_replace(',', '', $request['price']);
         $inventory = str_replace(',', '', $request['inventory']);
         $weight = str_replace(',', '', $request['weight']);
@@ -172,7 +245,7 @@ class ProductController extends Controller
             }],
             'introduction' => ['nullable'],
             'image' => [Rule::requiredIf($id == null), 'nullable', 'image', 'max:10240'],
-            'inventory' => ['required', function ($attribute, $value, $fail) use ($inventory) {
+            'inventory' => [$sized ? 'nullable' : 'required', function ($attribute, $value, $fail) use ($inventory) {
                 if (!is_numeric($inventory)) {
                     $fail('موجودی باید مقداری عددی باشد.');
                 }
@@ -181,7 +254,8 @@ class ProductController extends Controller
 
         $data['price'] = $price;
         $data['weight'] = $weight;
-        $data['inventory'] = $inventory;
+        // for sized products the inventory is the sum of the variants (set after they are saved)
+        $data['inventory'] = $sized ? 0 : $inventory;
         if ($request['discount'] == '') {
             $data['discount'] = 0;
         }
@@ -250,7 +324,7 @@ class ProductController extends Controller
         $categories = $category->children;
         $brands = $category->brands;
         $attributes = $category->attributes()->with('values')->get();
-        return [$categories, $brands, $attributes];
+        return [$categories, $brands, $attributes, $category->usesVariants()];
     }
 
     public function createBrand(Request $request)
@@ -299,6 +373,28 @@ class ProductController extends Controller
 
             return ['success', $color];
         }
+    }
+
+    public function createSize(Request $request)
+    {
+        $validator = Validator::make($request->toArray(), [
+            'name' => ['required', 'max:20', 'unique:sizes,name'],
+        ], [
+            'name.required' => 'نام سایز را وارد کنید.',
+            'name.max' => 'نام سایز حداکثر ۲۰ کاراکتر باشد.',
+            'name.unique' => 'این سایز قبلاً ثبت شده است.',
+        ]);
+
+        if ($validator->fails()) {
+            return ['error', $validator->errors()->getMessages()];
+        }
+
+        $size = Size::query()->create([
+            'name' => trim($validator->getData()['name']),
+            'sort_order' => (int) Size::query()->max('sort_order') + 1,
+        ]);
+
+        return ['success', $size];
     }
 
     public function gallery(Product $product)

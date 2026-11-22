@@ -13,6 +13,7 @@ Route::resource('/product', ProductController::class)->except('show');
 Route::post('/product/sub-category/{category}', [ProductController::class, 'loadSubCategory']);
 Route::post('/brand/create', [ProductController::class, 'createBrand'])->name('create.brand');
 Route::post('/color/create', [ProductController::class, 'createColor'])->name('create.color');
+Route::post('/size/create', [ProductController::class, 'createSize'])->name('create.size');
 Route::get('/product/{product}/gallery', [ProductController::class, 'gallery'])->name('product.gallery');
 Route::post('/product/{product}/gallery', [ProductController::class, 'storeGallery']);
 Route::delete('/product/{product}/productImage/{image}', [ProductController::class, 'deleteImage']);

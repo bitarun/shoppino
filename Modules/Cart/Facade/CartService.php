@@ -5,6 +5,7 @@ namespace Modules\Cart\Facade;
 
 use App\Models\Color;
 use App\Models\Product;
+use App\Models\Size;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cookie;
 
@@ -24,6 +25,9 @@ class CartService
      */
     public function put(array $values): static
     {
+        // never store the computed info (product / color / size) in the cookie
+        unset($values['product'], $values['color'], $values['size']);
+
         $this->cart = collect($this->cart)->put($values['id'], $values);
         Cookie::queue('cart', $this->cart->toJson(), 7 * 24 * 60);
 
@@ -32,16 +36,26 @@ class CartService
         return $this;
     }
 
+    protected function find(int $productID, int $colorID, int $sizeID = 0)
+    {
+        return collect($this->cart)->first(function ($item) use ($productID, $colorID, $sizeID) {
+            return (int) $item['product_id'] === $productID
+                && (int) $item['color_id'] === $colorID
+                && (int) ($item['size_id'] ?? 0) === $sizeID;
+        });
+    }
+
     /**
      * @param int $productID
      * @param int $colorID
      * @param mixed $number
+     * @param int $sizeID
      * @return $this
      */
-    public function update(int $productID, int $colorID, mixed $number): static
+    public function update(int $productID, int $colorID, mixed $number, int $sizeID = 0): static
     {
         // work on the stored item only (get() adds product/color info that must not be saved in the cookie)
-        $product = collect(collect($this->cart)->where('product_id', $productID)->where('color_id', $colorID)->first());
+        $product = collect($this->find($productID, $colorID, $sizeID));
 
         if (is_numeric($number)) {
             $product = $product->merge(['number' => $product['number'] + 1]);
@@ -56,24 +70,29 @@ class CartService
     }
 
     /**
-     * @param int $productID
-     * @param int $colorID
      * @return bool
      */
-    public function has(int $productID, int $colorID): bool
+    public function has(int $productID, int $colorID, int $sizeID = 0): bool
     {
-        return !is_null(collect($this->cart)->where('product_id', $productID)->where('color_id', $colorID)->first());
+        return !is_null($this->find($productID, $colorID, $sizeID));
     }
 
     /**
-     * @param $id
      * @return array
      */
-    public function get(int $productID, int $colorID): array
+    public function get(int $productID, int $colorID, int $sizeID = 0): array
     {
-        $item = collect($this->cart)->where('product_id', $productID)->where('color_id', $colorID)->first();
-        $item['product'] = $this->productInfo($item['product_id']);
+        $item = $this->find($productID, $colorID, $sizeID);
+
+        return $this->withInfo($item);
+    }
+
+    protected function withInfo(array $item): array
+    {
+        $item['size_id'] = (int) ($item['size_id'] ?? 0);
+        $item['product'] = $this->productInfo($item['product_id'], (int) $item['color_id'], $item['size_id']);
         $item['color'] = $this->colorInfo($item['color_id']);
+        $item['size'] = $this->sizeInfo($item['size_id']);
 
         return $item;
     }
@@ -84,13 +103,11 @@ class CartService
     public function all(): Collection
     {
         $this->cart = collect($this->cart)->map(function ($item) {
-            $product = $this->productInfo($item['product_id']);
-            if ($product === null) {
+            $info = $this->productInfo($item['product_id'], (int) $item['color_id'], (int) ($item['size_id'] ?? 0));
+            if ($info === null) {
                 return null; // product was deleted after being added to the cart
             }
-            $item['product'] = $product;
-            $item['color'] = $this->colorInfo($item['color_id']);
-            return $item;
+            return $this->withInfo($item);
         })->filter();
         return $this->cart;
     }
@@ -146,13 +163,13 @@ class CartService
      * @param int $id
      * @return array
      */
-    protected function productInfo(int $id): ?array
+    protected function productInfo(int $id, int $colorID = 0, int $sizeID = 0): ?array
     {
         $product = Product::query()->firstWhere('id', $id);
         if (!$product) {
             return null;
         }
-        return ['price' => $product->price, 'discount' => $product->discount, 'final_price' => $product->final_price, 'discount_amount' => $product->discount_amount, 'title' => $product->title, 'en_title' => $product->en_title, 'image' => $product->image, 'inventory' => $product->inventory];
+        return ['price' => $product->price, 'discount' => $product->discount, 'final_price' => $product->final_price, 'discount_amount' => $product->discount_amount, 'title' => $product->title, 'en_title' => $product->en_title, 'image' => $product->image, 'inventory' => $product->stockFor($colorID, $sizeID)];
     }
 
     /**
@@ -168,6 +185,15 @@ class CartService
             return [];
         }
     }
+
+    /**
+     * @param int $id
+     * @return array
+     */
+    protected function sizeInfo(int $id): array
+    {
+        $size = $id ? Size::query()->find($id) : null;
+
+        return $size ? ['name' => $size->name] : [];
+    }
 }
-
-

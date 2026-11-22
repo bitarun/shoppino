@@ -156,6 +156,8 @@
                             </div>
                         </div>
 
+                        @include('admin.product.variants')
+
                         <div class="form-group text-center mt-4">
                             <button type="submit" class="btn btn-md btn-warning col-2">
                                 @if(isset($product))
@@ -174,6 +176,8 @@
 
     @include('admin.product.brand-modal')
     @include('admin.product.color-modal')
+    @include('admin.product.size-modal')
     @include('admin.product.js-methods')
+    @include('admin.product.variants-js')
 
 @endcomponent

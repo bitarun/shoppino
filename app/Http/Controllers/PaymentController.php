@@ -35,7 +35,7 @@ class PaymentController extends Controller
 
         // Re-check the inventory right before creating the order.
         foreach ($cart as $item) {
-            $inventory = (int) Product::query()->whereKey($item['product_id'])->value('inventory');
+            $inventory = (int) Product::query()->find($item['product_id'])?->stockFor((int) $item['color_id'], (int) $item['size_id']);
             if ($inventory < $item['number']) {
                 alert()->error('موجودی کافی نیست', 'موجودی «' . $item['product']['title'] . '» تغییر کرده است. لطفاً سبد خرید خود را بررسی کنید.');
                 return redirect('/cart');
@@ -57,13 +57,16 @@ class PaymentController extends Controller
                 'call' => $call,
             ]);
 
-            $orderItems = $cart->mapWithKeys(function ($item) {
-                return [
-                    $item['product_id'] => ['number' => $item['number'], 'price' => $item['product']['price'], 'discount' => $item['product']['discount']],
-                ];
-            });
-
-            $order->products()->attach($orderItems);
+            // one row per product + color + size (the same product may appear several times)
+            foreach ($cart as $item) {
+                $order->products()->attach($item['product_id'], [
+                    'number' => $item['number'],
+                    'price' => $item['product']['price'],
+                    'discount' => $item['product']['discount'],
+                    'color_id' => $item['color_id'] ?: null,
+                    'size_id' => $item['size_id'] ?: null,
+                ]);
+            }
 
             if ($gateway == 'saman') {
                 return $this->samanPayment($order);
@@ -199,14 +202,12 @@ class PaymentController extends Controller
 
     protected function changeProductInventory($products)
     {
-        foreach ($products as $product) {
-            $productID = $product->id;
-            $number = $product->pivot->number;
+        foreach ($products as $item) {
+            $number = (int) $item->pivot->number;
 
-            $product = Product::query()->findOrFail($productID);
-            $product->inventory = max(0, $product->inventory - $number);
-            $product->sold += $number;
-            $product->save();
+            $product = Product::query()->findOrFail($item->id);
+            $product->adjustStock((int) $item->pivot->color_id, (int) $item->pivot->size_id, -$number);
+            $product->increment('sold', $number);
         }
     }
 

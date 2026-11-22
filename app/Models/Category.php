@@ -44,6 +44,23 @@ class Category extends Model
         return $children;
     }
 
+    /**
+     * Do products of this category use color/size variants? (see config/shop.php)
+     */
+    public function usesVariants(): bool
+    {
+        $words = (array) config('shop.sized_categories', []);
+
+        return $this->allParents()->pluck('title')->contains(function ($title) use ($words) {
+            foreach ($words as $word) {
+                if ($word !== '' && str_contains((string) $title, $word)) {
+                    return true;
+                }
+            }
+            return false;
+        });
+    }
+
     public function allParents()
     {
         $parents = [$this];

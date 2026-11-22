@@ -207,6 +207,8 @@
                             </div>
                         </div>
 
+                        @include('admin.product.variants')
+
                         @can('special-product')
                             <div class="form-group special">
                                 <label>شگفت انگیز</label>
@@ -246,8 +248,10 @@
 
     @include('admin.product.brand-modal')
     @include('admin.product.color-modal')
+    @include('admin.product.size-modal')
     @include('admin.product.special-modal')
     @include('admin.product.js-methods')
+    @include('admin.product.variants-js')
 
     <script>
         $(document).on('click', '.delete-product', function () {

@@ -22,15 +22,16 @@ class CartController extends Controller
     /**
      * Update the number of a cart item (validated against the inventory).
      */
-    public function update($productID, $colorID, $number)
+    public function update(Request $request, $productID, $colorID, $number)
     {
         $number = (int) $number;
+        $sizeID = (int) $request->input('size_id', 0);
 
-        if (!Cart::has((int) $productID, (int) $colorID)) {
+        if (!Cart::has((int) $productID, (int) $colorID, $sizeID)) {
             return response()->json(['message' => 'این کالا در سبد خرید شما وجود ندارد.'], 404);
         }
 
-        $item = Cart::get((int) $productID, (int) $colorID);
+        $item = Cart::get((int) $productID, (int) $colorID, $sizeID);
         $inventory = (int) $item['product']['inventory'];
 
         if ($inventory < 1) {
@@ -52,7 +53,7 @@ class CartController extends Controller
             ], 422);
         }
 
-        Cart::update((int) $productID, (int) $colorID, ['number' => $number]);
+        Cart::update((int) $productID, (int) $colorID, ['number' => $number], $sizeID);
 
         return json_encode($this->getProducts());
     }
@@ -87,6 +88,7 @@ class CartController extends Controller
         }
 
         $colorID = (int) $request->color_id;
+        $sizeID = (int) $request->size_id;
 
         if ($product->colors()->exists()) {
             if (!$colorID) {
@@ -99,22 +101,40 @@ class CartController extends Controller
             $colorID = 0;
         }
 
-        $inCart = Cart::has($product->id, $colorID) ? (int) Cart::get($product->id, $colorID)['number'] : 0;
+        if ($product->variants()->whereNotNull('size_id')->exists()) {
+            if (!$sizeID) {
+                return response()->json(['message' => 'لطفاً سایز کالا را انتخاب کنید.', 'code' => 'size_required'], 422);
+            }
+        } else {
+            $sizeID = 0;
+        }
 
-        if ($inCart + 1 > $product->inventory) {
+        $stock = $product->stockFor($colorID, $sizeID);
+
+        if ($stock < 1) {
             return response()->json([
-                'message' => 'شما تمام موجودی این کالا (' . engToPersian($product->inventory) . ' عدد) را در سبد خرید دارید.',
+                'message' => 'متأسفانه موجودی این رنگ/سایز تمام شده است.',
+                'code' => 'out_of_stock',
+            ], 422);
+        }
+
+        $inCart = Cart::has($product->id, $colorID, $sizeID) ? (int) Cart::get($product->id, $colorID, $sizeID)['number'] : 0;
+
+        if ($inCart + 1 > $stock) {
+            return response()->json([
+                'message' => 'شما تمام موجودی این کالا (' . engToPersian($stock) . ' عدد) را در سبد خرید دارید.',
                 'code' => 'max_inventory',
             ], 422);
         }
 
         if ($inCart) {
-            Cart::update($product->id, $colorID, 1);
+            Cart::update($product->id, $colorID, 1, $sizeID);
         } else {
             Cart::put([
                 'id' => uniqid('', true),
                 'product_id' => $product->id,
                 'color_id' => $colorID,
+                'size_id' => $sizeID,
                 'number' => 1,
             ]);
         }

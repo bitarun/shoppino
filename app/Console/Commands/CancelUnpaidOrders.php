@@ -41,17 +41,13 @@ class CancelUnpaidOrders extends Command
                 $order->save();
             }
 
-            $products = $order->products;
-            foreach ($products as $product) {
-                $number = $product->pivot->number;
-                $inventory = $product->inventory += $number;
-                $sold = $product->sold -= $number;
+            // give the stock back to the same color/size it was taken from
+            foreach ($order->products as $item) {
+                $number = (int) $item->pivot->number;
 
-                $product = Product::query()->findOrFail($product->id);
-                $product->update([
-                    'inventory' => $inventory,
-                    'sold' => $sold,
-                ]);
+                $product = Product::query()->findOrFail($item->id);
+                $product->adjustStock((int) $item->pivot->color_id, (int) $item->pivot->size_id, $number);
+                $product->update(['sold' => max(0, $product->sold - $number)]);
             }
 
         }

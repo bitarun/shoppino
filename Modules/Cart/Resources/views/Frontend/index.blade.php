@@ -24,7 +24,8 @@
                                         $product = \App\Models\Product::query()->where('id', $cart['product_id'])->first();
                                         $color = \App\Models\Color::query()->where('id', $cart['color_id'])->first();
                                         $discountPrice = $product->final_price;
-                                        $inventory = $product->inventory;
+                                        $inventory = $cart['product']['inventory']; // موجودی همان رنگ/سایز
+                                        $sizeID = (int) ($cart['size_id'] ?? 0);
                                     @endphp
 
                                     <li class="cart-row sp-card p-4 sm:p-5">
@@ -46,6 +47,10 @@
                                                     </div>
                                                 @endif
 
+                                                @if(!empty($cart['size']))
+                                                    <div class="size mt-2 inline-flex items-center gap-2 rounded-lg bg-ink-50 px-2.5 py-1 text-xs font-bold text-ink-600">سایز: {{ $cart['size']['name'] }}</div>
+                                                @endif
+
                                                 @if($inventory < 1)
                                                     <p class="mt-2 flex items-start gap-1.5 text-xs font-bold text-rose-600"><x-icon name="triangle-alert" class="mt-0.5 h-4 w-4"/>این کالا ناموجود شده است؛ لطفاً آن را از سبد حذف کنید.</p>
                                                 @elseif($cart['number'] > $inventory)
@@ -58,10 +63,10 @@
 
                                             <div class="number inline-flex items-center overflow-hidden rounded-xl ring-1 ring-ink-200">
                                                 <button type="button" class="add grid h-10 w-10 place-items-center text-brand-600 hover:bg-brand-50" aria-label="افزایش تعداد"
-                                                        onclick="updateNumber(this, {{ $inventory }}, {{ $cart['product_id'] }}, {{ $cart['color_id'] ?: 0 }})"><x-icon name="plus" class="h-4 w-4"/></button>
+                                                        onclick="updateNumber(this, {{ $inventory }}, {{ $cart['product_id'] }}, {{ $cart['color_id'] ?: 0 }}, {{ $sizeID }})"><x-icon name="plus" class="h-4 w-4"/></button>
                                                 <p class="w-10 text-center font-black text-ink-900">{{ engToPersian($cart['number']) }}</p>
                                                 <button type="button" class="reduce grid h-10 w-10 place-items-center text-brand-600 hover:bg-brand-50" aria-label="کاهش تعداد"
-                                                        onclick="updateNumber(this, {{ $inventory }}, {{ $cart['product_id'] }}, {{ $cart['color_id'] ?: 0 }})"><x-icon name="minus" class="h-4 w-4"/></button>
+                                                        onclick="updateNumber(this, {{ $inventory }}, {{ $cart['product_id'] }}, {{ $cart['color_id'] ?: 0 }}, {{ $sizeID }})"><x-icon name="minus" class="h-4 w-4"/></button>
                                             </div>
 
                                             <div class="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
@@ -160,10 +165,13 @@
         }
 
         /*Update Number of Product*/
-        function updateNumber(tag, inventory, productID, colorID) {
+        function updateNumber(tag, inventory, productID, colorID, sizeID) {
 
             if (typeof (colorID) === "undefined" || colorID === null) {
                 colorID = 0;
+            }
+            if (typeof (sizeID) === "undefined" || sizeID === null) {
+                sizeID = 0;
             }
 
             var button = $(tag);
@@ -190,7 +198,7 @@
             }
 
             var url = '/cart/updateNumber/' + productID + '/' + colorID + '/' + newNumber;
-            $.post(url, {}, function (msg) {
+            $.post(url, {size_id: sizeID}, function (msg) {
 
                 createBasketList(msg[0], msg[1], msg[2]);
 
@@ -270,14 +278,20 @@
                     colorBox = '<div class="color mt-2 inline-flex items-center gap-2 rounded-lg bg-ink-50 px-2.5 py-1 text-xs font-bold text-ink-600"><span class="h-4 w-4 rounded-full ring-1 ring-ink-300" style="background-color: #' + escapeHtml(hex) + '"></span>' + escapeHtml(value['color']['name']) + '</div>';
                 }
 
+                var sizeBox = '';
+                if ((value['size_id'] || 0) != 0 && value['size'] && value['size']['name']) {
+                    sizeBox = '<div class="size mt-2 inline-flex items-center gap-2 rounded-lg bg-ink-50 px-2.5 py-1 text-xs font-bold text-ink-600">سایز: ' + escapeHtml(value['size']['name']) + '</div>';
+                }
+
                 var warnBox = warn ? '<p class="mt-2 flex items-start gap-1.5 text-xs font-bold text-rose-600">' + icon('triangle-alert', 'mt-0.5 h-4 w-4') + warn + '</p>' : '';
-                var args = inventory + ', ' + id + ', ' + colorID;
+                var sizeID = value['size_id'] || 0;
+                var args = inventory + ', ' + id + ', ' + colorID + ', ' + sizeID;
 
                 list.append(
                     '<li class="cart-row sp-card p-4 sm:p-5"><div class="flex gap-4">' +
                     '<a href="/product/' + id + '" class="image grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-ink-50 sm:h-28 sm:w-28"><img src="/images/products/' + id + '/product-' + id + '_220.jpg" alt="" class="h-full w-full object-contain p-1" onerror="this.style.opacity=0"></a>' +
                     '<div class="description min-w-0 flex-1"><a href="/product/' + id + '" class="persian line-clamp-2 font-bold leading-7 text-ink-900 hover:text-brand-700">' + escapeHtml(product['title']) + '</a>' +
-                    '<p class="english dir-ltr mt-0.5 truncate text-xs text-ink-400">' + escapeHtml(product['en_title']) + '</p>' + colorBox + warnBox + '</div></div>' +
+                    '<p class="english dir-ltr mt-0.5 truncate text-xs text-ink-400">' + escapeHtml(product['en_title']) + '</p>' + colorBox + sizeBox + warnBox + '</div></div>' +
                     '<div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-ink-100 pt-4">' +
                     '<div class="number inline-flex items-center overflow-hidden rounded-xl ring-1 ring-ink-200">' +
                     '<button type="button" class="add grid h-10 w-10 place-items-center text-brand-600 hover:bg-brand-50" aria-label="افزایش تعداد" onclick="updateNumber(this, ' + args + ')">' + icon('plus', 'h-4 w-4') + '</button>' +

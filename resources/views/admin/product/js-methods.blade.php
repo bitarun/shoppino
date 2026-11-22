@@ -53,6 +53,8 @@
 
                     brandTag.find('.form-group').append(makeBrand);
 
+                    setSizedMode(!!msg[3]);
+
                     var brandOptions = '';
                     $.each(msg[1], function (index, brand) {
                         brandOptions += '<option value="' + brand['id'] + '">' + brand['name'] + '</option>';
@@ -107,6 +109,8 @@
         brand.find('button').remove();
 
         $('#attribute-select').find('.form-group').remove();
+
+        setSizedMode(false);
     }
 
     function showBrandModal() {

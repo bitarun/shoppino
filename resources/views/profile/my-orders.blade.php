@@ -90,7 +90,19 @@
                                         $finalPrice = ($price * $number) - $discountPrice;
                                     @endphp
                                     <tr class="product-value">
-                                        <td class="p-2 font-bold text-ink-800">{{ $product->title }}</td>
+                                        @php
+                                            $itemColor = $product->pivot->color_id ? \App\Models\Color::query()->find($product->pivot->color_id) : null;
+                                            $itemSize = $product->pivot->size_id ? \App\Models\Size::query()->find($product->pivot->size_id) : null;
+                                        @endphp
+                                        <td class="p-2 font-bold text-ink-800">{{ $product->title }}
+                                            @if($itemColor || $itemSize)
+                                                <span class="block text-xs font-medium text-ink-500">
+                                                    @if($itemColor)رنگ: {{ $itemColor->name }}@endif
+                                                    @if($itemColor && $itemSize) | @endif
+                                                    @if($itemSize)سایز: {{ $itemSize->name }}@endif
+                                                </span>
+                                            @endif
+                                        </td>
                                         <td class="p-2">{{ engToPersian($number) }} عدد</td>
                                         <td class="p-2">{{ engToPersian(number_format($price)) }}</td>
                                         <td class="p-2">{{ engToPersian(number_format($price * $number)) }}</td>

@@ -1,5 +1,17 @@
 @php
     $soldOut = $product->inventory < 1;
+    // موجودی به تفکیک رنگ/سایز (فقط برای محصولاتی که ادمین موجودی جدا ثبت کرده)
+    $hasVariants = $product->hasVariants();
+    $variantMap = [];
+    $variantSizes = collect();
+    if ($hasVariants) {
+        foreach ($product->variants as $variant) {
+            $variantMap[(int) $variant->color_id][(int) $variant->size_id] = (int) $variant->inventory;
+        }
+        $variantSizes = \App\Models\Size::query()
+            ->whereIn('id', $product->variants->pluck('size_id')->filter()->unique())
+            ->orderBy('sort_order')->get();
+    }
     $approvedCount = $product->comments()->where('approved', 1)->count();
     $score = $approvedCount > 0 ? productScore($product->id) : 0;
     $services = [
@@ -51,6 +63,21 @@
         </div>
     @endif
 
+    {{-- Sizes --}}
+    @if($variantSizes->count() > 0)
+        <div>
+            <h4 class="mb-2 text-sm font-black text-ink-800">انتخاب سایز</h4>
+            <ul class="sizes flex flex-wrap gap-2" role="radiogroup" aria-label="سایز">
+                @foreach($variantSizes as $size)
+                    <li data-id="{{ $size->id }}" role="radio" tabindex="0"
+                        class="size-item inline-flex min-w-[3rem] cursor-pointer items-center justify-center rounded-xl border-2 border-ink-200 px-3 py-2 text-sm font-bold text-ink-700 transition hover:border-brand-300">
+                        {{ $size->name }}
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     {{-- Price & buy --}}
     <div class="space-y-3 rounded-2xl bg-ink-50 p-4 sm:p-5">
 
@@ -91,7 +118,9 @@
                 </div>
             </div>
 
-            @if($product->inventory <= 5)
+            @if($hasVariants)
+                <p id="stock-note" class="items-center gap-1.5 text-sm font-bold text-rose-600" style="display:none;"><x-icon name="triangle-alert" class="h-4 w-4"/><span></span></p>
+            @elseif($product->inventory <= 5)
                 <p class="flex items-center gap-1.5 text-sm font-bold text-rose-600"><x-icon name="triangle-alert" class="h-4 w-4"/>تنها {{ engToPersian($product->inventory) }} عدد در انبار باقی مانده است</p>
             @endif
         @endif
@@ -157,30 +186,105 @@
 </div>
 
 <style>
-    .sp .color-item.is-active { border-color: #6844f0; background-color: #f3f1ff; color: #5a35d6; }
+    .sp .color-item.is-active, .sp .size-item.is-active { border-color: #6844f0; background-color: #f3f1ff; color: #5a35d6; }
+    .sp .color-item.is-disabled, .sp .size-item.is-disabled { opacity: .4; cursor: not-allowed; text-decoration: line-through; }
+    #stock-note { display: flex; }
 </style>
 
 <script>
 
-    /* Color Select */
+    /* Color / Size Select */
 
+    var VARIANTS = {!! json_encode((object) $variantMap) !!};
+    var HAS_VARIANTS = {{ $hasVariants ? 'true' : 'false' }};
     var colorItems = $('.features .colors li');
+    var sizeItems = $('.features .sizes li');
 
-    colorItems.eq(0).addClass('is-active').attr('aria-checked', 'true');
+    function variantStock(colorID, sizeID) {
+        return (VARIANTS[colorID] && VARIANTS[colorID][sizeID]) ? parseInt(VARIANTS[colorID][sizeID], 10) : 0;
+    }
+
+    function activeColorID() {
+        return parseInt($('.features .colors li.is-active').attr('data-id') || 0, 10);
+    }
+
+    function activeSizeID() {
+        return parseInt($('.features .sizes li.is-active').attr('data-id') || 0, 10);
+    }
+
+    // رنگ‌ها و سایزهای تمام‌شده را غیرفعال می‌کند و هشدار «تنها N عدد» را نشان می‌دهد
+    function refreshVariants() {
+        if (!HAS_VARIANTS) return;
+
+        var colorID = activeColorID();
+
+        colorItems.each(function () {
+            var id = parseInt($(this).attr('data-id'), 10), total = 0;
+            $.each(VARIANTS[id] || {}, function (k, v) { total += parseInt(v, 10) || 0; });
+            $(this).toggleClass('is-disabled', total < 1).attr('aria-disabled', total < 1 ? 'true' : 'false');
+        });
+
+        sizeItems.each(function () {
+            var id = parseInt($(this).attr('data-id'), 10);
+            var out = variantStock(colorID, id) < 1;
+            $(this).toggleClass('is-disabled', out).attr('aria-disabled', out ? 'true' : 'false');
+            if (out && $(this).hasClass('is-active')) {
+                $(this).removeClass('is-active').attr('aria-checked', 'false');
+            }
+        });
+
+        var note = $('#stock-note');
+        if (sizeItems.length === 0 || activeSizeID() !== 0) {
+            var stock = variantStock(colorID, activeSizeID());
+            if (stock > 0 && stock <= 5) {
+                note.find('span').text('تنها ' + persianJs(String(stock)).englishNumber().toString() + ' عدد در انبار باقی مانده است');
+                note.show();
+                return;
+            }
+        }
+        note.hide();
+    }
+
+    // رنگ پیش‌فرض: اولین رنگی که موجود است
+    var firstColor = colorItems.filter(function () {
+        var id = parseInt($(this).attr('data-id'), 10), total = 0;
+        if (HAS_VARIANTS) { $.each(VARIANTS[id] || {}, function (k, v) { total += parseInt(v, 10) || 0; }); return total > 0; }
+        return true;
+    }).first();
+    firstColor.addClass('is-active').attr('aria-checked', 'true');
+
     colorItems.on('click keydown', function (e) {
         if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+        if ($(this).hasClass('is-disabled')) return;
         colorItems.removeClass('is-active').attr('aria-checked', 'false');
         $(this).addClass('is-active').attr('aria-checked', 'true');
+        refreshVariants();
     });
+
+    sizeItems.on('click keydown', function (e) {
+        if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+        if ($(this).hasClass('is-disabled')) return;
+        sizeItems.removeClass('is-active').attr('aria-checked', 'false');
+        $(this).addClass('is-active').attr('aria-checked', 'true');
+        refreshVariants();
+    });
+
+    refreshVariants();
 
     /*Add Product to Basket*/
 
     function addToCart(productID) {
 
         var colorID = $('.features .colors li.is-active').attr('data-id');
+        var sizeID = $('.features .sizes li.is-active').attr('data-id');
+
+        if (sizeItems.length > 0 && !sizeID) {
+            Swal.fire({icon: 'warning', title: 'سایز را انتخاب کنید', text: 'لطفاً قبل از افزودن به سبد خرید، سایز کالا را انتخاب کنید.', confirmButtonText: 'باشه'});
+            return;
+        }
 
         var url = '/cart/put';
-        var data = {'product_id': productID, 'color_id': colorID};
+        var data = {'product_id': productID, 'color_id': colorID, 'size_id': sizeID};
 
         $.post(url, data, function (response) {
             $('.shopping-basket').find('.circle').text(persianJs(String(response.count)).englishNumber().toString());

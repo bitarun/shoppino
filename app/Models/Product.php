@@ -114,6 +114,71 @@ class Product extends Model
         return $this->belongsToMany(Color::class);
     }
 
+    public function variants()
+    {
+        return $this->hasMany(ProductVariant::class);
+    }
+
+    /**
+     * Does this product have color/size variants (decided by its category)?
+     */
+    /**
+     * Stock of one color/size combination (0 = no color / no size).
+     * Products without variants simply use their single inventory.
+     */
+    public function stockFor(int $colorId = 0, int $sizeId = 0): int
+    {
+        if (!$this->hasVariants()) {
+            return (int) $this->inventory;
+        }
+
+        return (int) $this->variants()
+            ->where('color_id', $colorId ?: null)
+            ->where('size_id', $sizeId ?: null)
+            ->value('inventory');
+    }
+
+    /** Add (+) or remove (-) stock of one combination and keep the product total in sync. */
+    public function adjustStock(int $colorId, int $sizeId, int $delta): void
+    {
+        if ($this->hasVariants()) {
+            $variant = $this->variants()
+                ->where('color_id', $colorId ?: null)
+                ->where('size_id', $sizeId ?: null)
+                ->first();
+
+            if ($variant) {
+                $variant->update(['inventory' => max(0, $variant->inventory + $delta)]);
+            }
+            $this->syncInventoryFromVariants();
+
+            return;
+        }
+
+        $this->update(['inventory' => max(0, $this->inventory + $delta)]);
+    }
+
+    /** True only for products whose inventory was actually split by color/size (old products stay false). */
+    public function hasVariants(): bool
+    {
+        return $this->variants()->exists();
+    }
+
+    public function usesVariants(): bool
+    {
+        return (bool) $this->category?->usesVariants();
+    }
+
+    /**
+     * The product inventory is the sum of its variants (used by lists, search and the cart).
+     */
+    public function syncInventoryFromVariants(): void
+    {
+        if ($this->variants()->exists()) {
+            $this->update(['inventory' => (int) $this->variants()->sum('inventory')]);
+        }
+    }
+
     public function attributes()
     {
         return $this->belongsToMany(Attribute::class)->using(ProductAttributeValues::class)->withPivot('value_id');

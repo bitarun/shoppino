@@ -21,7 +21,7 @@ class Order extends Model
 
     public function products()
     {
-        return $this->belongsToMany(Product::class)->withPivot('number', 'price', 'discount');
+        return $this->belongsToMany(Product::class)->withPivot('id', 'number', 'price', 'discount', 'color_id', 'size_id');
     }
 
     public function address()
