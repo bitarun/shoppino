@@ -107,6 +107,8 @@
 
                         <div id="attribute-select"></div>
 
+                        @include('admin.product.custom-attributes')
+
                         <div class="form-group">
                             <label>گارانتی</label>
                             <input type="text" class="form-control col-8" name="guarantee"

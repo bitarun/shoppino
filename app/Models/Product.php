@@ -199,6 +199,27 @@ class Product extends Model
         ];
     }
 
+    public function customAttributes()
+    {
+        return $this->hasMany(ProductCustomAttribute::class)->orderBy('sort_order');
+    }
+
+    /**
+     * All specs shown to the customer: the category attributes first, then the custom ones typed by the admin.
+     * Each item: ['title' => ..., 'value' => ...]
+     */
+    public function specItems(): \Illuminate\Support\Collection
+    {
+        $attributes = $this->attributes()->get()->map(fn ($attribute) => [
+            'title' => $attribute->title,
+            'value' => optional($attribute->pivot->value)->value,
+        ]);
+
+        $custom = $this->customAttributes()->get()->map(fn ($row) => ['title' => $row->title, 'value' => $row->value]);
+
+        return $attributes->concat($custom)->values();
+    }
+
     public function attributeValues()
     {
         return $this->belongsToMany(AttributeValue::class, 'attribute_product', 'product_id', 'value_id');

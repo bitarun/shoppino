@@ -95,6 +95,7 @@ class ProductController extends Controller
         $this->imageSave($product, $request->file('image'));
 
         $this->insertAttributes($request, $product->id);
+        $this->saveCustomAttributes($product, $request);
 
         if ($request->colors != null) {
             $product->colors()->attach($request->colors);
@@ -144,6 +145,7 @@ class ProductController extends Controller
 
         DB::table('attribute_product')->where('product_id', $product->id)->delete();
         $this->insertAttributes($request, $product->id);
+        $this->saveCustomAttributes($product, $request);
 
         $product->colors()->sync($request->colors ?? []);
 
@@ -305,6 +307,28 @@ class ProductController extends Controller
         Image::make($image->getRealPath())->resize(220, null, function ($constraint) {
             $constraint->aspectRatio();
         })->save($path220);
+    }
+
+    /** Replace the product's custom (free-form) specs with the submitted rows; rows missing title or value are skipped. */
+    protected function saveCustomAttributes(Product $product, Request $request): void
+    {
+        $product->customAttributes()->delete();
+
+        $order = 0;
+        foreach ((array) $request->input('custom_attributes', []) as $row) {
+            $title = trim((string) ($row['title'] ?? ''));
+            $value = trim((string) ($row['value'] ?? ''));
+
+            if ($title === '' || $value === '') {
+                continue;
+            }
+
+            $product->customAttributes()->create([
+                'title' => mb_substr($title, 0, 100),
+                'value' => mb_substr($value, 0, 500),
+                'sort_order' => $order++,
+            ]);
+        }
     }
 
     /**

@@ -88,6 +88,7 @@
 
     function removeSelected(tag) {
         var filterBox = $(tag).parents('.filter-show');
+
         var id = filterBox.attr('data-id');
         filterBox.remove();
         markValue($('#filter .values li[data-id="' + id + '"]'), false);

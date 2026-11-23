@@ -126,20 +126,23 @@
         @endif
     </div>
 
-    {{-- Attributes --}}
-    @if(count($product->attributes))
+    {{-- Attributes (دسته‌بندی + دلخواه) --}}
+    @php
+        $specAll = $product->specItems();
+    @endphp
+    @if($specAll->count())
         <div>
             <h4 class="mb-2 text-sm font-black text-ink-800">ویژگی‌های کالا</h4>
             <ul class="divide-y divide-ink-100 rounded-2xl ring-1 ring-ink-100">
-                @foreach($product->attributes as $attribute)
+                @foreach($specAll->take(5) as $spec)
                     <li class="flex items-center justify-between gap-4 px-4 py-2.5 text-sm">
-                        <p class="text-ink-500">{{ $attribute->title }}</p>
-                        <span class="text-left font-bold text-ink-800">{{ $attribute->pivot->value->value }}</span>
+                        <p class="text-ink-500">{{ $spec['title'] }}</p>
+                        <span class="text-left font-bold text-ink-800">{{ $spec['value'] }}</span>
                     </li>
                 @endforeach
             </ul>
 
-            @if($product->attributes()->count() > 5)
+            @if($specAll->count() > 5)
                 <button type="button" class="show-more mt-2 inline-flex items-center gap-1 text-sm font-bold text-brand-700 hover:text-brand-800" onclick="showMoreAttributes();">
                     مشاهده همه مشخصات
                     <x-icon name="chevron-left" class="h-4 w-4"/>

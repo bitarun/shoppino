@@ -28,7 +28,7 @@
                class="group relative flex w-[78%] shrink-0 snap-start flex-col rounded-2xl bg-white p-4 text-ink-800 transition hover:-translate-y-1 sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)] xl:w-[calc((100%-3rem)/4)]">
 
                 <div class="relative aspect-square overflow-hidden rounded-xl bg-ink-50">
-                    <img src="/images/products/{{ $product->id }}/product-{{ $product->id }}_220.jpg" alt="{{ $product->title }}" loading="lazy"
+                    <img src="/images/products/{{ $product->id }}/product-{{ $product->id }}.jpg" alt="{{ $product->title }}" loading="lazy"
                          onerror="this.style.opacity=0"
                          class="h-full w-full object-contain p-3 transition duration-500 group-hover:scale-105 {{ $active ? '' : 'opacity-40 grayscale' }}">
                     @if($product->discount > 0 && $active)
@@ -56,10 +56,14 @@
                     <p class="flex items-baseline gap-1 text-lg font-black text-ink-900">{{ number_format($product->final_price) }}<span class="text-xs font-medium text-ink-500">تومان</span></p>
                 </div>
 
-                @if($product->attributes)
+                @php
+                    // ویژگی‌های دسته‌بندی + ویژگی‌های دلخواه؛ سه مورد اول
+                    $cardSpecs = $product->specItems()->take(3);
+                @endphp
+                @if($cardSpecs->count())
                     <ul class="mt-3 space-y-1 border-t border-ink-100 pt-3 text-xs text-ink-500">
-                        @foreach($product->attributes()->get()->take(3) as $attribute)
-                            <li class="line-clamp-1">{{ $attribute->title }}: {{ $attribute->pivot->value->value }}</li>
+                        @foreach($cardSpecs as $spec)
+                            <li class="line-clamp-1">{{ $spec['title'] }}: {{ $spec['value'] }}</li>
                         @endforeach
                     </ul>
                 @endif

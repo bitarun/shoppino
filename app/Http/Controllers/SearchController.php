@@ -84,15 +84,7 @@ class /**/SearchController extends Controller
                 if ($commentsCount > 0) {
                     $product->score = productScore($product->id);
                 }
-            }, 'attributes' => function ($query) {
-                $query->orderBy('id', 'desc')->take(6);
             }]);
-
-            if ($product->attributes) {
-                foreach ($product->attributes as $attribute) {
-                    $attribute->value = $attribute->pivot->value->value;
-                }
-            }
 
             $product->discounted_price = $product->final_price;
         }
@@ -102,6 +94,11 @@ class /**/SearchController extends Controller
         $page = $request['currentPage'];
         $offset = ($page - 1) * $perPage;
         $perPageProducts = $allProducts->slice($offset, $perPage);
+
+        // ویژگی‌های نمای لیستی (حداکثر ۵): ویژگی‌های دسته‌بندی + ویژگی‌های دلخواه
+        foreach ($perPageProducts as $product) {
+            $product->setRelation('attributes', $product->specItems()->take(5));
+        }
 
         $pagesNum = ceil($productsNum / $perPage);
 
