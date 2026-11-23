@@ -534,7 +534,7 @@ class ProductController extends Controller
 
         $product->reviews()->create($data);
         alert()->success('حله', 'نقد جدید با موفقیت اضافه شدند.');
-        return redirect($this->productListUrl());
+        return back();
     }
 
     public function makeSpecial(Request $request, Product $product)

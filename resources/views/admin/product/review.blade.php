@@ -6,6 +6,9 @@
 
     <p class="title">نقد و بررسی‌های {{ $product->title }}</p>
 
+    {{-- بازگشت به همان صفحه‌ی لیست محصولات (با شماره‌ی صفحه و جستجو) که ادمین از آن آمده --}}
+    <a href="{{ session('admin.product.list', route('admin.product.index')) }}" class="btn btn-info mb-3">بازگشت به صفحه قبل</a>
+
     <div class="card-body table-responsive p-0 reviews-container">
         @if(count($reviews) != 0)
             <table class="table table-hover">
