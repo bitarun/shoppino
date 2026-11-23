@@ -28,7 +28,7 @@
             @foreach($brands as $brand)
                 <li>
                     <label class="flex cursor-pointer items-center gap-3 rounded-xl px-2 py-2 text-sm transition hover:bg-ink-50">
-                        <input type="checkbox" name="brands[]" value="{{ $brand->id }}" class="h-4 w-4 shrink-0 accent-brand-600" onchange="doSearch();">
+                        <input type="checkbox" name="brands[]" value="{{ $brand->merged_ids ?? $brand->id }}" class="h-4 w-4 shrink-0 accent-brand-600" onchange="doSearch();">
                         <span class="font-bold text-ink-700">{{ $brand->name }}</span>
                         <span class="ms-auto text-xs text-ink-400">{{ $brand->en_name }}</span>
                     </label>

@@ -34,7 +34,12 @@ class /**/SearchController extends Controller
         $dbProducts = Product::query();
 
         if ($request->brands) {
-            $products = $query->whereIn('brand_id', $request->brands);
+            // هر مقدار ممکن است چند شناسه‌ی برند با ویرگول باشد (همان برند در چند دسته‌بندی)
+            $brandIds = collect($request->brands)
+                ->flatMap(fn ($value) => explode(',', (string) $value))
+                ->map(fn ($id) => (int) $id)->filter()->unique()->all();
+
+            $products = $query->whereIn('brand_id', $brandIds);
             $dbProducts = $dbProducts->whereIn('id', $products->pluck('id'));
         }
 

@@ -128,7 +128,17 @@ if (!function_exists('getSearchFilters')) {
             $parents = '';
         }
 
-        $brands = $products->pluck('brand')->unique()->whereNotNull();
+        // یک برند در چند دسته‌بندی چند ردیف جدا در جدول brands دارد؛ در فیلتر هر برند (با نام یکسان)
+        // فقط یک بار نشان داده می‌شود و همه‌ی ردیف‌هایش در merged_ids می‌آیند.
+        $brands = $products->pluck('brand')->filter()->unique('id')
+            ->groupBy(fn ($brand) => mb_strtolower(trim($brand->name)))
+            ->map(function ($group) {
+                $brand = $group->first();
+                $brand->setAttribute('merged_ids', $group->pluck('id')->implode(','));
+
+                return $brand;
+            })
+            ->values();
 
         $colors = collect();
         foreach ($products as $product) {
