@@ -298,9 +298,10 @@ class ProductController extends Controller
         $path = public_path('images/products/' . $product->id . '/' . $fileName);
         $path220 = public_path('images/products/' . $product->id . '/' . $fileName220);
 
-        Image::make($image->getRealPath())->resize(500, null, function ($constraint) {
-            $constraint->aspectRatio();
-        })->save($path);
+        // اصلی: با همان اندازه‌ی اصلیِ عکس آپلودشده (بدون ریسایز)
+        Image::make($image->getRealPath())->save($path, 95);
+
+        // کوچک (۲۲۰ پیکسل عرض) برای کارت‌های صفحه‌ی اصلی و لیست‌ها
         Image::make($image->getRealPath())->resize(220, null, function ($constraint) {
             $constraint->aspectRatio();
         })->save($path220);
