@@ -40,6 +40,14 @@ class Profile extends Model
         } else {
             $favorites = $favorites->where('parent', $folderID)->latest()->get();
         }
+        // محصولاتی که دیگر وجود ندارند را از مورد علاقه‌ها حذف می‌کنیم (برای داده‌های قدیمی)
+        $existing = Product::query()->whereIn('id', $favorites->pluck('product_id'))->pluck('id');
+        $orphans = $favorites->reject(fn ($favorite) => $existing->contains($favorite->product_id));
+        if ($orphans->isNotEmpty()) {
+            Favorite::query()->whereIn('id', $orphans->pluck('id'))->delete();
+            $favorites = $favorites->reject(fn ($favorite) => $orphans->contains('id', $favorite->id))->values();
+        }
+
         foreach ($favorites as $key => $favorite) {
             $products = Product::query();
             $product_title = $products->where('id', $favorite['product_id'])->pluck('title');

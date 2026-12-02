@@ -20,6 +20,14 @@ class Product extends Model
         'title', 'en_title', 'price', 'discount', 'category_id', 'brand_id', 'guarantee', 'weight', 'introduction', 'inventory', 'sold', 'views', 'special_time', 'user_id',
     ];
 
+    protected static function booted()
+    {
+        // محصول که حذف می‌شود، از لیست مورد علاقه‌ی همه‌ی کاربران هم حذف شود (ردیف‌های پوشه parent=0 هستند و دست نمی‌خورند)
+        static::deleting(function ($product) {
+            \App\Models\Favorite::query()->where('product_id', $product->id)->where('parent', '!=', 0)->delete();
+        });
+    }
+
     /*protected static function booted()
     {
         static::retrieved(function ($product) {
