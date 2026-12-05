@@ -48,6 +48,11 @@ class Profile extends Model
             $favorites = $favorites->reject(fn ($favorite) => $orphans->contains('id', $favorite->id))->values();
         }
 
+        // در «همه پوشه‌ها» هر کالا فقط یک بار نشان داده شود، حتی اگر در چند پوشه باشد
+        if ($folderID == 0) {
+            $favorites = $favorites->unique('product_id')->values();
+        }
+
         foreach ($favorites as $key => $favorite) {
             $products = Product::query();
             $product_title = $products->where('id', $favorite['product_id'])->pluck('title');

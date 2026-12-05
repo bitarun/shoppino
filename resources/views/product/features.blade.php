@@ -27,10 +27,15 @@
 
     {{-- Title + rating --}}
     <div>
-        <h1 class="text-xl font-black leading-9 text-ink-900 sm:text-2xl">{{ $product->title }}</h1>
-        @if($product->en_title)
-            <p class="dir-ltr mt-1 text-sm text-ink-400">{{ $product->en_title }}</p>
-        @endif
+        <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+                <h1 class="text-xl font-black leading-9 text-ink-900 sm:text-2xl">{{ $product->title }}</h1>
+                @if($product->en_title)
+                    <p class="dir-ltr mt-1 text-sm text-ink-400">{{ $product->en_title }}</p>
+                @endif
+            </div>
+            @include('product.favorite')
+        </div>
 
         @if($approvedCount > 0)
             <div class="mt-3 flex items-center gap-2 text-sm text-ink-500">

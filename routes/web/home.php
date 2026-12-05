@@ -34,6 +34,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
     Route::resource('/comment', CommentController::class)->only(['edit', 'update', 'destroy']);
     Route::post('/comment/sort/{product}', [CommentController::class, 'sort'])->name('comment.sort');
+    Route::get('/favorites/product/{product}', [\App\Http\Controllers\FavoriteController::class, 'state'])->name('favorite.state');
+    Route::post('/favorites/product/{product}', [\App\Http\Controllers\FavoriteController::class, 'store'])->name('favorite.store');
+    Route::post('/favorites/product/{product}/remove', [\App\Http\Controllers\FavoriteController::class, 'destroy'])->name('favorite.remove');
     Route::post('/comment/{comment}/reaction', [CommentController::class, 'reaction'])->name('comment.reaction');
 
     Route::middleware('empty.cart')->group(function () {

@@ -13,9 +13,11 @@
                 <a class="folder-link">
                     <x-icon name="heart" class="h-4 w-4"/>
                     <p>{{ $folder->title }}</p>
+                    @unless($folder->is_default)
                     <i class="edit-icon grid h-6 w-6 place-items-center rounded-md hover:bg-white/60" onclick="editFolder(this);" title="ویرایش نام پوشه"><x-icon name="pencil" class="h-3.5 w-3.5"/></i>
                     <span class="save-name hidden rounded-md bg-emerald-500 px-2 py-0.5 text-xs font-bold text-white" onclick="saveFolderName(this , {{ $folder->id }});">ذخیره</span>
                     <span class="delete-folder hidden rounded-md bg-rose-500 px-2 py-0.5 text-xs font-bold text-white" onclick="deleteFavorite({{ $folder->id }}, this);">حذف</span>
+                    @endunless
                 </a>
             </li>
         @endforeach
@@ -52,8 +54,11 @@
 
     /*Show the Favorite List By click on the Folders*/
 
+    var currentFavFolder = 0;
+
     function showFavorites(folderID) {
 
+        currentFavFolder = folderID;
         var url = '/profile/favorites/' + folderID;
         $('.items').html('');
         $('#favorites-empty').addClass('hidden');
@@ -129,7 +134,7 @@
         var folder = $(tag).closest('.custom-folders');
 
         function send() {
-            $.post('/profile/favorites/delete/' + favoriteID, {}, function (msg) {
+            $.post('/profile/favorites/delete/' + favoriteID, {all: (!folder.length && currentFavFolder == 0) ? 1 : 0}, function (msg) {
                 if (msg === 'folder') {
                     folder.remove();
                     window.location = '/profile?activeTab=favorites#tab';

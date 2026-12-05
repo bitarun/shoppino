@@ -141,21 +141,37 @@ class ProfileController extends Controller
             return 'نام پوشه را وارد کنید';
         } else {
             // only the owner's own folders
-            auth()->user()->favorites()->findOrFail($folderID)->update(['title' => $request['title']]);
+            $folder = auth()->user()->favorites()->findOrFail($folderID);
+            if ($folder->is_default) {
+                return 'نام پوشه‌ی پیش‌فرض قابل تغییر نیست';
+            }
+            $folder->update(['title' => $request['title']]);
             return '';
         }
     }
 
-    function deleteFavorite(Favorite $favorite)
+    function deleteFavorite(Favorite $favorite, Request $request)
     {
         abort_unless($favorite->user_id === auth()->id(), 403);
 
         if ($favorite->parent == 0) {
+            if ($favorite->is_default) {
+                return 'default';
+            }
             Favorite::query()->where('parent', $favorite->id)->delete();
             $favorite->delete();
             return 'folder';
         } else {
-            $favorite->delete();
+            if ($request->boolean('all')) {
+                // از «همه پوشه‌ها»: کالا از همه‌ی پوشه‌های کاربر حذف شود
+                Favorite::query()
+                    ->where('user_id', auth()->id())
+                    ->where('product_id', $favorite->product_id)
+                    ->where('parent', '!=', 0)
+                    ->delete();
+            } else {
+                $favorite->delete();
+            }
             return '';
         }
     }

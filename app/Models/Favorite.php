@@ -9,8 +9,14 @@ class Favorite extends Model
 {
     use HasFactory;
 
+    public const DEFAULT_FOLDER_TITLE = 'علاقه‌مندی‌های من';
+
     protected $fillable = [
-        'user_id', 'product_id', 'parent', 'title',
+        'user_id', 'product_id', 'parent', 'title', 'is_default',
+    ];
+
+    protected $casts = [
+        'is_default' => 'boolean',
     ];
 
     public function user()
