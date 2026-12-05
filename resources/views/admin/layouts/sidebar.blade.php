@@ -34,8 +34,6 @@
             </li>
         @endcan
 
-        {{-- These sections have no pages yet (their old links pointed to nowhere). --}}
-        <li><span class="adm-soon"><x-icon name="receipt"/><span>سفارشات</span><em>به‌زودی</em></span></li>
         @can('show-comments')
             <li class="{{ makeActive('admin.comment') }}">
                 <a href="{{ route('admin.comment.index') }}">
@@ -56,6 +54,8 @@
                 </a>
             </li>
         @endif
+        {{-- These sections have no pages yet (their old links pointed to nowhere). --}}
+        <li><span class="adm-soon"><x-icon name="receipt"/><span>سفارشات</span><em>به‌زودی</em></span></li>
         <li><span class="adm-soon"><x-icon name="grid-2x2"/><span>دسته‌بندی‌ها</span><em>به‌زودی</em></span></li>
         <li><span class="adm-soon"><x-icon name="trending-up"/><span>آمار و گزارشات</span><em>به‌زودی</em></span></li>
         <li><span class="adm-soon"><x-icon name="settings"/><span>تنظیمات سایت</span><em>به‌زودی</em></span></li>

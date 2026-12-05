@@ -25,6 +25,35 @@
     {{-- Shoppino admin skin: must stay AFTER the AdminLTE / Bootstrap styles above --}}
     <link rel="stylesheet" href="/css/admin.css">
 
+    {{-- Fix: select2 dropdown search box overflowing the dropdown (all admin selects) --}}
+    <style>
+        .select2-container { max-width: 100%; }
+        .select2-dropdown {
+            box-sizing: border-box !important;
+            overflow: hidden;
+            direction: rtl;
+            text-align: right;
+        }
+        .select2-container--default .select2-search--dropdown {
+            box-sizing: border-box !important;
+            display: block;
+            width: 100%;
+            padding: 6px !important;
+            margin: 0 !important;
+        }
+        .select2-container--default .select2-search--dropdown .select2-search__field {
+            box-sizing: border-box !important;
+            display: block;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            direction: rtl;
+            text-align: right;
+        }
+        .select2-results { box-sizing: border-box; width: 100%; }
+        .select2-results__options { margin: 0; padding: 0; }
+    </style>
+
     <div class="adm">
         <div class="adm-wrap">
             <div class="adm-shell">
