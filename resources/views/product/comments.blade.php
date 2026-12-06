@@ -85,10 +85,10 @@
                         <div class="user-name flex items-center gap-3">
                             <span class="grid h-10 w-10 place-items-center rounded-full bg-brand-100 font-black text-brand-700">{{ mb_substr($comment->user->first_name, 0, 1) }}</span>
                             <div>
-                                <p class="name text-sm font-black text-ink-900">
-                                    {{ $comment->user->first_name.' '.$comment->user->last_name }}
+                                <p class="name text-sm font-black text-ink-900" style="display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;">
+                                    <span>{{ $comment->user->first_name.' '.$comment->user->last_name }}</span>
                                     @if($userOrdersProducts->has($product->id))
-                                        <span class="ms-1 rounded-md bg-emerald-50 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700">خریدار این محصول</span>
+                                        <span class="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700" style="white-space:nowrap;">خریدار این محصول</span>
                                     @endif
                                 </p>
                                 <span class="date text-xs text-ink-400">{{ engToPersian(jdate($comment->created_at)->format('%Y/%m/%d')) }}</span>
@@ -187,7 +187,7 @@
 
         function commentCard(value) {
 
-            var buyer = value['buyer'] === 1 ? '<span class="ms-1 rounded-md bg-emerald-50 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700">خریدار این محصول</span>' : '';
+            var buyer = value['buyer'] === 1 ? '<span class="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700" style="white-space:nowrap;">خریدار این محصول</span>' : '';
             var userName = String(value['user_name'] || '');
 
             var rates = '';
@@ -214,7 +214,7 @@
             return '<li class="comment rounded-2xl p-4 ring-1 ring-ink-100 sm:p-5" id="comment' + id + '">' +
                 '<div class="header flex flex-wrap items-center justify-between gap-3">' +
                 '<div class="user-name flex items-center gap-3"><span class="grid h-10 w-10 place-items-center rounded-full bg-brand-100 font-black text-brand-700">' + escapeHtml(userName.charAt(0)) + '</span>' +
-                '<div><p class="name text-sm font-black text-ink-900">' + escapeHtml(userName) + buyer + '</p><span class="date text-xs text-ink-400">' + faDigits(escapeHtml(value['date'])) + '</span></div></div>' +
+                '<div><p class="name text-sm font-black text-ink-900" style="display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;"><span>' + escapeHtml(userName) + '</span>' + buyer + '</p><span class="date text-xs text-ink-400">' + faDigits(escapeHtml(value['date'])) + '</span></div></div>' +
                 '<div class="like comment-react-' + id + ' flex items-center gap-2 text-xs text-ink-500"><p class="hidden sm:block">آیا این نظر برایتان مفید بود؟</p>' +
                 '<button type="button" onclick="commentReaction(' + id + ', 1);" class="like-btn react-btn inline-flex items-center gap-1 rounded-lg bg-ink-50 px-2.5 py-1.5 font-bold transition hover:bg-emerald-50 hover:text-emerald-700 ' + (value['user_like'] === true ? 'active' : '') + '">' + icon('thumbs-up', 'h-4 w-4') + '<span class="count">' + faDigits(value['likes']) + '</span></button>' +
                 '<button type="button" onclick="commentReaction(' + id + ', 0);" class="dislike-btn react-btn inline-flex items-center gap-1 rounded-lg bg-ink-50 px-2.5 py-1.5 font-bold transition hover:bg-rose-50 hover:text-rose-700 ' + (value['user_dislike'] === true ? 'active' : '') + '">' + icon('thumbs-down', 'h-4 w-4') + '<span class="count">' + faDigits(value['dislikes']) + '</span></button>' +

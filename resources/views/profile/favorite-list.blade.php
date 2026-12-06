@@ -30,6 +30,7 @@
 </section>
 
 <style>
+    @media (max-width: 1023px) { .sp #favorite-list > ul { flex-wrap: wrap; overflow: visible; } }
     .sp .folder-item { cursor: pointer; flex-shrink: 0; }
     .sp .folder-link { display: flex; align-items: center; gap: .5rem; border-radius: .75rem; background: #f6f7fb; padding: .5rem .9rem; font-size: .875rem; font-weight: 700; color: #4a5068; transition: background .15s, color .15s; }
     .sp .folder-item.active .folder-link { background: #f3f1ff; color: #5a35d6; box-shadow: 0 0 0 2px #6844f0; }

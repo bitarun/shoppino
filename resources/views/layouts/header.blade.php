@@ -15,6 +15,18 @@
     <link href="/css/legacy-shared.css" rel="stylesheet">
     {{-- New design system --}}
     <link href="/css/shopino.css" rel="stylesheet">
+    {{-- Responsive guards (compiled Tailwind can't be rebuilt, so these live here) --}}
+    <style>
+        /* grid children must be allowed to shrink, otherwise a wide child (thumbnail strip, chips...) stretches the whole column past the screen */
+        .sp .grid > * { min-width: 0; }
+        /* safety net: never let the page scroll sideways (clip, unlike hidden, keeps the sticky header working) */
+        .sp { overflow-x: clip; }
+        /* tab bars (product page + profile): wrap instead of hiding tabs off-screen on small screens */
+        @media (max-width: 1023px) {
+            .sp #tab { flex-wrap: wrap; overflow: visible; }
+            .sp #tab > li { flex: 1 1 auto; justify-content: center; }
+        }
+    </style>
 
     <script src="/js/methods.js"></script>
     <script src="/js/jquery-3.6.4.min.js"></script>

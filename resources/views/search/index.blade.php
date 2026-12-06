@@ -25,14 +25,19 @@
                 <div class="grid gap-6 lg:grid-cols-[17.5rem_minmax(0,1fr)]">
 
                     {{-- Mobile overlay for the filter drawer --}}
-                    <label for="sp-filters" class="invisible fixed inset-0 z-50 bg-ink-900/50 opacity-0 transition peer-checked:visible peer-checked:opacity-100 lg:hidden" aria-hidden="true"></label>
+                    <label id="filter-overlay" for="sp-filters" class="invisible fixed inset-0 z-50 bg-ink-900/50 opacity-0 transition peer-checked:visible peer-checked:opacity-100 lg:hidden" aria-hidden="true"></label>
 
-                    <aside class="fixed inset-y-0 right-0 z-50 w-[88%] max-w-sm translate-x-full space-y-4 overflow-y-auto bg-ink-50 p-4 transition-transform duration-300 peer-checked:translate-x-0 lg:static lg:z-auto lg:w-auto lg:max-w-none lg:translate-x-0 lg:overflow-visible lg:bg-transparent lg:p-0">
+                    <aside id="filter-aside" class="fixed inset-y-0 right-0 z-50 w-[88%] max-w-sm translate-x-full space-y-4 overflow-y-auto bg-ink-50 p-4 transition-transform duration-300 peer-checked:translate-x-0 lg:static lg:z-auto lg:w-auto lg:max-w-none lg:translate-x-0 lg:overflow-visible lg:bg-transparent lg:p-0">
                         <div class="flex items-center justify-between lg:hidden">
                             <p class="text-lg font-black text-ink-900">فیلترها</p>
                             <label for="sp-filters" class="grid h-10 w-10 cursor-pointer place-items-center rounded-xl bg-white text-ink-600" aria-label="بستن"><x-icon name="x" class="h-5 w-5"/></label>
                         </div>
                         @include('search.sidebar')
+
+                        {{-- Mobile: close the drawer and look at the results (filters are applied live as you change them) --}}
+                        <div class="lg:hidden" style="position:sticky;bottom:-1rem;padding:.75rem 0 .25rem;background:linear-gradient(to top,#f6f7fb 70%,rgba(246,247,251,0));">
+                            <label for="sp-filters" class="sp-btn-primary" style="width:100%;cursor:pointer;">نمایش نتایج</label>
+                        </div>
                     </aside>
 
                     <section class="min-w-0 space-y-4">
@@ -49,7 +54,30 @@
         </main>
     </div>
 
+    <style>
+        /* The mobile filter drawer is opened with a small script + these rules (the old CSS-only toggle could not reach the drawer) */
+        @media (max-width: 1023px) {
+            #filter-overlay { transition: opacity .3s, visibility .3s; }
+            #filter-form.filters-open #filter-overlay { visibility: visible !important; opacity: 1 !important; }
+            #filter-aside { transform: translateX(100%); }
+            #filter-form.filters-open #filter-aside { transform: none !important; }
+        }
+    </style>
+
     <script>
+
+        /*Mobile filter drawer*/
+
+        $('#sp-filters').on('change', function () {
+            $('#filter-form').toggleClass('filters-open', this.checked);
+            document.body.style.overflow = this.checked ? 'hidden' : '';
+        });
+
+        $(document).on('keydown', function (e) {
+            if (e.key === 'Escape' && $('#sp-filters').is(':checked')) {
+                $('#sp-filters').prop('checked', false).trigger('change');
+            }
+        });
 
         /*Display type (grid / list)*/
 
@@ -119,7 +147,7 @@
 
             return '<li class="min-w-0"><a href="/product/' + id + '" class="group/card relative flex h-full flex-col rounded-2xl bg-white p-3 shadow-soft ring-1 ring-ink-100 transition duration-300 hover:-translate-y-1 hover:shadow-lift group-[.is-list]:flex-row group-[.is-list]:gap-5 group-[.is-list]:p-4">' +
                 '<div class="relative aspect-square overflow-hidden rounded-xl bg-ink-50 group-[.is-list]:aspect-auto group-[.is-list]:h-44 group-[.is-list]:w-44 group-[.is-list]:shrink-0">' +
-                '<img src="' + image + '.jpg" onerror="this.onerror=function(){this.style.opacity=0};this.src=\'' + image + '.jpg\'" alt="' + escapeHtml(value['title']) + '" loading="lazy" class="h-full w-full object-contain p-3 transition duration-500 group-hover/card:scale-105' + (soldOut ? ' opacity-50 grayscale' : '') + '">' +
+                '<img src="' + image + '_220.jpg" onerror="this.onerror=function(){this.style.opacity=0};this.src=\'' + image + '.jpg\'" alt="' + escapeHtml(value['title']) + '" loading="lazy" class="h-full w-full object-contain p-3 transition duration-500 group-hover/card:scale-105' + (soldOut ? ' opacity-50 grayscale' : '') + '">' +
                 (soldOut ? '<span class="absolute inset-x-0 top-1/2 -translate-y-1/2 bg-ink-800/80 py-1 text-center text-xs font-bold text-white">ناموجود</span>' : '') +
                 (amazing ? '<span class="absolute inset-x-0 top-0 flex items-center justify-center gap-1 bg-gradient-to-l from-rose-500 to-orange-500 py-1 text-[11px] font-black text-white">' + icon('zap', 'h-3.5 w-3.5') + 'شگفت‌انگیز</span>' : '') +
                 '</div>' +
