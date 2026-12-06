@@ -94,10 +94,15 @@ if (!function_exists('productScore')) {
         if ($comments->count() > 0) {
             $commentsID = $comments->pluck('id');
 
+            $countOfScores = DB::table('product_scores')->whereIn('comment_id', $commentsID)->count();
+
+            if ($countOfScores === 0) {
+                return null;
+            }
+
             $commentScores = $commentsID->map(function ($id) {
                 return DB::table('product_scores')->where('comment_id', '=', $id)->pluck('score')->sum();
             });
-            $countOfScores = DB::table('product_scores')->whereIn('comment_id', $commentsID)->count();
 
             $result = $commentScores->sum() / $countOfScores;
             return round($result, 1);
