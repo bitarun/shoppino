@@ -17,8 +17,9 @@ class CommentController extends Controller
      */
     public function create(Product $product)
     {
-        $properties = $product->category->properties();
-        return view('addcomment.index', compact(['product', 'properties']));
+        $properties = $product->category ? $product->category->properties() : \App\Models\CategoryProperty::query()->whereRaw('1 = 0');
+        $hasProperties = $properties->count() > 0;
+        return view('addcomment.index', compact(['product', 'properties', 'hasProperties']));
     }
 
     /**
@@ -26,7 +27,10 @@ class CommentController extends Controller
      */
     public function store(Request $request, Product $product)
     {
-        $data = $this->validateComment($request);
+        $properties = $product->category ? $product->category->properties() : \App\Models\CategoryProperty::query()->whereRaw('1 = 0');
+        $hasProperties = $properties->count() > 0;
+
+        $data = $this->validateComment($request, $hasProperties);
 
         $comment = $product->comments()->create([
             'user_id' => auth()->user()->id,
@@ -34,6 +38,7 @@ class CommentController extends Controller
             'comment' => $data['comment'],
             'positive' => $data['positive'],
             'negative' => $data['negative'],
+            'overall_score' => $hasProperties ? null : (int) $data['overall_score'],
         ]);
 
         foreach ($request->all() as $key => $value) {
@@ -58,8 +63,9 @@ class CommentController extends Controller
     {
         $this->authorize('edit-comment', $comment->user);
         $product = $comment->commentable;
-        $properties = $product->category->properties();
-        return view('addcomment.index', compact(['comment', 'product', 'properties']));
+        $properties = $product->category ? $product->category->properties() : \App\Models\CategoryProperty::query()->whereRaw('1 = 0');
+        $hasProperties = $properties->count() > 0;
+        return view('addcomment.index', compact(['comment', 'product', 'properties', 'hasProperties']));
     }
 
     /**
@@ -121,6 +127,7 @@ class CommentController extends Controller
             $comment->user_name = $comment->user->first_name . ' ' . $comment->user->last_name;
             $comment->date = jdate($comment->created_at)->format('%Y/%m/%d');
             $comment->scores = commentScores($comment->id);
+            $comment->overall_score = $comment->overall_score;
             $comment->likes = $comment->likes;
             $comment->dislikes = $comment->dislikes;
 
@@ -172,15 +179,22 @@ class CommentController extends Controller
         }
     }
 
-    protected function validateComment($request)
+    protected function validateComment($request, bool $hasProperties = true)
     {
-        $data = $request->validate([
-            'property.*' => ['required', 'between:1,5'],
+        $rules = [
             'title' => ['required', 'string', 'min: 3', 'max: 255'],
             'positive.*' => ['nullable', 'min: 3', 'max: 255'],
             'negative.*' => ['nullable', 'min: 3', 'max: 255'],
             'comment' => ['required', 'min:10', 'max: 2000'],
-        ]);
+        ];
+
+        if ($hasProperties) {
+            $rules['property.*'] = ['required', 'between:1,5'];
+        } else {
+            $rules['overall_score'] = ['required', 'integer', 'between:1,5'];
+        }
+
+        $data = $request->validate($rules);
 
         $positive = (array_filter($request->positive) == []) ? null : json_encode(array_filter($request->positive));
         $negative = (array_filter($request->negative) == []) ? null : json_encode(array_filter($request->negative));

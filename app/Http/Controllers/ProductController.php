@@ -36,7 +36,7 @@ class ProductController extends Controller
             $comments = $product->comments()->where('approved', 1)->latest()->get();
             if ($comments->count() > 0) {
                 $commentsID = $comments->pluck('id');
-                $properties = $product->category->properties;
+                $properties = $product->category ? $product->category->properties : collect();
                 foreach ($properties as $property) {
                     $query = DB::table('product_scores')
                         ->where('property_id', $property->id)
@@ -45,10 +45,10 @@ class ProductController extends Controller
 
                     $score = $query->sum('score');
                     $count = $query->count();
-                    $property->score = round($score / $count, 1);
+                    $property->score = $count > 0 ? round($score / $count, 1) : 0;
                 }
             } else {
-                $properties = '';
+                $properties = collect();
             }
 
             foreach ($comments as $comment) {

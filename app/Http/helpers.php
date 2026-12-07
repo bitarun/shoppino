@@ -90,16 +90,19 @@ if (!function_exists('productScore')) {
     function productScore($productID)
     {
         $product = Product::query()->find($productID);
+        if (!$product) {
+            return null;
+        }
+
         $comments = $product->comments()->where('approved', 1)->get();
-        if ($comments->count() > 0) {
-            $commentsID = $comments->pluck('id');
+        if ($comments->count() === 0) {
+            return null;
+        }
 
-            $countOfScores = DB::table('product_scores')->whereIn('comment_id', $commentsID)->count();
+        $commentsID = $comments->pluck('id');
+        $countOfScores = DB::table('product_scores')->whereIn('comment_id', $commentsID)->count();
 
-            if ($countOfScores === 0) {
-                return null;
-            }
-
+        if ($countOfScores > 0) {
             $commentScores = $commentsID->map(function ($id) {
                 return DB::table('product_scores')->where('comment_id', '=', $id)->pluck('score')->sum();
             });
@@ -107,6 +110,13 @@ if (!function_exists('productScore')) {
             $result = $commentScores->sum() / $countOfScores;
             return round($result, 1);
         }
+
+        $overallScores = $comments->pluck('overall_score')->filter(fn ($v) => !is_null($v));
+        if ($overallScores->count() > 0) {
+            return round($overallScores->avg(), 1);
+        }
+
+        return null;
     }
 }
 

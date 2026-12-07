@@ -14,7 +14,14 @@
         <span class="text-base font-bold text-ink-500">{{ $product->title }}</span>
     </h3>
 
-    @if($comments->count() > 0)
+    @php
+        $hasPropertyList = !empty($properties) && count($properties) > 0;
+        $avgOverallScore = ($comments->count() > 0 && !$hasPropertyList)
+            ? round((float) $comments->pluck('overall_score')->filter(fn ($v) => !is_null($v))->avg(), 1)
+            : null;
+    @endphp
+
+    @if($comments->count() > 0 && $hasPropertyList)
         <ul class="grid gap-3 sm:grid-cols-2">
             @foreach($properties as $property)
                 <li class="flex items-center justify-between gap-4 rounded-xl bg-ink-50 px-4 py-3">
@@ -25,11 +32,25 @@
                                 <span class="h-2 w-6 overflow-hidden rounded-full bg-ink-200"><span class="block h-full rounded-full bg-emerald-500" style="width: {{ $segment($property->score, $i) }}%;"></span></span>
                             @endfor
                         </div>
-                        <span class="w-8 text-xs font-black text-ink-600">{{ $property->score }}</span>
+                        <span class="w-8 text-xs font-black text-ink-600">{{ engToPersian($property->score) }}</span>
                     </div>
                 </li>
             @endforeach
         </ul>
+    @elseif($comments->count() > 0 && !is_null($avgOverallScore))
+        <div class="rounded-xl bg-ink-50 px-4 py-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <p class="text-sm font-bold text-ink-700">میانگین امتیاز کلی کاربران به این محصول</p>
+                <div class="flex items-center gap-2">
+                    <div class="flex gap-1" dir="ltr">
+                        @for($i = 0; $i < 5; $i++)
+                            <span class="h-2 w-6 overflow-hidden rounded-full bg-ink-200"><span class="block h-full rounded-full bg-emerald-500" style="width: {{ $segment($avgOverallScore, $i) }}%;"></span></span>
+                        @endfor
+                    </div>
+                    <span class="w-10 text-xs font-black text-ink-700">{{ engToPersian($avgOverallScore) }} از ۵</span>
+                </div>
+            </div>
+        </div>
     @else
         <div class="no-comment flex flex-col items-center gap-3 rounded-2xl bg-ink-50 py-10 text-center">
             <x-icon name="message-circle" class="h-10 w-10 text-ink-300"/>
@@ -110,19 +131,36 @@
 
                     <div class="content mt-4 grid gap-4 md:grid-cols-3">
 
+                        @php
+                            $cScores = commentScores($comment->id);
+                        @endphp
                         <div class="rate">
-                            <ul class="space-y-2">
-                                @foreach(commentScores($comment->id) as $score)
-                                    <li class="flex items-center justify-between gap-3 text-xs">
-                                        <p class="text-ink-500">{{ $score->title }}</p>
-                                        <div class="flex gap-0.5" dir="ltr">
-                                            @for($i = 0; $i < 5; $i++)
-                                                <span class="h-1.5 w-4 rounded-full {{ $i < $score->score ? 'bg-emerald-500' : 'bg-ink-200' }}"></span>
-                                            @endfor
-                                        </div>
-                                    </li>
-                                @endforeach
-                            </ul>
+                            @if($cScores->count() > 0)
+                                <ul class="space-y-2">
+                                    @foreach($cScores as $score)
+                                        <li class="flex items-center justify-between gap-3 text-xs">
+                                            <p class="text-ink-500">{{ $score->title }}</p>
+                                            <div class="flex gap-0.5" dir="ltr">
+                                                @for($i = 0; $i < 5; $i++)
+                                                    <span class="h-1.5 w-4 rounded-full {{ $i < $score->score ? 'bg-emerald-500' : 'bg-ink-200' }}"></span>
+                                                @endfor
+                                            </div>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            @elseif(!is_null($comment->overall_score))
+                                <div class="rounded-xl bg-ink-50 p-3">
+                                    <div class="mb-1.5 flex items-center justify-between gap-2 text-xs">
+                                        <span class="font-bold text-ink-600">امتیاز کاربر به محصول</span>
+                                        <span class="rounded-md bg-brand-50 px-2 py-0.5 font-black text-brand-700">{{ engToPersian($comment->overall_score) }} از ۵</span>
+                                    </div>
+                                    <div class="flex gap-0.5" dir="ltr">
+                                        @for($i = 0; $i < 5; $i++)
+                                            <span class="h-1.5 flex-1 rounded-full {{ $i < (int) $comment->overall_score ? 'bg-emerald-500' : 'bg-ink-200' }}"></span>
+                                        @endfor
+                                    </div>
+                                </div>
+                            @endif
                         </div>
 
                         <div class="description md:col-span-2">
@@ -191,13 +229,22 @@
             var userName = String(value['user_name'] || '');
 
             var rates = '';
-            $.each(value['scores'] || [], function (index, score) {
-                var bars = '';
+            if (value['scores'] && value['scores'].length > 0) {
+                $.each(value['scores'], function (index, score) {
+                    var bars = '';
+                    for (var j = 0; j < 5; j++) {
+                        bars += '<span class="h-1.5 w-4 rounded-full ' + (j < score['score'] ? 'bg-emerald-500' : 'bg-ink-200') + '"></span>';
+                    }
+                    rates += '<li class="flex items-center justify-between gap-3 text-xs"><p class="text-ink-500">' + escapeHtml(score['title']) + '</p><div class="flex gap-0.5" dir="ltr">' + bars + '</div></li>';
+                });
+            } else if (value['overall_score'] !== null && value['overall_score'] !== undefined) {
+                var oScore = parseInt(value['overall_score'], 10) || 0;
+                var oBars = '';
                 for (var j = 0; j < 5; j++) {
-                    bars += '<span class="h-1.5 w-4 rounded-full ' + (j < score['score'] ? 'bg-emerald-500' : 'bg-ink-200') + '"></span>';
+                    oBars += '<span class="h-1.5 flex-1 rounded-full ' + (j < oScore ? 'bg-emerald-500' : 'bg-ink-200') + '"></span>';
                 }
-                rates += '<li class="flex items-center justify-between gap-3 text-xs"><p class="text-ink-500">' + escapeHtml(score['title']) + '</p><div class="flex gap-0.5" dir="ltr">' + bars + '</div></li>';
-            });
+                rates = '<div class="rounded-xl bg-ink-50 p-3"><div class="mb-1.5 flex items-center justify-between gap-2 text-xs"><span class="font-bold text-ink-600">امتیاز کاربر به محصول</span><span class="rounded-md bg-brand-50 px-2 py-0.5 font-black text-brand-700">' + faDigits(oScore) + ' از ۵</span></div><div class="flex gap-0.5" dir="ltr">' + oBars + '</div></div>';
+            }
 
             var positives = '';
             $.each(safeJson(value['positive']), function (index, positive) {

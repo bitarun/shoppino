@@ -773,12 +773,16 @@ class CommentSeeder extends Seeder
                 $userId = $userIds[array_rand($userIds)];
                 $createdAt = now()->subDays(random_int(1, 90))->subMinutes(random_int(0, 1440));
 
+                $hasProductProperties = $properties->count() > 0;
+                $overallScore = $hasProductProperties ? null : random_int(3, 5);
+
                 $comment = new Comment([
                     'user_id' => $userId,
                     'title' => $review['title'],
                     'comment' => $review['comment'],
                     'positive' => empty($review['positive']) ? null : json_encode($review['positive'], JSON_UNESCAPED_UNICODE),
                     'negative' => empty($review['negative']) ? null : json_encode($review['negative'], JSON_UNESCAPED_UNICODE),
+                    'overall_score' => $overallScore,
                     'approved' => random_int(1, 100) <= 85 ? 1 : 0,
                 ]);
 
@@ -788,12 +792,14 @@ class CommentSeeder extends Seeder
                 $comment->updated_at = $createdAt;
                 $comment->save();
 
-                foreach ($properties as $property) {
-                    DB::table('product_scores')->insert([
-                        'property_id' => $property->id,
-                        'comment_id' => $comment->id,
-                        'score' => random_int(3, 5),
-                    ]);
+                if ($hasProductProperties) {
+                    foreach ($properties as $property) {
+                        DB::table('product_scores')->insert([
+                            'property_id' => $property->id,
+                            'comment_id' => $comment->id,
+                            'score' => random_int(3, 5),
+                        ]);
+                    }
                 }
             }
         }
