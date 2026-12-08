@@ -27,6 +27,7 @@
             .sp #tab > li { flex: 1 1 auto; justify-content: center; }
         }
     </style>
+    @include('layouts.dynamic_theme')
 
     <script src="/js/methods.js"></script>
     <script src="/js/jquery-3.6.4.min.js"></script>

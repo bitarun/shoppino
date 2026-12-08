@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\CommentController;
 use App\Http\Controllers\Admin\AccessController;
+use App\Http\Controllers\Admin\SettingController;
 
 Route::get('/', [IndexController::class, 'index'])->name('index');
 Route::resource('/user', UserController::class)->except('show');
@@ -38,4 +39,11 @@ Route::prefix('access')->name('access.')->controller(AccessController::class)->g
     Route::get('/roles/{role}/edit', 'editRole')->name('role.edit');
     Route::put('/roles/{role}', 'updateRole')->name('role.update');
     Route::delete('/roles/{role}', 'destroyRole')->name('role.destroy');
+});
+
+// site settings
+Route::prefix('setting')->name('setting.')->controller(SettingController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::put('/', 'update')->name('update');
+    Route::post('/reset', 'reset')->name('reset');
 });

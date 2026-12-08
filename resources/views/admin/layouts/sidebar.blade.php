@@ -54,11 +54,17 @@
                 </a>
             </li>
         @endif
+        <li class="{{ makeActive('admin.setting') }}">
+            <a href="{{ route('admin.setting.index') }}">
+                <x-icon name="settings"/>
+                <span>تنظیمات سایت</span>
+            </a>
+        </li>
+
         {{-- These sections have no pages yet (their old links pointed to nowhere). --}}
         <li><span class="adm-soon"><x-icon name="receipt"/><span>سفارشات</span><em>به‌زودی</em></span></li>
         <li><span class="adm-soon"><x-icon name="grid-2x2"/><span>دسته‌بندی‌ها</span><em>به‌زودی</em></span></li>
         <li><span class="adm-soon"><x-icon name="trending-up"/><span>آمار و گزارشات</span><em>به‌زودی</em></span></li>
-        <li><span class="adm-soon"><x-icon name="settings"/><span>تنظیمات سایت</span><em>به‌زودی</em></span></li>
 
         <li><hr></li>
         <li>

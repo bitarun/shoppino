@@ -10,6 +10,8 @@ class Setting extends Model
     use HasFactory;
 
     protected $fillable = [
-        'option', 'value',
+        'option',
+        'value',
+        'description',
     ];
 }

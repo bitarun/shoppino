@@ -111,8 +111,30 @@
             openTab($(this));
         });
 
-        var activeTabClass = {!! json_encode($activeTab) !!};
-        var firstTab = activeTabClass ? $('#tab').find('li.' + String(activeTabClass).replace(/[^\w-]/g, '')) : $();
+        var configuredTab = {!! json_encode($activeTab) !!};
+        var tabMapByKey = {
+            'review': 0,
+            'technical': 1,
+            'comments': 2,
+            'questions': 3,
+            '0': 0,
+            '1': 1,
+            '2': 2,
+            '3': 3
+        };
+        var firstTab = $();
+        if (configuredTab !== null && configuredTab !== undefined && String(configuredTab).trim() !== '') {
+            var cleanKey = String(configuredTab).trim().toLowerCase();
+            if (Object.prototype.hasOwnProperty.call(tabMapByKey, cleanKey)) {
+                firstTab = tabItems.filter('[data-index="' + tabMapByKey[cleanKey] + '"]').first();
+            }
+            if (!firstTab.length) {
+                firstTab = $('#tab').find('li.' + cleanKey.replace(/[^\w-]/g, '')).first();
+            }
+        }
+        if (!firstTab.length) {
+            firstTab = tabItems.filter('[data-index="1"]').first();
+        }
         if (!firstTab.length) {
             firstTab = tabItems.first();
         }
